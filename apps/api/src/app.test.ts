@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import request from "supertest";
+import { request } from "./routes/testkit";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createApp } from "./app";
@@ -18,12 +18,12 @@ function setup() {
 
 const newToken = () => randomBytes(32).toString("base64url");
 
-function seedRoute(db: ReturnType<typeof createDatabase>, type: "AUTHOR" | "RECIPIENT", extra: { expires?: string; revoked?: string } = {}) {
+async function seedRoute(db: ReturnType<typeof createDatabase>, type: "AUTHOR" | "RECIPIENT", extra: { expires?: string; revoked?: string } = {}) {
   const token = newToken();
   const now = new Date().toISOString();
   db.prepare("INSERT INTO routes (id, author_token_hash, status, created_at, updated_at) VALUES (?,?,?,?,?)").run("r1", "x", "PUBLISHED", now, now);
   db.prepare("INSERT INTO capability_tokens (id, route_id, token_hash, capability_type, expires_at, revoked_at, created_at) VALUES (?,?,?,?,?,?,?)").run(
-    "t1", "r1", hashToken(token), type, extra.expires ?? null, extra.revoked ?? null, now,
+    "t1", "r1", await hashToken(token), type, extra.expires ?? null, extra.revoked ?? null, now,
   );
   return token;
 }
@@ -46,9 +46,9 @@ describe("migrations", () => {
     expect(() => db.prepare("UPDATE route_versions SET status='CURRENT' WHERE id='v1'").run()).toThrow(/immutable/);
   });
 
-  it("enforces unique token_hash", () => {
+  it("enforces unique token_hash", async () => {
     const { db } = setup();
-    seedRoute(db, "AUTHOR");
+    await seedRoute(db, "AUTHOR");
     const now = new Date().toISOString();
     const dup = db.prepare("SELECT token_hash h FROM capability_tokens").get() as { h: string };
     expect(() =>
@@ -113,7 +113,7 @@ describe("capability authorization", () => {
 
   it("allows a valid author token via header and query, with one uniform 403 otherwise", async () => {
     const { app, db } = mount();
-    const token = seedRoute(db, "AUTHOR");
+    const token = await seedRoute(db, "AUTHOR");
     expect((await request(app).get("/r/r1").set("Authorization", `Bearer ${token}`)).status).toBe(200);
     expect((await request(app).get(`/r/r1?token=${token}`)).status).toBe(200);
     const wrongRoute = await request(app).get("/r/other").set("Authorization", `Bearer ${token}`);
@@ -131,13 +131,13 @@ describe("capability authorization", () => {
       ["AUTHOR", { revoked: new Date().toISOString() }],
     ] as const) {
       const { app, db } = mount();
-      const token = seedRoute(db, type, extra);
+      const token = await seedRoute(db, type, extra);
       expect((await request(app).get("/r/r1").set("Authorization", `Bearer ${token}`)).status).toBe(403);
     }
   });
 
-  it("hashes with SHA-256 hex and ignores malformed tokens", () => {
-    expect(hashToken("a")).toMatch(/^[0-9a-f]{64}$/);
+  it("hashes with SHA-256 hex and ignores malformed tokens", async () => {
+    expect(await hashToken("a")).toMatch(/^[0-9a-f]{64}$/);
     expect(extractToken({ headers: { authorization: "Bearer short" }, query: {} })).toBeNull();
   });
 });

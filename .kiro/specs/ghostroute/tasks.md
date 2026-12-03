@@ -162,25 +162,25 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 
 ### Workstream 3 — API
 
-- [ ] 15. Implement token service and database access layer
+- [x] 15. Implement token service and database access layer
   - Implement `apps/api/src/services/token.service.ts` with `generateCapabilityToken()`, `hashToken()`, `buildShareUrl()`
   - Implement `apps/api/src/db/routes.ts`: CRUD functions for `routes` and `route_versions` tables
   - Implement `apps/api/src/db/tokens.ts`: insert, lookup-by-hash, revoke functions for `capability_tokens`
   - Implement `apps/api/src/db/reports.ts`: insert, deduplication query, occurrence-count increment, status-update functions for `reports`
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-  - [ ] 15.1 Write property test for capability token uniqueness and format (Property 12)
+  - [x] 15.1 Write property test for capability token uniqueness and format (Property 12)
     - **Property 12: Capability token uniqueness and format**
     - All generated tokens must be distinct, 43-char URL-safe base64, stored as SHA-256 hash only
     - **Validates: Requirements 6.1, 6.2**
 
-- [ ] 16. Implement `POST /api/compile` and `GET /api/health`
+- [x] 16. Implement `POST /api/compile` and `GET /api/health`
   - Implement `apps/api/src/routes/compile.ts`: call `compile()` from core, return `{ draft: RouteDraft }` as JSON
   - Implement `apps/api/src/routes/health.ts`: return `{ status: "ok" }` with 200
   - Register both routes in `apps/api/src/app.ts`
   - _Requirements: 1.2, 18.1, 18.2, 18.3_
 
-- [ ] 17. Implement route creation and publishing endpoints
+- [x] 17. Implement route creation and publishing endpoints
   - Implement `apps/api/src/routes/routes.ts`:
     - `POST /api/routes`: create draft route, persist to `routes` + `route_versions`, generate author + recipient `CapabilityToken`, return `CreateRouteResponse`
     - `POST /api/routes/:routeId/publish`: alias/wrapper that also sets status to `PUBLISHED` and returns tokens; supersede any prior current version
@@ -188,70 +188,70 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
   - Authorize `POST /api/routes/:routeId/publish` with author token (403 on failure)
   - _Requirements: 5.5, 5.6, 6.1, 6.2, 6.3, 7.1_
 
-  - [ ] 17.1 Write property test for route snapshot round-trip (Property 11)
+  - [x] 17.1 Write property test for route snapshot round-trip (Property 11)
     - **Property 11: Route snapshot round-trip**
     - Published route retrieved by ID or share token must have identical checkpoint sequence, cues, and recovery instructions
     - **Validates: Requirements 5.6, 7.2**
 
-  - [ ] 17.2 Write property test for version monotonicity in API (Property 10)
+  - [x] 17.2 Write property test for version monotonicity in API (Property 10)
     - **Property 10: Version monotonicity (API layer)**
     - Each publish call must increment version by exactly 1
     - **Validates: Requirements 5.5, 14.2**
 
-- [ ] 18. Implement route retrieval and versioning endpoints
+- [x] 18. Implement route retrieval and versioning endpoints
   - Implement `GET /api/routes/:shareToken`: validate recipient token (403 if invalid/revoked/expired), return `RouteSnapshotResponse`
   - Implement `POST /api/routes/:routeId/versions`: require author token, insert new `route_versions` row, mark prior version SUPERSEDED, update `routes.current_version`, return `PublishVersionResponse`
   - Implement `DELETE /api/routes/:routeId`: require author token, set route status to REVOKED, set all `capability_tokens.revoked_at`
   - _Requirements: 6.3, 6.4, 6.5, 6.6, 7.2, 14.2, 14.3_
 
-  - [ ] 18.1 Write property test for token rotation invalidates prior tokens (Property 13)
+  - [x] 18.1 Write property test for token rotation invalidates prior tokens (Property 13)
     - **Property 13: Token rotation invalidates prior tokens**
     - Only the most recently generated token must be accepted; all prior tokens for the same route must return 403
     - **Validates: Requirements 6.3**
 
-  - [ ] 18.2 Write property test for expired token rejection (Property 14)
+  - [x] 18.2 Write property test for expired token rejection (Property 14)
     - **Property 14: Expired token rejection**
     - Any token with `expires_at` in the past must return HTTP 403
     - **Validates: Requirements 6.5, 6.6**
 
-  - [ ] 18.3 Write property test for version supersession (Property 26)
+  - [x] 18.3 Write property test for version supersession (Property 26)
     - **Property 26: Version supersession**
     - After publishing a new version, all prior version rows must have `status = SUPERSEDED` and their open reports must have `status = SUPERSEDED`
     - **Validates: Requirements 14.3, 14.4**
 
-- [ ] 19. Implement report endpoints
+- [x] 19. Implement report endpoints
   - Implement `POST /api/routes/:routeId/reports`: require recipient token, run deduplication query (same route_version + checkpoint_index + report_type within 48 h), increment occurrence_count on match or insert new record; trigger author notification when count reaches 3; return `CreateReportResponse`
   - Implement `GET /api/routes/:routeId/reports`: require author token, return all reports for route
   - Implement `PATCH /api/routes/:routeId/reports/:reportId`: require author token, update report status, return updated report
   - _Requirements: 12.2, 13.1, 13.2, 13.3, 13.4_
 
-  - [ ] 19.1 Write property test for report deduplication (Property 24)
+  - [x] 19.1 Write property test for report deduplication (Property 24)
     - **Property 24: Report deduplication**
     - Incoming report matching existing open (route_id, route_version, checkpoint_index, report_type) within 48 h must increment occurrence_count, not insert new row
     - **Validates: Requirements 13.1, 13.2**
 
-  - [ ] 19.2 Write property test for author notification threshold (Property 25)
+  - [x] 19.2 Write property test for author notification threshold (Property 25)
     - **Property 25: Author notification threshold**
     - Exactly one notification triggered when occurrence_count reaches 3; none below 3
     - **Validates: Requirements 13.3**
 
-- [ ] 20. Write API integration tests
-  - [ ] 20.1 Write integration tests for all route handlers
+- [x] 20. Write API integration tests
+  - [x] 20.1 Write integration tests for all route handlers
     - Test 422 on invalid bodies, 403 on wrong/missing/expired tokens, 404 on unknown route IDs
     - Test successful compile, create, publish, retrieve, report, version, delete flows
     - _Requirements: 18.1, 18.2, 18.3, 18.4_
 
-  - [ ] 20.2 Write property test for API request validation gate (Property 30)
+  - [x] 20.2 Write property test for API request validation gate (Property 30)
     - **Property 30: API request validation gate**
     - Any request body not conforming to Zod input schema returns 422 with per-field errors and no DB query executed
     - **Validates: Requirements 18.1, 18.2**
 
-  - [ ] 20.3 Write property test for API response schema conformance (Property 31)
+  - [x] 20.3 Write property test for API response schema conformance (Property 31)
     - **Property 31: API response schema conformance**
     - Every successful response must pass Zod output schema validation before being sent
     - **Validates: Requirements 18.3**
 
-- [ ] 21. Checkpoint — API complete
+- [x] 21. Checkpoint — API complete
   - Ensure `vitest --run` passes for all `apps/api/src/**/*.test.ts`
   - Ensure `npx tsc --noEmit` passes in `apps/api`
   - Ask the user if any questions arise before proceeding.

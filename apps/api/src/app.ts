@@ -1,13 +1,18 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import express, { type ErrorRequestHandler, type Express } from "express";
-import { z } from "zod";
 import type { Db } from "./db/client";
+import type { Database } from "./db/database";
+import { createSqliteDatabase } from "./db/sqliteAdapter";
 import { createLogger, redactString, type Logger } from "./logger";
 import { createAuthorizer } from "./middleware/auth";
 import { createRateLimiters, type RateLimitConfig, type RateLimiters } from "./middleware/rateLimiter";
 import { createSecurityMiddleware } from "./middleware/security";
-import { errorBody, sendValidated } from "./middleware/validate";
+import { errorBody } from "./middleware/validate";
+import { createCompileRouter } from "./routes/compile";
+import { createHealthRouter } from "./routes/health";
+import { createReportsRouter } from "./routes/reports";
+import { createRoutesRouter } from "./routes/routes";
 
 export interface AppOptions {
   db: Db;
@@ -17,28 +22,30 @@ export interface AppOptions {
   bodyLimit?: string;
   webOrigin?: string;
   production?: boolean;
+  /** Clock for token expiry and timestamps. Injectable for tests. Defaults to the real clock. */
+  now?: () => Date;
   /** Directory of the built web app. Served if it exists. */
   staticDir?: string;
 }
 
 /** Dependencies handed to route modules added by later tasks. */
 export interface AppContext {
-  db: Db;
+  /** Async D1-shaped database. Handlers and middleware use only this. */
+  db: Database;
   logger: Logger;
   limiters: RateLimiters;
   authorize: ReturnType<typeof createAuthorizer>;
 }
 
-const HealthResponseSchema = z.object({ status: z.literal("ok") });
-
 export function createApp(options: AppOptions): { app: Express; context: AppContext } {
   const logger = options.logger ?? createLogger();
   const limiters = createRateLimiters(options.rateLimits);
+  const database = createSqliteDatabase(options.db);
   const context: AppContext = {
-    db: options.db,
+    db: database,
     logger,
     limiters,
-    authorize: createAuthorizer(options.db),
+    authorize: createAuthorizer(database, options.now),
   };
 
   const app = express();
@@ -56,10 +63,18 @@ export function createApp(options: AppOptions): { app: Express; context: AppCont
   app.use("/api", limiters.general);
   app.use(express.json({ limit: options.bodyLimit ?? "256kb" }));
 
-  app.get("/api/health", (req, res) => {
-    sendValidated(req, res, logger, HealthResponseSchema, "HealthResponseSchema", { status: "ok" });
-  });
+  app.use(createHealthRouter());
+  app.use(createCompileRouter({ limiters, logger }));
 
+  app.use(createRoutesRouter(context, { webOrigin: options.webOrigin ?? "http://localhost:5173" }, options.now));
+  app.use(
+    createReportsRouter(context, {
+      notifyAuthor: (e) => {
+        // No tokens or URLs here. A real channel (email, push) plugs in later.
+        logger.info(`Author notification route=${e.routeId} report=${e.reportId} count=${e.occurrenceCount}`);
+      },
+    }),
+  );
   // Route modules from later tasks are mounted here, before the fallbacks below.
 
   if (options.staticDir && existsSync(options.staticDir)) {

@@ -103,4 +103,49 @@ CREATE TABLE idempotency_keys (
 );
 `,
   },
+
+  {
+    id: 2,
+    name: "idempotency_scope_key_unique",
+    // One stored outcome per (scope, key) so a retried create/publish cannot run twice. `key` holds
+    // the SHA-256 of the client's Idempotency-Key, never the raw value.
+    sql: `
+CREATE UNIQUE INDEX idx_idempotency_scope_key ON idempotency_keys (scope, key);
+`,
+  },
+
+  {
+    id: 3,
+    name: "reports_dismissed_status_and_resolution_note",
+    // SQLite cannot alter a CHECK constraint, so the reports table is rebuilt to allow the
+    // DISMISSED status and to add `resolution_note` (the author's justification). Nothing
+    // references reports, so the rebuild is safe with foreign keys on.
+    sql: `
+CREATE TABLE reports_new (
+  id                TEXT PRIMARY KEY,
+  route_id          TEXT NOT NULL REFERENCES routes(id),
+  route_version     INTEGER NOT NULL,
+  checkpoint_index  INTEGER NOT NULL CHECK (checkpoint_index >= 0),
+  report_type       TEXT NOT NULL CHECK (report_type IN ('MISSING_LANDMARK','CHANGED_LANDMARK','BLOCKED_PATH')),
+  note              TEXT,
+  status            TEXT NOT NULL CHECK (status IN ('OPEN','SUPERSEDED','RESOLVED','DISMISSED')),
+  occurrence_count  INTEGER NOT NULL DEFAULT 1 CHECK (occurrence_count >= 1),
+  reporter_ids      TEXT NOT NULL DEFAULT '[]',
+  author_notified_at TEXT,
+  created_at        TEXT NOT NULL,
+  updated_at        TEXT NOT NULL,
+  resolution_note   TEXT
+);
+INSERT INTO reports_new (id, route_id, route_version, checkpoint_index, report_type, note, status,
+                         occurrence_count, reporter_ids, author_notified_at, created_at, updated_at)
+  SELECT id, route_id, route_version, checkpoint_index, report_type, note, status,
+         occurrence_count, reporter_ids, author_notified_at, created_at, updated_at
+  FROM reports;
+DROP TABLE reports;
+ALTER TABLE reports_new RENAME TO reports;
+CREATE INDEX idx_reports_dedup
+  ON reports (route_id, route_version, checkpoint_index, report_type, updated_at);
+CREATE INDEX idx_reports_route_status ON reports (route_id, status);
+`,
+  },
 ];

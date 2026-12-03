@@ -142,7 +142,11 @@ export const RouteDraftSchema = z.object({
 // Reports
 // ---------------------------------------------------------------------------
 export const ReportTypeSchema = z.enum(["MISSING_LANDMARK", "CHANGED_LANDMARK", "BLOCKED_PATH"]);
-export const ReportStatusSchema = z.enum(["OPEN", "SUPERSEDED", "RESOLVED"]);
+export const ReportStatusSchema = z.enum(["OPEN", "SUPERSEDED", "RESOLVED", "DISMISSED"]);
+
+export const MIN_JUSTIFICATION_LENGTH = 3;
+export const MAX_JUSTIFICATION_LENGTH = 500;
+const JustificationSchema = z.string().trim().min(MIN_JUSTIFICATION_LENGTH).max(MAX_JUSTIFICATION_LENGTH);
 
 export const ReportSchema = z.object({
   id: IdSchema,
@@ -153,6 +157,10 @@ export const ReportSchema = z.object({
   note: z.string().max(MAX_NOTE_LENGTH).optional(),
   status: ReportStatusSchema,
   occurrenceCount: z.number().int().min(1),
+  /** Set once, when the 3rd occurrence notified the author. Reporter ids are never exposed. */
+  authorNotifiedAt: IsoDateTimeSchema.optional(),
+  /** Author justification, required when the report is DISMISSED. */
+  justification: JustificationSchema.optional(),
   createdAt: IsoDateTimeSchema,
 });
 
@@ -238,6 +246,8 @@ export const ApiErrorCodeSchema = z.enum([
   "VALIDATION_ERROR",
   "FORBIDDEN",
   "NOT_FOUND",
+  "CONFLICT",
+  "RATE_LIMITED",
   "INTERNAL_ERROR",
 ]);
 
@@ -271,10 +281,29 @@ export const CreateRouteResponseSchema = z.object({
 });
 
 // GET /api/routes/:shareToken
-export const RouteSnapshotResponseSchema = z.object({ route: RouteSnapshotSchema });
+export const RouteSnapshotResponseSchema = z.object({
+  route: RouteSnapshotSchema,
+  /** Route revision. Changes on every mutation, so clients can detect a stale saved copy. */
+  revision: z.number().int().min(1),
+});
+
+// POST /api/routes/:routeId/tokens/rotate (author only). Replaces the RECIPIENT token.
+export const RotateTokenRequestSchema = z.object({
+  /** Optional expiry for the new token. */
+  expiresAt: IsoDateTimeSchema.optional(),
+});
+export const RotateTokenResponseSchema = z.object({ shareUrl: z.string().url() });
+
+// DELETE /api/routes/:routeId (author only)
+export const RevokeRouteResponseSchema = z.object({
+  routeId: IdSchema,
+  status: z.literal("REVOKED"),
+});
 
 // POST /api/routes/:routeId/reports
 export const CreateReportRequestSchema = z.object({
+  /** Route version the traveler was following. Falls back to X-Route-Version, then the current version. */
+  routeVersion: VersionSchema.optional(),
   checkpointIndex: z.number().int().min(0),
   type: ReportTypeSchema,
   note: z.string().max(MAX_NOTE_LENGTH).optional(),
@@ -285,7 +314,15 @@ export const CreateReportResponseSchema = z.object({ reportId: IdSchema });
 export const ReportsResponseSchema = z.object({ reports: z.array(ReportSchema) });
 
 // PATCH /api/routes/:routeId/reports/:reportId (author only)
-export const UpdateReportRequestSchema = z.object({ status: ReportStatusSchema });
+export const UpdateReportRequestSchema = z
+  .object({
+    status: ReportStatusSchema,
+    justification: JustificationSchema.optional(),
+  })
+  .refine((v) => v.status !== "DISMISSED" || v.justification !== undefined, {
+    path: ["justification"],
+    message: "A justification of 3 to 500 characters is required to dismiss a report.",
+  });
 export const UpdateReportResponseSchema = z.object({ report: ReportSchema });
 
 // POST /api/routes/:routeId/versions

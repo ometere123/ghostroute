@@ -11,6 +11,8 @@ export interface RateLimitConfig {
   reports: number;
   /** POST /api/compile */
   compile: number;
+  /** POST /api/routes (unauthenticated, creates rows and tokens) */
+  createRoute: number;
 }
 
 export const defaultRateLimits: RateLimitConfig = {
@@ -19,6 +21,7 @@ export const defaultRateLimits: RateLimitConfig = {
   tokenBearing: 30,
   reports: 20,
   compile: 20,
+  createRoute: 10,
 };
 
 export interface RateLimiters {
@@ -26,6 +29,7 @@ export interface RateLimiters {
   tokenBearing: RateLimitRequestHandler;
   reports: RateLimitRequestHandler;
   compile: RateLimitRequestHandler;
+  createRoute: RateLimitRequestHandler;
 }
 
 function make(windowMs: number, limit: number): RateLimitRequestHandler {
@@ -34,9 +38,8 @@ function make(windowMs: number, limit: number): RateLimitRequestHandler {
     limit,
     standardHeaders: "draft-7",
     legacyHeaders: false,
-    // The shared error envelope has no rate-limit code, so 429 uses FORBIDDEN.
     handler: (_req, res) => {
-      res.status(429).json(errorBody("FORBIDDEN", "Too many requests. Please wait and try again."));
+      res.status(429).json(errorBody("RATE_LIMITED", "Too many requests. Please wait and try again."));
     },
   });
 }
@@ -49,5 +52,6 @@ export function createRateLimiters(config: Partial<RateLimitConfig> = {}): RateL
     tokenBearing: make(c.windowMs, c.tokenBearing),
     reports: make(c.windowMs, c.reports),
     compile: make(c.windowMs, c.compile),
+    createRoute: make(c.windowMs, c.createRoute),
   };
 }
