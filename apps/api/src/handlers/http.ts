@@ -1,6 +1,7 @@
 // Framework-agnostic helpers for handlers. No Express imports, so handlers port to Workers.
 import type { z } from "zod";
 import type { ApiError } from "@ghostroute/core";
+import { redactString } from "../logger";
 
 export interface HandlerResult<T = unknown> {
   status: number;
@@ -18,7 +19,11 @@ export function errorResult(
   return { status, body: { error: { code, message, ...(fields ? { fields } : {}) } } };
 }
 
-/** Per-field messages. Zod messages describe the rule and never echo the submitted value. */
+/**
+ * Per-field messages. Zod messages mostly describe the rule, but some echo the submitted value
+ * (for example "Invalid enum value. Expected 'A' | 'B', received '<value>'"). Run them through the
+ * token redactor so a capability token sent in the wrong field never comes back in an error body.
+ */
 export function toFieldErrors(error: z.ZodError): { field: string; message: string }[] {
-  return error.issues.map((i) => ({ field: i.path.join(".") || "(body)", message: i.message }));
+  return error.issues.map((i) => ({ field: i.path.join(".") || "(body)", message: redactString(i.message) }));
 }

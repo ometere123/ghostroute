@@ -2,6 +2,9 @@ name = "ghostroute-api"
 main = "src/index.ts"
 # Pin the runtime behavior to a date. Bump deliberately after reading the Workers compatibility notes.
 compatibility_date = "2025-09-01"
+# Public URL: https://ghostroute-api.delealufejoel.workers.dev. Per-version preview URLs are off.
+workers_dev = true
+preview_urls = false
 # nodejs_compat is NOT enabled: the shared handlers use only Web APIs (crypto.subtle, TextEncoder, btoa).
 
 [vars]
@@ -10,6 +13,16 @@ WEB_ORIGIN = "https://ghostroute-kiro.vercel.app"
 # CORS allow-list, comma-separated. No "*" origin. A "*" inside an entry matches one hostname run,
 # which covers Vercel preview URLs of project ghostroute-kiro.
 ALLOWED_ORIGINS = "https://ghostroute-kiro.vercel.app,https://ghostroute-kiro-*.vercel.app,http://localhost:5173"
+# AI compiler (apps/api/src/services/ai/config.ts). Budget covers this app's own calls only.
+OPENAI_MODEL = "gpt-4o-mini"
+AI_TOTAL_BUDGET_USD = "4"
+AI_DAILY_CAP_USD = "0.5"
+AI_PRICE_INPUT_PER_MTOK = "0.15"
+AI_PRICE_OUTPUT_PER_MTOK = "0.6"
+AI_MAX_INPUT_CHARS = "10000"
+AI_MAX_OUTPUT_TOKENS = "2000"
+AI_TIMEOUT_MS = "20000"
+AI_RATE_LIMIT_PER_IP = "5"
 # Optional: BODY_LIMIT_BYTES (default 262144), RATE_LIMIT_* overrides (D1 counter only), and
 # RATE_LIMIT_BACKEND = "d1" to force the D1 counter even when ratelimit bindings exist.
 
@@ -18,11 +31,11 @@ ALLOWED_ORIGINS = "https://ghostroute-kiro.vercel.app,https://ghostroute-kiro-*.
 # (local dev: put OPENAI_API_KEY=... in apps/worker/.dev.vars, which is git-ignored)
 
 [[d1_databases]]
+# The code reads env.DB (src/env.ts), so the binding must be DB.
 binding = "DB"
 database_name = "ghostroute-db"
-# PLACEHOLDER. Create the database with `npx wrangler d1 create ghostroute-db` and paste the returned id.
-# `wrangler dev --local` and `wrangler d1 migrations apply DB --local` work with this placeholder.
-database_id = "00000000-0000-0000-0000-000000000000"
+# Production database ghostroute-db (created 2026-12-03). The id is not a secret.
+database_id = "bab0e42f-880a-4fb8-bd42-e97d75ffa06f"
 migrations_dir = "migrations"
 
 # Cloudflare Rate Limiting bindings: free, no D1 writes, counts are approximate and per location.

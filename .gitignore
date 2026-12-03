@@ -5,8 +5,7 @@ dist
 *.db-journal
 *.db-wal
 *.db-shm
-.env
-.env.*
+.env*
 !.env.example
 playwright-report
 test-results

@@ -147,6 +147,10 @@
     "57.3 Write property test for idempotent replay": {
       "status": "passed",
       "lastRunTimestamp": 1796318771479
+    },
+    "52.3 Write differential property test for adapters": {
+      "status": "passed",
+      "lastRunTimestamp": 1796328277802
     }
   },
   "executionHistory": {
@@ -1434,6 +1438,16 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313471385
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796323075831
+      },
+      {
+        "executionId": "dd8790f1-8d6d-43ee-b5a9-76d3601fe3a2",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796336127229
       }
     ],
     "51.1 Add geo schemas and pure functions": [
@@ -1497,6 +1511,16 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313473161
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796323088252
+      },
+      {
+        "executionId": "dd8790f1-8d6d-43ee-b5a9-76d3601fe3a2",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796336134788
       }
     ],
     "53.1 Implement the usage ledger and budget controls": [
@@ -1538,6 +1562,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313473559
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322938131
       }
     ],
     "53.7 Write mocked and live AI tests": [
@@ -1545,6 +1574,16 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313473710
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796323099803
+      },
+      {
+        "executionId": "dd8790f1-8d6d-43ee-b5a9-76d3601fe3a2",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796336139019
       }
     ],
     "54. Checkpoint — Core geo, Worker and AI backend complete": [
@@ -1576,6 +1615,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313474284
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322939356
       }
     ],
     "55.3 Add traveler GPS assistance to the journey screen": [
@@ -1583,6 +1627,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313474544
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322940014
       }
     ],
     "56.1 Implement the lazy-loaded Geographic_Map": [
@@ -1607,6 +1656,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313475137
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322942728
       }
     ],
     "57.1 Add IndexedDB v3 with drafts": [
@@ -1631,6 +1685,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313475613
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322944111
       }
     ],
     "57.4 Extend the status indicator": [
@@ -1638,6 +1697,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313475910
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322944947
       }
     ],
     "58. Add compiler selection UI": [
@@ -1645,6 +1709,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313476161
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322945992
       }
     ],
     "59.1 Update the home page": [
@@ -1652,6 +1721,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313476534
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322946802
       }
     ],
     "59.2 Style the GPS, map and AI UI": [
@@ -1659,6 +1733,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313476694
+      },
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796323094706
       }
     ],
     "60. Checkpoint — Frontend additions complete": [
@@ -1742,6 +1821,95 @@
         "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796315647545
+      }
+    ],
+    "53.4 Write property test for AI grounding and gate": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322936843
+      }
+    ],
+    "53.6 Write property test for AI fallback": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322938725
+      }
+    ],
+    "55. Implement GPS assistance and anchor authoring in the web app": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322940787
+      }
+    ],
+    "55.4 Write property test for coordinate privacy": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322941500
+      }
+    ],
+    "55.5 Write unit tests for geolocation states and anchor persistence": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322942142
+      }
+    ],
+    "56. Implement map views": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322943089
+      }
+    ],
+    "56.3 Write property test for view switching": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322943531
+      }
+    ],
+    "57.3 Write property test for idempotent replay": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322944532
+      }
+    ],
+    "57. Implement offline drafts and queued publication": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796322945441
+      }
+    ],
+    "52.3 Write differential property test for adapters": [
+      {
+        "executionId": "fb16fbcf-fd08-4f15-a14d-de82ad2d44d5",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796323082222
+      },
+      {
+        "executionId": "dd8790f1-8d6d-43ee-b5a9-76d3601fe3a2",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796336128203
+      }
+    ],
+    "52. Add the Cloudflare Worker API with D1": [
+      {
+        "executionId": "dd8790f1-8d6d-43ee-b5a9-76d3601fe3a2",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796336136061
+      }
+    ],
+    "53. Implement the AI compiler backend": [
+      {
+        "executionId": "dd8790f1-8d6d-43ee-b5a9-76d3601fe3a2",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796336139783
       }
     ]
   }

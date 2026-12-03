@@ -1,7 +1,7 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { ZodTypeAny, z } from "zod";
 import type { ApiError } from "@ghostroute/core";
-import { summarizeValue, type Logger } from "../logger";
+import { redactString, summarizeValue, type Logger } from "../logger";
 
 type FieldError = { field: string; message: string };
 
@@ -13,9 +13,9 @@ export function errorBody(
   return { error: { code, message, ...(fields ? { fields } : {}) } };
 }
 
-/** Per-field messages. Zod messages describe the rule, never echo the submitted value. */
+/** Per-field messages. Some Zod messages echo the submitted value (enums), so redact token-like values. */
 export function toFieldErrors(error: z.ZodError): FieldError[] {
-  return error.issues.map((i) => ({ field: i.path.join(".") || "(body)", message: i.message }));
+  return error.issues.map((i) => ({ field: i.path.join(".") || "(body)", message: redactString(i.message) }));
 }
 
 /**

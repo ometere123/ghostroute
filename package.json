@@ -21,7 +21,7 @@
   "scripts": {
     "dev": "echo \"dev: placeholder (task 48)\"",
     "build": "echo \"build: placeholder (task 48)\"",
-    "test": "npm run test --workspace @ghostroute/core && npm run test --workspace @ghostroute/api && npm run test --workspace @ghostroute/web && npm run test:integration",
+    "test": "npm run test --workspace @ghostroute/core && npm run test --workspace @ghostroute/api && npm run test --workspace @ghostroute/worker && npm run test --workspace @ghostroute/web && npm run test:integration",
     "test:integration": "vitest --run --config tests/integration/vitest.config.ts",
     "test:e2e": "playwright test",
     "migrate": "echo \"migrate: placeholder (task 48)\"",

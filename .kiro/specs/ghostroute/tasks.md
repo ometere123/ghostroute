@@ -485,7 +485,7 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 
 ### Workstream 8 — Deployment and Documentation
 
-- [ ] 47. Create Vercel and Cloudflare configuration and environment docs
+- [x] 47. Create Vercel and Cloudflare configuration and environment docs
   - Create `vercel.json` (monorepo build of `apps/web`, SPA fallback rewrite, security and cache headers including CSP, `VITE_API_URL` as the only public variable)
   - Create `apps/worker/wrangler.toml` with the D1 binding, allowed origins and secret names; document `wrangler secret put OPENAI_API_KEY`
   - Update `.env.example` with `OPENAI_API_KEY`, `OPENAI_MODEL`, `AI_TOTAL_BUDGET_USD` (default 4), `AI_DAILY_CAP_USD`, token pricing, `AI_MAX_INPUT_CHARS`, `AI_MAX_OUTPUT_TOKENS`, `AI_TIMEOUT_MS`, `ALLOWED_ORIGINS`, `VITE_API_URL`
@@ -542,7 +542,7 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - **Property 32: GPS proximity never confirms a checkpoint**
     - **Validates: Requirements 22.2, 22.5**
 
-- [ ] 52. Add the Cloudflare Worker API with D1
+- [x] 52. Add the Cloudflare Worker API with D1
   - [x] 52.1 Create the Worker fetch adapter
     - Create `apps/worker` with a Hono app that maps requests to the existing `apps/api/src/handlers/*` and applies CORS for the Vercel and localhost origins
     - Keep Express and SQLite for local dev and tests
@@ -552,15 +552,15 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - Implement a D1-backed `Database` including `batch()`; port existing migrations to D1 and add tables for geographic anchors, `ai_usage` and `ai_cache`
     - _Requirements: 20.1, 20.2_
 
-  - [ ]* 52.3 Write differential property test for adapters
+  - [x]* 52.3 Write differential property test for adapters
     - **Property 41: D1 and SQLite adapters are equivalent**
     - **Validates: Requirements 20.1, 20.2**
 
-  - [ ] 52.4 Write Worker handler tests
+  - [x] 52.4 Write Worker handler tests
     - In-process fetch tests against D1 (Miniflare or `@cloudflare/vitest-pool-workers`), no ports, plus a cross-origin CORS test
     - _Requirements: 20.3, 29.5_
 
-- [ ] 53. Implement the AI compiler backend
+- [x] 53. Implement the AI compiler backend
   - [x] 53.1 Implement the usage ledger and budget controls
     - Atomic reserve, settle and release in D1 and SQLite; daily cap, total budget (default 4 USD), env-configured pricing, per-IP rate limit, text-hash cache
     - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.6, 26.7_
@@ -574,19 +574,19 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - Zod-validate output, drop items lacking a verbatim Source_Span, convert to `RouteDraft`, re-run the validator and clarification generator; never invent landmarks, coordinates, roads, distances or recovery text
     - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.7, 24.8, 26.5_
 
-  - [ ]* 53.4 Write property test for AI grounding and gate
+  - [x]* 53.4 Write property test for AI grounding and gate
     - **Property 35: AI output cannot bypass the gate and is source-grounded**
     - **Validates: Requirements 24.3, 24.4, 24.5, 24.6**
 
-  - [ ] 53.5 Wire dual-compiler selection into `POST /api/compile`
+  - [x] 53.5 Wire dual-compiler selection into `POST /api/compile`
     - Return the draft with a `compiler` field; fall back to the deterministic compiler on offline, no key, over budget, 429, timeout, invalid output or user opt-out
     - _Requirements: 25.1, 25.2, 25.4, 25.5_
 
-  - [ ]* 53.6 Write property test for AI fallback
+  - [x]* 53.6 Write property test for AI fallback
     - **Property 37: AI failures fall back to the deterministic draft**
     - **Validates: Requirements 25.2, 26.4**
 
-  - [ ] 53.7 Write mocked and live AI tests
+  - [x] 53.7 Write mocked and live AI tests
     - Mocked OpenAI tests for schema validation, invalid output, timeout, 429, budget exhaustion and fallback
     - One small live OpenAI test labelled as live and skipped when `OPENAI_API_KEY` is unset
     - _Requirements: 29.2, 29.3_
@@ -597,63 +597,63 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
   - Commit and push the workstream to the GitHub repository
   - Ask the user if questions arise.
 
-- [ ] 55. Implement GPS assistance and anchor authoring in the web app
+- [x] 55. Implement GPS assistance and anchor authoring in the web app
   - [x] 55.1 Implement the Geolocation_Service
     - Wrap `getCurrentPosition` and `watchPosition`; expose granted, denied, unavailable and poor-accuracy states; stop watching on pause, completion and unmount
     - _Requirements: 22.1, 22.6, 22.8_
 
-  - [ ] 55.2 Add anchor authoring to the editor
+  - [x] 55.2 Add anchor authoring to the editor
     - "Use my location", manual coordinates and map pin for start, checkpoints and destination; field-level validation; persist anchors with the draft
     - _Requirements: 21.2, 21.3, 21.4_
 
-  - [ ] 55.3 Add traveler GPS assistance to the journey screen
+  - [x] 55.3 Add traveler GPS assistance to the journey screen
     - Show state, accuracy-aware verdict and distance labelled "straight-line, not walking distance"; advance only on "I'm here"; never send coordinates to the server
     - _Requirements: 22.2, 22.3, 22.4, 22.5, 22.7, 22.8_
 
-  - [ ]* 55.4 Write property test for coordinate privacy
+  - [x]* 55.4 Write property test for coordinate privacy
     - **Property 39: Traveler requests never contain coordinates**
     - **Validates: Requirements 22.7**
 
-  - [ ]* 55.5 Write unit tests for geolocation states and anchor persistence
+  - [x]* 55.5 Write unit tests for geolocation states and anchor persistence
     - Granted, denied, unavailable, poor accuracy; anchor save and reload
     - _Requirements: 21.2, 22.1_
 
-- [ ] 56. Implement map views
+- [x] 56. Implement map views
   - [x] 56.1 Implement the lazy-loaded Geographic_Map
     - MapLibre GL JS with an OSM-derived style, attribution, anchors, current position, selected checkpoint and dashed straight-line connectors labelled as not roads; no tile prefetch or service-worker caching
     - _Requirements: 23.4, 23.5, 23.6, 23.8_
 
-  - [ ] 56.2 Implement the map view switch and fallback
+  - [x] 56.2 Implement the map view switch and fallback
     - Adventure, Geographic and Hybrid views over one shared journey state; Hybrid default when anchors exist; fall back to Adventure_Map on style or tile failure or offline
     - _Requirements: 23.1, 23.2, 23.3, 23.7_
 
-  - [ ]* 56.3 Write property test for view switching
+  - [x]* 56.3 Write property test for view switching
     - **Property 38: Switching map views preserves journey state**
     - **Validates: Requirements 23.3**
 
-- [ ] 57. Implement offline drafts and queued publication
+- [x] 57. Implement offline drafts and queued publication
   - [x] 57.1 Add IndexedDB v3 with drafts
     - Add `drafts` store with autosave and resume after reload; allow create and edit offline
     - _Requirements: 27.1, 27.2_
 
-  - [ ] 57.2 Implement the publish queue and sync
+  - [x] 57.2 Implement the publish queue and sync
     - Queue gated drafts with idempotency keys, replay in order on reconnect, surface version conflicts to the author and keep the draft
     - _Requirements: 27.3, 27.4, 27.5_
 
-  - [ ]* 57.3 Write property test for idempotent replay
+  - [x]* 57.3 Write property test for idempotent replay
     - **Property 40: Queued publication is idempotent**
     - **Validates: Requirements 27.3, 27.4**
 
-  - [ ] 57.4 Extend the status indicator
+  - [x] 57.4 Extend the status indicator
     - Separate network, backend reachability and AI availability
     - _Requirements: 27.6_
 
-- [ ] 58. Add compiler selection UI
+- [x] 58. Add compiler selection UI
   - Show "AI-assisted", "Compiled on this device" or "Compiled by GhostRoute server (rules)"; add the user toggle to disable AI; apply the same clarification and gate flow to both
   - _Requirements: 25.2, 25.3, 25.4_
 
 - [ ] 59. Update visual identity
-  - [ ] 59.1 Update the home page
+  - [x] 59.1 Update the home page
     - Replace "It has no GPS" copy with optional GPS assistance; give each "How it works" card its own illustration
     - _Requirements: 28.2, 28.3_
 
