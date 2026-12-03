@@ -1,0 +1,106 @@
+/**
+ * SQLite schema. Migrations are append-only: never edit a shipped migration,
+ * add a new one with the next id.
+ */
+export interface Migration {
+  readonly id: number;
+  readonly name: string;
+  readonly sql: string;
+}
+
+export const migrations: readonly Migration[] = [
+  {
+    id: 1,
+    name: "initial_schema",
+    sql: `
+CREATE TABLE routes (
+  id                TEXT PRIMARY KEY,
+  author_token_hash TEXT NOT NULL,
+  current_version   INTEGER NOT NULL DEFAULT 0,
+  status            TEXT NOT NULL CHECK (status IN ('DRAFT','PUBLISHED','REVOKED')),
+  pending_reports   INTEGER NOT NULL DEFAULT 0,
+  -- optimistic concurrency: incremented on every mutation of the route
+  revision          INTEGER NOT NULL DEFAULT 1,
+  revoked_at        TEXT,
+  created_at        TEXT NOT NULL,
+  updated_at        TEXT NOT NULL
+);
+
+CREATE TABLE route_versions (
+  id             TEXT PRIMARY KEY,
+  route_id       TEXT NOT NULL REFERENCES routes(id),
+  version_number INTEGER NOT NULL CHECK (version_number >= 1),
+  payload        TEXT NOT NULL,
+  status         TEXT NOT NULL CHECK (status IN ('CURRENT','SUPERSEDED')),
+  published_at   TEXT NOT NULL,
+  UNIQUE (route_id, version_number)
+);
+CREATE INDEX idx_route_versions_route ON route_versions (route_id, version_number DESC);
+-- At most one CURRENT version per route.
+CREATE UNIQUE INDEX idx_route_versions_one_current
+  ON route_versions (route_id) WHERE status = 'CURRENT';
+
+-- Published versions are immutable: only status may change, and only CURRENT -> SUPERSEDED.
+CREATE TRIGGER trg_route_versions_immutable
+BEFORE UPDATE ON route_versions
+WHEN NEW.id IS NOT OLD.id
+  OR NEW.route_id IS NOT OLD.route_id
+  OR NEW.version_number IS NOT OLD.version_number
+  OR NEW.payload IS NOT OLD.payload
+  OR NEW.published_at IS NOT OLD.published_at
+  OR NOT (OLD.status = NEW.status OR (OLD.status = 'CURRENT' AND NEW.status = 'SUPERSEDED'))
+BEGIN
+  SELECT RAISE(ABORT, 'route_versions rows are immutable');
+END;
+
+CREATE TRIGGER trg_route_versions_no_delete
+BEFORE DELETE ON route_versions
+BEGIN
+  SELECT RAISE(ABORT, 'route_versions rows cannot be deleted');
+END;
+
+CREATE TABLE capability_tokens (
+  id              TEXT PRIMARY KEY,
+  route_id        TEXT NOT NULL REFERENCES routes(id),
+  token_hash      TEXT NOT NULL UNIQUE,
+  capability_type TEXT NOT NULL CHECK (capability_type IN ('AUTHOR','RECIPIENT')),
+  expires_at      TEXT,
+  revoked_at      TEXT,
+  created_at      TEXT NOT NULL
+);
+CREATE INDEX idx_capability_tokens_route ON capability_tokens (route_id, capability_type);
+
+CREATE TABLE reports (
+  id                TEXT PRIMARY KEY,
+  route_id          TEXT NOT NULL REFERENCES routes(id),
+  route_version     INTEGER NOT NULL,
+  checkpoint_index  INTEGER NOT NULL CHECK (checkpoint_index >= 0),
+  report_type       TEXT NOT NULL CHECK (report_type IN ('MISSING_LANDMARK','CHANGED_LANDMARK','BLOCKED_PATH')),
+  note              TEXT,
+  status            TEXT NOT NULL CHECK (status IN ('OPEN','SUPERSEDED','RESOLVED')),
+  occurrence_count  INTEGER NOT NULL DEFAULT 1 CHECK (occurrence_count >= 1),
+  reporter_ids      TEXT NOT NULL DEFAULT '[]',
+  -- set once when the 3rd occurrence has notified the author
+  author_notified_at TEXT,
+  created_at        TEXT NOT NULL,
+  updated_at        TEXT NOT NULL
+);
+-- Dedup lookup: (route_id, route_version, checkpoint_index, report_type) within 48 hours.
+CREATE INDEX idx_reports_dedup
+  ON reports (route_id, route_version, checkpoint_index, report_type, updated_at);
+CREATE INDEX idx_reports_route_status ON reports (route_id, status);
+
+-- Idempotency keys for retried writes (offline report sync, publish retries).
+CREATE TABLE idempotency_keys (
+  key           TEXT NOT NULL,
+  route_id      TEXT NOT NULL REFERENCES routes(id),
+  scope         TEXT NOT NULL,
+  request_hash  TEXT NOT NULL,
+  status_code   INTEGER NOT NULL,
+  response_body TEXT NOT NULL,
+  created_at    TEXT NOT NULL,
+  PRIMARY KEY (route_id, scope, key)
+);
+`,
+  },
+];

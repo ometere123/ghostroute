@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Vitest after task execution",
+      "trigger": "PostTaskExec",
+      "description": "Runs vitest --run after each spec task completes",
+      "action": {
+        "type": "command",
+        "command": "npx vitest --run",
+        "timeout": 300
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@ghostroute/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GhostRoute shared schemas, types, compiler, graph validator and navigation state machine (no I/O)",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "test": "vitest --run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "fast-check": "^3.22.0",
+    "vitest": "^2.1.8"
+  }
+}

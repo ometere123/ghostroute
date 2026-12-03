@@ -1,0 +1,775 @@
+{
+  "pbtResults": {
+    "8.1 Write property test for landmark confidence completeness (Property 3)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796294091513
+    },
+    "9.1 Write property test for ambiguity coverage (Property 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796294645951
+    },
+    "10.1 Write property test for compilation engine liveness (Property 2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295064241
+    },
+    "13.1 Write property test for compile action gating (Property 1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295182715
+    },
+    "13.6 Write property test for version monotonicity (Property 10)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295197022
+    },
+    "12.1 Write property test for journey checkpoint advancement (Property 16)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295215003
+    },
+    "12.2 Write property test for navigation single-checkpoint display invariant (Property 18)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295719856
+    },
+    "13.4 Write property test for checkpoint reorder round-trip (Property 8)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295740032
+    },
+    "13.5 Write property test for preview checkpoint ordering (Property 9)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295754597
+    },
+    "13.7 Write property test for publish gate invariant (Property 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796295807067
+    }
+  },
+  "executionHistory": {
+    "1. Initialize monorepo with npm workspaces and TypeScript configuration": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292004605
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292050945
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292511899
+      }
+    ],
+    "2. Set up `packages/core` with Zod schemas and TypeScript types": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292005995
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292569296
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292827492
+      }
+    ],
+    "3. Create `.kiro/steering/` documents": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006097
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292051226
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292512185
+      }
+    ],
+    "4. Create `.kiro/hooks/` automation files": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006178
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292051381
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292512381
+      }
+    ],
+    "5. Set up `apps/api` with Express, better-sqlite3, Zod middleware, and database migrations": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006304
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292838650
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796293642255
+      }
+    ],
+    "6. Set up `apps/web` with Vite + React, Tailwind CSS, and PWA configuration": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006411
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292838862
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796293642438
+      }
+    ],
+    "7. Checkpoint — Foundation complete": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006482
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796293665859
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796293831103
+      }
+    ],
+    "8.1 Write property test for landmark confidence completeness (Property 3)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006550
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796293862525
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294122708
+      }
+    ],
+    "9.1 Write property test for ambiguity coverage (Property 4)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006632
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294149709
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294668685
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294850444
+      }
+    ],
+    "10.1 Write property test for compilation engine liveness (Property 2)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292006719
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294669009
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294850741
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295084392
+      }
+    ],
+    "11. Implement the graph validator": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292007395
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796293862861
+      },
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294123000
+      }
+    ],
+    "12.1 Write property test for journey checkpoint advancement (Property 16)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292007554
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295102302
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295278929
+      }
+    ],
+    "12.2 Write property test for navigation single-checkpoint display invariant (Property 18)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292007670
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295668716
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295825424
+      }
+    ],
+    "13.1 Write property test for compile action gating (Property 1)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292007794
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295102590
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295279658
+      }
+    ],
+    "13.2 Write property test for free-text answer length gate (Property 6)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292007977
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295102741
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295279885
+      }
+    ],
+    "13.3 Write property test for checkpoint count invariant (Property 7)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008124
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295103624
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295281123
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295667889
+      }
+    ],
+    "13.4 Write property test for checkpoint reorder round-trip (Property 8)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008280
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295669422
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295826394
+      }
+    ],
+    "13.5 Write property test for preview checkpoint ordering (Property 9)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008398
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295670573
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295826918
+      }
+    ],
+    "13.6 Write property test for version monotonicity (Property 10)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008506
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295103777
+      },
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295281408
+      }
+    ],
+    "13.7 Write property test for publish gate invariant (Property 5)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008594
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295670901
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295827353
+      }
+    ],
+    "14. Checkpoint — Core package complete": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008694
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295869268
+      },
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295942842
+      }
+    ],
+    "15.1 Write property test for capability token uniqueness and format (Property 12)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008778
+      }
+    ],
+    "16. Implement `POST /api/compile` and `GET /api/health`": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008875
+      }
+    ],
+    "17.1 Write property test for route snapshot round-trip (Property 11)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292008962
+      }
+    ],
+    "17.2 Write property test for version monotonicity in API (Property 10)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009064
+      }
+    ],
+    "18.1 Write property test for token rotation invalidates prior tokens (Property 13)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009189
+      }
+    ],
+    "18.2 Write property test for expired token rejection (Property 14)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009344
+      }
+    ],
+    "18.3 Write property test for version supersession (Property 26)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009476
+      }
+    ],
+    "19.1 Write property test for report deduplication (Property 24)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009582
+      }
+    ],
+    "19.2 Write property test for author notification threshold (Property 25)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009683
+      }
+    ],
+    "20.1 Write integration tests for all route handlers": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009788
+      }
+    ],
+    "20.2 Write property test for API request validation gate (Property 30)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009891
+      }
+    ],
+    "20.3 Write property test for API response schema conformance (Property 31)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292009991
+      }
+    ],
+    "21. Checkpoint — API complete": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292010096
+      }
+    ],
+    "22. Implement design system CSS tokens and base UI components": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292010213
+      }
+    ],
+    "23. Implement illustrated and layout components": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292010420
+      }
+    ],
+    "24.1 Write unit tests for compile action gating": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292010654
+      }
+    ],
+    "25.1 Write unit tests for ClarificationQuestionCard resolution logic": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292010755
+      }
+    ],
+    "26.1 Write unit tests for checkpoint editor constraints": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292010873
+      }
+    ],
+    "27.1 Write unit tests for preview mode ordering": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292011005
+      }
+    ],
+    "28.1 Write property test for progress display accuracy (Property 19)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292011133
+      }
+    ],
+    "28.2 Write property test for journey resume fidelity (Property 17)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292011265
+      }
+    ],
+    "29.1 Write property test for recovery instruction display invariant (Property 20)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292011441
+      }
+    ],
+    "30.1 Write property test for saved route list field completeness (Property 28)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292011624
+      }
+    ],
+    "30.2 Write property test for stale route badge display (Property 27)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292011800
+      }
+    ],
+    "31. Checkpoint — Frontend complete": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292011912
+      }
+    ],
+    "32.1 Write property test for IndexedDB snapshot idempotence (Property 15)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012015
+      }
+    ],
+    "32.2 Write property test for saved route deletion completeness (Property 29)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012117
+      }
+    ],
+    "33.1 Write property test for recovery event persistence (Property 21)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012221
+      }
+    ],
+    "33.2 Write property test for offline report queuing (Property 22)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012339
+      }
+    ],
+    "34.1 Write property test for report sync retry limit (Property 23)": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012496
+      }
+    ],
+    "35. Configure the Workbox service worker and PWA manifest": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012607
+      }
+    ],
+    "36. Implement offline connectivity indicator": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012710
+      }
+    ],
+    "37. Checkpoint — Offline infrastructure complete": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292012822
+      }
+    ],
+    "38. Connect compilation and publish flows end-to-end": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013061
+      }
+    ],
+    "39. Connect navigation and report flows end-to-end": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013172
+      }
+    ],
+    "40. Implement responsive layout, animation polish, and accessibility audit": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013296
+      }
+    ],
+    "41. Checkpoint — Integration and polish complete": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013430
+      }
+    ],
+    "42. Write Playwright e2e tests: full lifecycle and multi-context": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013558
+      }
+    ],
+    "43. Write Playwright e2e tests: offline, viewport, and accessibility": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013661
+      }
+    ],
+    "44. Write API authorization tests": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013765
+      }
+    ],
+    "45. Run full test suite and fix all failures": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013868
+      }
+    ],
+    "46. Checkpoint — All tests passing": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292013966
+      }
+    ],
+    "47. Create Dockerfile and environment configuration": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292014111
+      }
+    ],
+    "48. Add root npm scripts": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292014255
+      }
+    ],
+    "49. Write submission documentation": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292014351
+      }
+    ],
+    "50. Final checkpoint — ready to submit": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796292014465
+      }
+    ],
+    "8. Implement the compiler tokenizer and landmark extractor": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294122843
+      }
+    ],
+    "9. Implement the instruction parser and ambiguity detector": [
+      {
+        "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796294668840
+      }
+    ],
+    "10. Implement the clarification generator and route draft builder": [
+      {
+        "executionId": "67405321-e794-44d2-ac24-a2b4ee746b73",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295084624
+      }
+    ],
+    "12. Implement the navigation state machine": [
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295825521
+      }
+    ],
+    "13. Write remaining core property tests": [
+      {
+        "executionId": "dc853350-6e20-487d-87ef-2f00f70ab376",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796295827580
+      }
+    ]
+  }
+}
