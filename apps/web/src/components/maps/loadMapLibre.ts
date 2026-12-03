@@ -19,12 +19,23 @@ export const MAP_ATTRIBUTION = [
 
 export type MapLibreModule = typeof import('maplibre-gl');
 
+// MapLibre 6 finds its worker next to its own module URL (import.meta.url). Once Vite bundles it into a hashed chunk
+// that file does not exist and every map fails with "Worker failed to load". Ship the self-contained worker as its own
+// same-origin asset and point MapLibre at it. The asset name starts with maplibre-gl-, so it is kept out of the precache.
+
 let pending: Promise<MapLibreModule> | null = null;
 
 export function loadMapLibre(): Promise<MapLibreModule> {
   if (!pending) {
-    pending = Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')])
-      .then(([mod]) => mod)
+    pending = Promise.all([
+      import('maplibre-gl'),
+      import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
+      import('maplibre-gl/dist/maplibre-gl.css'),
+    ])
+      .then(([mod, worker]) => {
+        mod.setWorkerUrl(new URL(worker.default, window.location.href).href);
+        return mod;
+      })
       .catch((err: unknown) => {
         pending = null; // allow a later retry
         throw err;

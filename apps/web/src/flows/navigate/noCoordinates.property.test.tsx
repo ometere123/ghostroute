@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { installFakeGeolocation, removeGeolocation } from '../../geo/testGeolocation';
 import { __resetDbForTests, __wipeDbForTests } from '../../idb/db';
 import { saveRecipientCredential } from '../../idb/recipientCredentials';
+import { listAllReports, removeReport } from '../../idb/pendingReports';
 import { saveRoute } from '../../idb/routes';
 import { syncPendingReports } from '../../idb/syncManager';
 import { JourneyScreen } from './JourneyScreen';
@@ -57,32 +58,35 @@ afterEach(() => {
 describe('traveler requests', () => {
   // Property 39: Traveler requests never contain coordinates
   // **Validates: Requirements 22.7**
+  // One journey screen is mounted once and reused across the 100 runs (fixes, report, sync); the pending queue
+  // is emptied between runs. The 120 s limit covers 100 report/sync round trips on slow CI machines.
   it('Property 39: Traveler requests never contain coordinates', async () => {
+    let calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const spy = vi.fn(async (url: unknown, init?: RequestInit) => {
+      calls.push({ url: String(url), init });
+      // The first send of each run fails (offline-like), so the report is queued and the sync path sends it next.
+      if (calls.length === 1) throw new TypeError('network down');
+      return new Response(JSON.stringify({ reportId: ROUTE_ID }), { status: 201, headers: { 'content-type': 'application/json' } });
+    });
+    vi.stubGlobal('fetch', spy);
+    const fake = installFakeGeolocation('granted');
+    await saveRoute(snapshot(), { serverCheckedAt: '2025-01-02T08:00:00.000Z' });
+    await saveRecipientCredential(ROUTE_ID, TOKEN, '2025-01-02T08:00:00.000Z');
+
+    const r = render(
+      <MemoryRouter initialEntries={[`/route/${ROUTE_ID}`]}>
+        <Routes>
+          <Route path="/route/:id" element={<JourneyScreen />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(await r.findByRole('button', { name: 'Start' }));
+    fireEvent.click(await r.findByTestId('gps-toggle'));
+    await waitFor(() => expect(fake.activeWatchers()).toBe(1));
     await fc.assert(
       fc.asyncProperty(fc.array(fixArb, { minLength: 1, maxLength: 3 }), async (fixes) => {
-        await __wipeDbForTests();
-        const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
-        const spy = vi.fn(async (url: unknown, init?: RequestInit) => {
-          calls.push({ url: String(url), init });
-          // The first send fails (offline-like), so the report is queued and the sync path sends it next.
-          if (calls.length === 1) throw new TypeError('network down');
-          return new Response(JSON.stringify({ reportId: ROUTE_ID }), { status: 201, headers: { 'content-type': 'application/json' } });
-        });
-        vi.stubGlobal('fetch', spy);
-        const fake = installFakeGeolocation('granted');
-        await saveRoute(snapshot(), { serverCheckedAt: '2025-01-02T08:00:00.000Z' });
-        await saveRecipientCredential(ROUTE_ID, TOKEN, '2025-01-02T08:00:00.000Z');
-
-        const r = render(
-          <MemoryRouter initialEntries={[`/route/${ROUTE_ID}`]}>
-            <Routes>
-              <Route path="/route/:id" element={<JourneyScreen />} />
-            </Routes>
-          </MemoryRouter>,
-        );
-        fireEvent.click(await r.findByRole('button', { name: 'Start' }));
-        fireEvent.click(await r.findByTestId('gps-toggle'));
-        await waitFor(() => expect(fake.activeWatchers()).toBe(1));
+        calls = [];
+        for (const x of await listAllReports(ROUTE_ID)) await removeReport(x.id);
         for (const f of fixes) act(() => fake.emit(f));
         await r.findByTestId('gps-accuracy');
 
@@ -92,11 +96,12 @@ describe('traveler requests', () => {
         fireEvent.click(r.getByRole('button', { name: 'Send report' }));
         await waitFor(() => expect(r.getByTestId('report-status').textContent).toBeTruthy());
         await syncPendingReports();
+        fireEvent.click(r.getByRole('button', { name: 'Done' })); // close the modal so the next run can reopen it
 
         // GPS never advanced the journey
         expect(r.getByTestId('progress-text').textContent).toBe('0 of 2 confirmed');
 
-        expect(spy.mock.calls.length).toBeGreaterThanOrEqual(2); // the failed send and the sync retry
+        expect(calls.length).toBeGreaterThanOrEqual(2); // the failed send and the sync retry
         for (const c of calls) {
           const text = `${c.url}\n${JSON.stringify(c.init?.headers ?? {})}\n${typeof c.init?.body === 'string' ? c.init.body : ''}`;
           for (const f of fixes) {
@@ -105,10 +110,10 @@ describe('traveler requests', () => {
           expect(text).not.toMatch(/"(lat|lng|latitude|longitude)"/i);
           expect(text).not.toMatch(/[?&](lat|lng|latitude|longitude)=/i);
         }
-        r.unmount();
-        fake.restore();
       }),
       { numRuns: 100 },
     );
-  }, 300_000);
+    r.unmount();
+    fake.restore();
+  }, 120_000);
 });

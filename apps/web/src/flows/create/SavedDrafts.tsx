@@ -4,14 +4,13 @@
 // edited until it has been sent. Render inside <DraftProvider>.
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DraftsIllustration } from '../../components/illustrated/GeoIllustrations';
+import { Badge, Button } from '../../components/ui';
 import { deleteDraft, listDrafts, loadDraft, type DraftRecord } from '../../idb/drafts';
 import { removePublication } from '../../idb/publishQueue';
 import { refreshPublicationCounts } from '../../idb/syncManager';
 import { useDraft } from '../../store/draftStore';
 import { adoptDraftId, getCurrentDraftId } from '../../store/DraftAutosave';
-
-const button =
-  'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border-2 border-inkCharcoal px-4 font-display font-semibold text-inkCharcoal focus-visible:outline-none focus-visible:shadow-focus';
 
 export function draftTitle(r: DraftRecord): string {
   const name = r.state.routeName.trim();
@@ -80,13 +79,22 @@ export function SavedDrafts({ resumeId }: { resumeId?: string | null }) {
   }
 
   return (
-    <section aria-labelledby="saved-drafts-heading" className="mt-8 rounded-lg border-2 border-inkCharcoal bg-warmCream p-4">
-      <h2 id="saved-drafts-heading" className="mb-1 text-xl font-bold text-inkCharcoal">
-        Continue your draft
-      </h2>
-      <p className="mb-3 text-base text-inkCharcoal">Saved on this device. You do not need a connection.</p>
+    <section
+      aria-labelledby="saved-drafts-heading"
+      className="mt-8 rounded-lg border-2 border-inkCharcoal bg-sunshine-tint p-4 shadow-sticker"
+      data-testid="saved-drafts"
+    >
+      <div className="mb-3 flex items-center gap-3">
+        <DraftsIllustration size={48} />
+        <div className="min-w-0">
+          <h2 id="saved-drafts-heading" className="m-0 text-xl font-bold text-inkCharcoal">
+            Continue your draft
+          </h2>
+          <p className="m-0 text-base text-inkCharcoal">Saved on this device. You do not need a connection.</p>
+        </div>
+      </div>
       {error ? (
-        <p role="alert" className="mb-2 font-semibold text-coral-ink">
+        <p role="alert" className="mb-2 rounded-md border-2 border-inkCharcoal bg-coral-tint p-2 font-semibold text-inkCharcoal">
           <span aria-hidden="true">⚠ </span>
           {error}
         </p>
@@ -96,26 +104,30 @@ export function SavedDrafts({ resumeId }: { resumeId?: string | null }) {
           const queued = r.status === 'queued';
           const title = draftTitle(r);
           return (
-            <li key={r.id} className="rounded-md border-2 border-inkCharcoal bg-paper p-3 text-inkCharcoal" data-draft-id={r.id}>
-              <p className="font-bold">{title}</p>
-              <p className="text-sm">
+            <li
+              key={r.id}
+              className="rounded-md border-2 border-inkCharcoal bg-paper p-3 text-inkCharcoal shadow-sticker-sm"
+              data-draft-id={r.id}
+            >
+              <p className="m-0 break-words font-bold">{title}</p>
+              <p className="m-0 mt-1 text-sm">
                 {queued ? (
-                  <>
-                    <span aria-hidden="true">⏳ </span>Waiting to publish when you are back online
-                  </>
+                  <Badge status="stale" className="bg-sunshine">
+                    Waiting to publish when you are back online
+                  </Badge>
                 ) : (
                   <>Saved {new Date(r.updatedAt).toLocaleString()}</>
                 )}
               </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {queued ? null : (
-                  <button type="button" className={`${button} bg-tangerine`} onClick={() => void resume(r.id)}>
+                  <Button onClick={() => void resume(r.id)}>
                     Continue<span className="sr-only">: {title}</span>
-                  </button>
+                  </Button>
                 )}
-                <button type="button" className={`${button} bg-warmCream`} onClick={() => void remove(r)}>
+                <Button variant="secondary" onClick={() => void remove(r)}>
                   Delete<span className="sr-only"> draft: {title}</span>
-                </button>
+                </Button>
               </div>
             </li>
           );

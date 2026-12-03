@@ -11,13 +11,12 @@
 // Text is Ink charcoal on Warm cream with an icon and a label (never colour alone). Targets are 44 px.
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
+import { Badge, Button } from '../../components/ui';
 import { useSyncStatus } from '../../hooks/useSyncManager';
 import { acknowledgePublication } from '../../idb/syncManager';
 import { listPublications, type Publication } from '../../idb/publishQueue';
 import type { PublishedState } from './publishRoute';
-
-const button =
-  'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border-2 border-inkCharcoal px-4 font-display font-semibold text-inkCharcoal focus-visible:outline-none focus-visible:shadow-focus';
 
 export function QueuedPublishBanner() {
   const status = useSyncStatus();
@@ -80,63 +79,64 @@ export function QueuedPublishBanner() {
           return (
             <li
               key={p.draftId}
-              role="status"
               data-publication={p.status}
-              className={`rounded-lg border-[3px] bg-warmCream p-3 text-inkCharcoal ${done ? 'border-leafGreen' : 'border-coral'}`}
+              className={`rounded-lg border-2 border-inkCharcoal p-3 text-inkCharcoal shadow-sticker ${done ? 'bg-leafGreen-tint' : 'bg-coral-tint'}`}
             >
-              <p className="font-bold">
-                <span aria-hidden="true">{done ? '✓ ' : '⚠ '}</span>
-                {done
-                  ? duplicate
-                    ? `“${p.payload.name}” was already published earlier`
-                    : `“${p.payload.name}” was published`
-                  : `“${p.payload.name}” could not be published`}
-              </p>
-              {done && !duplicate ? (
-                <p className="mt-1">
-                  It was sent when you came back online. Open it to see the share link and your one-time author token.
-                </p>
-              ) : null}
-              {duplicate ? (
-                <p className="mt-1">
-                  An earlier attempt had already created it, so no second copy was made. The author token is shown only
-                  once and cannot be shown again. If it was saved on this device, you can find it under your routes.
-                </p>
-              ) : null}
-              {!done ? (
-                <>
-                  <p className="mt-1">
-                    {p.status === 'blocked'
-                      ? 'The server says this draft is not ready to publish. Your draft is kept.'
-                      : 'The server did not accept this draft. Your draft is kept.'}
+              <div className="flex items-start gap-3" role="status">
+                {done ? null : <GhostCheckpoint variant="reported" label="Not published" showLabel={false} size={44} />}
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 flex flex-wrap items-center gap-2 font-bold">
+                    <Badge status={done ? 'confirmed' : 'blocked'}>{done ? 'Published' : 'Not published'}</Badge>
+                    <span className="break-words">
+                      {done
+                        ? duplicate
+                          ? `“${p.payload.name}” was already published earlier`
+                          : `“${p.payload.name}” was published`
+                        : `“${p.payload.name}” could not be published`}
+                    </span>
                   </p>
-                  {p.issues && p.issues.length > 0 ? (
-                    <ul className="mt-1 list-disc pl-6">
-                      {p.issues.map((m, i) => (
-                        <li key={i}>{m}</li>
-                      ))}
-                    </ul>
+                  {done && !duplicate ? (
+                    <p className="mt-1">
+                      It was sent when you came back online. Open it to see the share link and your one-time author token.
+                    </p>
                   ) : null}
-                </>
-              ) : null}
-              <div className="mt-2 flex flex-wrap gap-2">
+                  {duplicate ? (
+                    <p className="mt-1">
+                      An earlier attempt had already created it, so no second copy was made. The author token is shown only
+                      once and cannot be shown again. If it was saved on this device, you can find it under your routes.
+                    </p>
+                  ) : null}
+                  {!done ? (
+                    <>
+                      <p className="mt-1">
+                        {p.status === 'blocked'
+                          ? 'The server says this draft is not ready to publish. Your draft is kept.'
+                          : 'The server did not accept this draft. Your draft is kept.'}
+                      </p>
+                      {p.issues && p.issues.length > 0 ? (
+                        <ul className="mt-1 list-disc pl-6">
+                          {p.issues.map((m, i) => (
+                            <li key={i}>{m}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
                 {done ? (
-                  <button type="button" className={`${button} bg-tangerine`} onClick={() => void open(p)}>
-                    {duplicate ? 'See my routes' : 'Open share link'}
-                  </button>
+                  <Button onClick={() => void open(p)}>{duplicate ? 'See my routes' : 'Open share link'}</Button>
                 ) : (
-                  <button type="button" className={`${button} bg-tangerine`} onClick={() => void fix(p)}>
-                    Fix the draft
-                  </button>
+                  <Button onClick={() => void fix(p)}>Fix the draft</Button>
                 )}
                 {!done || duplicate ? (
-                  <button type="button" className={`${button} bg-paper`} onClick={() => void dismiss(p)}>
+                  <Button variant="secondary" onClick={() => void dismiss(p)}>
                     Dismiss
-                  </button>
+                  </Button>
                 ) : null}
               </div>
-            </li>
-          );
+            </li>          );
         })}
       </ul>
     </section>

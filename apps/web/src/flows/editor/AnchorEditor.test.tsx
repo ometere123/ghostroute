@@ -12,7 +12,7 @@ import {
   type DraftContextValue,
   type DraftState,
 } from '../../store/draftStore';
-import { ACCURACY_ERROR, anchorFieldId, ANCHOR_OPTIONAL_COPY, LAT_ERROR, LNG_ERROR, POOR_ACCURACY_WARNING } from './AnchorEditor';
+import { ACCURACY_ERROR, ANCHOR_OPTIONAL_COPY, LAT_ERROR, LNG_ERROR, POOR_ACCURACY_WARNING } from './AnchorEditor';
 import { CheckpointEditorScreen } from './CheckpointEditorScreen';
 import { PreviewMode } from './PreviewMode';
 
@@ -56,12 +56,8 @@ const renderEditor = (state: DraftState, path = '/create/edit') =>
 const openForm = (i: number) => {
   fireEvent.click(screen.getAllByRole('button', { name: 'Enter or pick a point' })[i]!);
 };
-const field = (label: string) =>
-  (label === 'Latitude'
-    ? document.getElementById(anchorFieldId(A, 'lat'))
-    : label === 'Longitude'
-      ? document.getElementById(anchorFieldId(A, 'lng'))
-      : screen.getByLabelText(new RegExp(label))) as HTMLInputElement; // the map picker has its own lat/lng fields, so address ours by id
+// One manual form only: the map picker no longer renders its own lat/lng fields, so labels are unambiguous.
+const field = (label: string) => screen.getByLabelText(new RegExp(label)) as HTMLInputElement;
 
 describe('Anchor authoring', () => {
   it('is optional: the route stays publishable with no anchors, with copy that says so', () => {
@@ -113,6 +109,14 @@ describe('Anchor authoring', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Use my current location' })[0]!);
     await screen.findByText(/Location access is off/);
     expect(ctx.checkpoints[0]?.anchor).toBeUndefined();
+  });
+
+  it('renders exactly one latitude and one longitude field in the open form', () => {
+    renderEditor(start);
+    openForm(0);
+    expect(screen.getAllByLabelText('Latitude')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Longitude')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Set location' })).toBeNull();
   });
 
   it('anchor survives draft -> preview -> serialize and reload', async () => {

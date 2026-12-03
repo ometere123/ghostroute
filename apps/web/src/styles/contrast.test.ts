@@ -57,6 +57,8 @@ const textPairs: Array<[Name, Name | [number, number, number], string]> = [
   ['tangerineInk', 'warmCream', 'accent text'],
   ['oceanBlueInk', 'warmCream', 'link text'],
   ['ghostPurpleInk', 'warmCream', 'ghost text'],
+  ['oceanBlueInk', 'white', 'map attribution links on the paper chip'],
+  ['inkCharcoal', 'sunshine', 'selected-state chip and Route Updated badge'],
   ['inkMuted', disabledOnCream, 'disabled Button / field text'],
   ['inkMuted', disabledOnPaper, 'disabled Button / field text on paper'],
 ];
@@ -66,6 +68,13 @@ const uiPairs: Array<[Name, Name, string]> = [
   ['inkCharcoal', 'white', 'ink borders on paper'],
   ['coralInk', 'white', 'invalid field border'],
   ['coralInk', 'warmCream', 'invalid field border on cream'],
+  ['ghostPurpleInk', 'ghostPurpleTint', 'ghost fallback panel border on its tint'],
+  ['ghostPurpleInk', 'white', 'ghost fallback panel border on paper'],
+  ['inkMuted', 'warmCream', 'dashed empty-state border on cream'],
+  ['inkCharcoal', 'oceanBlueTint', 'map frame and GPS panel ink border on ocean tint'],
+  ['inkCharcoal', 'sunshineTint', 'drafts panel and AI toggle ink border'],
+  ['inkCharcoal', 'leafGreenTint', 'published banner and saved-point panel ink border'],
+  ['inkCharcoal', 'coralTint', 'not-published banner ink border'],
 ];
 
 const resolve = (v: Name | [number, number, number]) => (typeof v === 'string' ? rgb(c[v]) : v);

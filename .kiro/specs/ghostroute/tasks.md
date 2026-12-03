@@ -591,7 +591,7 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - One small live OpenAI test labelled as live and skipped when `OPENAI_API_KEY` is unset
     - _Requirements: 29.2, 29.3_
 
-- [ ] 54. Checkpoint — Core geo, Worker and AI backend complete
+- [x] 54. Checkpoint — Core geo, Worker and AI backend complete
   - Ensure `vitest --run` passes for `packages/core`, `apps/api` and `apps/worker`
   - Ensure `npx tsc --noEmit` is clean in all packages
   - Commit and push the workstream to the GitHub repository
@@ -652,12 +652,12 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
   - Show "AI-assisted", "Compiled on this device" or "Compiled by GhostRoute server (rules)"; add the user toggle to disable AI; apply the same clarification and gate flow to both
   - _Requirements: 25.2, 25.3, 25.4_
 
-- [ ] 59. Update visual identity
+- [x] 59. Update visual identity
   - [x] 59.1 Update the home page
     - Replace "It has no GPS" copy with optional GPS assistance; give each "How it works" card its own illustration
     - _Requirements: 28.2, 28.3_
 
-  - [ ] 59.2 Style the GPS, map and AI UI
+  - [x] 59.2 Style the GPS, map and AI UI
     - Use design-system tokens, AA contrast, icon plus label for status, 44 px targets, reduced-motion support
     - _Requirements: 28.1, 28.4_
 

@@ -4,7 +4,10 @@ import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { tokens } from '../../tokens';
-import { MAP_ATTRIBUTION, MAP_STYLE_URL, loadMapLibre } from './loadMapLibre';
+import { GhostCheckpoint } from '../illustrated/GhostCheckpoint';
+import { MapPinIllustration } from '../illustrated/GeoIllustrations';
+import { MAP_STYLE_URL, loadMapLibre } from './loadMapLibre';
+import { MAP_FRAME_CLASS, MapAttribution } from './MapAttribution';
 import type { LatLng } from './types';
 import { hasWebGL } from './webgl';
 
@@ -12,10 +15,15 @@ export interface AnchorPickerMapProps {
   value: { lat: number; lng: number } | null;
   onChange(v: { lat: number; lng: number }): void;
   label: string;
+  /** Show the picker's own latitude/longitude form. A parent that owns its own coordinate fields passes false. */
+  showManualEntry?: boolean;
 }
 
 export const OFFLINE_PICKER_MESSAGE = 'Map unavailable offline — enter coordinates manually';
 export const BROKEN_PICKER_MESSAGE = 'Map unavailable — enter coordinates manually';
+/** Same cases when the parent owns the coordinate fields: it points at them instead of showing its own. */
+export const OFFLINE_PICKER_MESSAGE_PARENT_FORM = 'Map unavailable offline — type the coordinates in the fields above';
+export const BROKEN_PICKER_MESSAGE_PARENT_FORM = 'Map unavailable — type the coordinates in the fields above';
 
 /** ~0.1 m precision is plenty and keeps values readable. */
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
@@ -67,7 +75,7 @@ function ManualEntry({ value, onChange }: Pick<AnchorPickerMapProps, 'value' | '
   );
 }
 
-export function AnchorPickerMap({ value, onChange, label }: AnchorPickerMapProps) {
+export function AnchorPickerMap({ value, onChange, label, showManualEntry = true }: AnchorPickerMapProps) {
   const online = useOnlineStatus();
   const [webgl] = useState(hasWebGL);
   const [failed, setFailed] = useState(false);
@@ -132,45 +140,56 @@ export function AnchorPickerMap({ value, onChange, label }: AnchorPickerMapProps
     else if (makeMarkerRef.current) markerRef.current = makeMarkerRef.current(value);
   }, [value]);
 
+  const fallbackMessage = showManualEntry
+    ? online
+      ? BROKEN_PICKER_MESSAGE
+      : OFFLINE_PICKER_MESSAGE
+    : online
+      ? BROKEN_PICKER_MESSAGE_PARENT_FORM
+      : OFFLINE_PICKER_MESSAGE_PARENT_FORM;
+
   return (
-    <fieldset className="space-y-2" data-testid="anchor-picker">
-      <legend className="text-base font-bold text-inkCharcoal">{label}</legend>
+    <fieldset className="m-0 min-w-0 space-y-3 border-0 p-0" data-testid="anchor-picker">
+      <legend className="flex items-center gap-2 font-display text-base font-bold text-inkCharcoal">
+        <MapPinIllustration size={32} />
+        {label}
+      </legend>
       {mapAvailable ? (
         <>
           <div
             ref={containerRef}
             role="region"
             aria-label={`${label}: tap the map to drop a pin, then drag it to adjust`}
-            className="h-64 w-full overflow-hidden rounded-2xl border-[3px] border-inkCharcoal bg-warmCream"
+            className={`h-64 sm:h-72 ${MAP_FRAME_CLASS}`}
             data-testid="anchor-picker-canvas"
           />
-          <p className="text-sm text-inkCharcoal" data-testid="map-attribution">
-            {MAP_ATTRIBUTION.map((a, i) => (
-              <span key={a.href}>
-                {i > 0 ? ' · ' : ''}
-                <a href={a.href} target="_blank" rel="noopener noreferrer" className="underline text-oceanBlue-ink">
-                  {a.text}
-                </a>
-              </span>
-            ))}
-          </p>
+          <MapAttribution />
         </>
       ) : (
-        <p role="status" className="rounded-xl border-2 border-ghostPurple bg-ghostPurple-tint p-3 text-base text-inkCharcoal" data-testid="anchor-picker-fallback">
-          {online ? BROKEN_PICKER_MESSAGE : OFFLINE_PICKER_MESSAGE}
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-2xl border-2 border-ghostPurple-ink bg-ghostPurple-tint p-3 text-base text-inkCharcoal"
+          data-testid="anchor-picker-fallback"
+        >
+          <GhostCheckpoint variant="stale" label="Map unavailable" showLabel={false} size={48} />
+          <p className="m-0">{fallbackMessage}</p>
+        </div>
+      )}
+      {showManualEntry ? (
+        <p className="text-base text-inkCharcoal" aria-live="polite" data-testid="anchor-readout">
+          {value ? `Lat ${value.lat.toFixed(6)}, Lng ${value.lng.toFixed(6)}` : 'No location set yet.'}
         </p>
-      )}
-      <p className="text-base text-inkCharcoal" aria-live="polite" data-testid="anchor-readout">
-        {value ? `Lat ${value.lat.toFixed(6)}, Lng ${value.lng.toFixed(6)}` : 'No location set yet.'}
-      </p>
-      {mapAvailable ? (
-        <details>
-          <summary className="min-h-[44px] cursor-pointer py-2 text-base font-semibold text-inkCharcoal">Enter coordinates instead</summary>
+      ) : null}
+      {showManualEntry ? (
+        mapAvailable ? (
+          <details>
+            <summary className="min-h-[44px] cursor-pointer py-2 text-base font-semibold text-inkCharcoal">Enter coordinates instead</summary>
+            <ManualEntry value={value} onChange={onChange} />
+          </details>
+        ) : (
           <ManualEntry value={value} onChange={onChange} />
-        </details>
-      ) : (
-        <ManualEntry value={value} onChange={onChange} />
-      )}
+        )
+      ) : null}
     </fieldset>
   );
 }

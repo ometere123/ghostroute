@@ -120,6 +120,27 @@ const opArb: fc.Arbitrary<Op> = fc.oneof(
 const stepArb = fc.record({ op: opArb, advanceMin: fc.constantFrom(0, 1, 30, 60 * 20, 60 * 49) });
 const sequenceArb = fc.array(stepArb, { minLength: 1, maxLength: 8 });
 
+type Step = { op: Op; advanceMin: number };
+const at0 = (op: Op): Step => ({ op, advanceMin: 0 });
+/**
+ * Fixed sequence run before the random ones. Dedup (two matching reports) and a ledger denial
+ * (two same-day reserves over the 0.40 cap) are rare in random sequences of at most 8 steps, so
+ * without this the coverage guard below failed on some seeds even though equivalence held.
+ */
+const COVERAGE_EXAMPLES: [Step[]][] = [
+  [
+    [
+      at0({ k: "report", r: 0, version: 1, cp: 0, type: "MISSING_LANDMARK", reporter: false }), // inserted
+      { op: { k: "report", r: 0, version: 1, cp: 0, type: "MISSING_LANDMARK", reporter: true }, advanceMin: 1 }, // dedup
+      at0({ k: "reserve", usd: 0.3, ip: false }), // reserved
+      at0({ k: "reserve", usd: 0.3, ip: true }), // denied (0.60 > 0.40 daily cap)
+      at0({ k: "publish", r: 0, mode: "current", withToken: true, withIdem: true }), // published
+      at0({ k: "publish", r: 0, mode: "stale", withToken: false, withIdem: false }), // conflict
+      at0({ k: "rotate", r: 0, type: "RECIPIENT" }), // rotated
+    ],
+  ],
+];
+
 // ---------------------------------------------------------------------------------------------
 // Interpreter. Pure function of (db, run id, steps): no randomness and no wall clock inside.
 // ---------------------------------------------------------------------------------------------
@@ -458,7 +479,8 @@ describe("Property 41: D1 and SQLite adapters are equivalent", () => {
         // route_versions, routes, tokens and reports accumulate across runs on both sides, always identically.
         expect(sb).toEqual(sa);
       }),
-      { numRuns: 100 },
+      // Examples count toward numRuns in fast-check, so add them to keep 100 random runs.
+      { numRuns: 100 + COVERAGE_EXAMPLES.length, examples: COVERAGE_EXAMPLES },
     );
     // Guard against a vacuous pass: the generated sequences must actually reach the interesting paths.
     for (const marker of ["published", "conflict", "dedup", "inserted", "reserved", "denied", "rotated"]) {

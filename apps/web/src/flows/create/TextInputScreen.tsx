@@ -5,6 +5,7 @@ import { MAX_DIRECTION_TEXT_LENGTH } from '@ghostroute/core';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { CompileResult } from '../../api/compileStrategy';
+import { SparkleIllustration } from '../../components/illustrated/GeoIllustrations';
 import { Textarea } from '../../components/ui';
 import { getUseAi, setUseAi } from '../../store/aiPreference';
 import { useDraft } from '../../store/draftStore';
@@ -65,7 +66,25 @@ export function TextInputScreen() {
         </ul>
       </section>
 
-      <label className="mt-6 flex min-h-[44px] cursor-pointer items-start gap-3 text-inkCharcoal">
+      <label
+        className={`mt-6 flex min-h-[44px] cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 border-inkCharcoal p-3 text-inkCharcoal shadow-sticker-sm ${useAi ? 'bg-sunshine-tint' : 'bg-paper'}`}
+        data-testid="ai-toggle"
+      >
+        <SparkleIllustration size={40} />
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <span className="block font-display font-bold">Use AI assistance when available</span>
+          <span
+            aria-hidden="true"
+            className="inline-flex items-center gap-1 rounded-full border-2 border-inkCharcoal bg-paper px-2 text-sm font-bold"
+          >
+            {useAi ? '✓ On' : '✕ Off'}
+          </span>
+        </span>
+        {/* Full-width row under the header, so the explanation is not squeezed beside the icon and checkbox. */}
+        <span className="order-last block basis-full text-sm">
+          AI can help read Nigerian English and Pidgin. It only uses your words, and you still answer every question.
+          Turn it off to use the standard rules. When you are offline, compiling always happens on this device.
+        </span>
         <input
           type="checkbox"
           checked={useAi}
@@ -73,15 +92,8 @@ export function TextInputScreen() {
             setUseAiState(e.target.checked);
             setUseAi(e.target.checked);
           }}
-          className="mt-1 h-6 w-6 shrink-0 accent-inkCharcoal focus-visible:outline-none focus-visible:shadow-focus"
+          className="h-7 w-7 shrink-0 accent-inkCharcoal focus-visible:outline-none focus-visible:shadow-focus"
         />
-        <span>
-          <span className="block font-bold">Use AI assistance when available</span>
-          <span className="block text-sm">
-            AI can help read Nigerian English and Pidgin. It only uses your words, and you still answer every question.
-            Turn it off to use the standard rules. When you are offline, compiling always happens on this device.
-          </span>
-        </span>
       </label>
 
       <CompileButton text={state.text} onCompiled={handleCompiled} preferLocal={!useAi} className="mt-4" />
@@ -89,7 +101,7 @@ export function TextInputScreen() {
       <SavedDrafts resumeId={params.get('resume')} />
 
       {state.draft && state.source ? (
-        <section aria-label="Current draft" className="mt-8 rounded-lg border-2 border-inkCharcoal bg-oceanBlue-tint p-4">
+        <section aria-label="Current draft" className="mt-8 rounded-lg border-2 border-inkCharcoal bg-oceanBlue-tint p-4 shadow-sticker-sm">
           <p className="mb-2 font-bold text-inkCharcoal">You already have a draft in progress.</p>
           <CompilerSourceBadge source={state.source} fallbackReason={state.fallbackReason} className="mb-3" />
           <Link

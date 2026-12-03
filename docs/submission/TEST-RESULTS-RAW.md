@@ -62,3 +62,93 @@ The three production findings above are included. The rest are dev-only:
 | glob (via workbox-build), minimatch | moderate | build-time only (vite-plugin-pwa), not shipped | `npm audit fix` (non-breaking), not applied |
 
 I did not run `npm audit fix` because the task limited fixes to production dependencies.
+
+---
+
+# Test results (raw), task 54 checkpoint, 2026-12-03
+
+Environment: Windows, Node v22.23.3, Vitest 2.1.9, fast-check 3.23.2. Suites run one at a time. `apps/web` unit tests and Playwright were **not run** in this step (another agent owns them).
+
+## Changes made for this task
+
+- `apps/worker/test/tsconfig.json` (new): extends the base config with `@cloudflare/workers-types` and `node` types and includes `test/**/*.ts` plus `../src`, so `npx tsc --noEmit -p apps/worker/test` typechecks the worker tests. No type errors were found in the 3 test files.
+- `apps/worker/test/adapters.property.test.ts`: added one fixed `COVERAGE_EXAMPLES` sequence (report, duplicate report, two same-day reserves over the 0.40 cap, publish, stale publish, rotate) passed via fast-check `examples`, with `numRuns: 100 + COVERAGE_EXAMPLES.length`. fast-check counts examples inside `numRuns`, so this keeps 100 random runs.
+
+## Results
+
+| Command | Result | Duration |
+|---|---|---|
+| `npx vitest --run` in `packages/core` | 19/19 files, 138/138 tests passed | 21.70 s |
+| `npx vitest --run` in `apps/api` | 17 files passed, 1 skipped; 216 passed, 1 skipped (217) | 38.16 s |
+| `npx vitest --run` in `apps/worker` (run 1, before fix) | 1 failed, 24 passed (25) | 150.96 s |
+| `npx vitest --run` in `apps/worker` (run 2, interim fix) | 1 failed, 24 passed (25) | 155.94 s |
+| `npx vitest --run` in `apps/worker` (run 3, final) | 2/2 files, 25/25 tests passed | 168.41 s |
+| `npx tsc --noEmit -p packages/core` | exit 0 | 6.1 s |
+| `npx tsc --noEmit -p apps/api` | exit 0 | 16.8 s |
+| `npx tsc --noEmit -p apps/worker` | exit 0 | 18.7 s |
+| `npx tsc --noEmit -p apps/worker/test` | exit 0 (3 test files included) | not timed |
+| `npm run test:integration` | 4/4 files, 13/13 tests passed | 18.11 s |
+
+The skipped API test is `apps/api/src/services/ai/openai.live.test.ts`. It uses `describe.skipIf` and runs only with `RUN_LIVE_OPENAI=1` and `OPENAI_API_KEY` set. The integration run printed jsdom stderr `Not implemented: HTMLCanvasElement.prototype.getContext`. This is noise from jsdom's missing canvas and did not fail any test.
+
+## Failures found and fixes
+
+**Property 41 (D1 and SQLite adapter equivalence), coverage guard.** In run 1 the equivalence assertions held in all 100 runs: results and table snapshots were identical on both adapters. The post-run guard then failed with `AssertionError: denied: expected [ 'inserted', 'conflict', …(4) ] to include 'denied'` (adapters.property.test.ts:465), because no random sequence produced a ledger denial. Reserves go up to 0.40 and the daily cap is 0.40, so a denial needs two same-day reserves within 8 steps. As an interim fix I widened the reserve range to 0.80. Run 2 then failed the same guard on a different marker: `AssertionError: dedup: expected [ 'rotated', 'inserted', …(4) ] to include 'dedup'`. The root cause is that the guard relied on rare random paths appearing in 100 runs, so it passed or failed depending on the seed. I reverted the range change and added the deterministic coverage example described above. Run 3 passed. Adapter, repository and ledger code were not changed.
+
+## Property tag inventory (Properties 1 to 41)
+
+The inventory comes from a grep of tracked and untracked `*.ts`/`*.tsx` test files, excluding `docs/` and `.kiro/`. Every property from 1 to 41 has at least one tagged test. No property is missing a test. No `numRuns` below 100 was found in core, api, worker or integration tests.
+
+| Property | File | Ran in this step |
+|---|---|---|
+| 1 | packages/core/src/utils/compileGate.test.ts | yes (core) |
+| 2 | packages/core/src/compiler/index.test.ts | yes (core) |
+| 3 | packages/core/src/compiler/landmarkExtractor.test.ts | yes (core) |
+| 4 | packages/core/src/compiler/clarificationGenerator.test.ts | yes (core) |
+| 5 | packages/core/src/utils/publishGate.test.ts | yes (core) |
+| 6 | packages/core/src/compiler/answerGate.property.test.ts | yes (core) |
+| 7 | packages/core/src/utils/checkpointEditor.test.ts | yes (core) |
+| 8 | packages/core/src/utils/checkpointReorder.property.test.ts | yes (core) |
+| 9 | packages/core/src/utils/preview.test.ts | yes (core) |
+| 10 | packages/core/src/utils/versioning.test.ts; apps/api/src/routes/routes.test.ts | yes (core, api) |
+| 11 | apps/api/src/routes/routes.test.ts | yes (api) |
+| 12 | apps/api/src/services/token.service.test.ts | yes (api) |
+| 13 | apps/api/src/routes/routes.retrieval.test.ts | yes (api) |
+| 14 | apps/api/src/routes/routes.retrieval.test.ts | yes (api) |
+| 15 | apps/web/src/idb/offlineStore.property.test.ts | no (web suite) |
+| 16 | packages/core/src/state-machine/index.test.ts | yes (core) |
+| 17 | apps/web/src/idb/journeys.test.ts | no (web suite) |
+| 18 | packages/core/src/state-machine/singleCheckpoint.property.test.ts | yes (core) |
+| 19 | apps/web/src/flows/navigate/ProgressIndicator.test.tsx | no (web suite) |
+| 20 | apps/web/src/flows/navigate/RecoveryView.test.tsx | no (web suite) |
+| 21 | apps/web/src/idb/offlineStore.property.test.ts | no (web suite) |
+| 22 | apps/web/src/flows/navigate/offlineReport.property.test.tsx | no (web suite) |
+| 23 | apps/web/src/idb/syncManager.property.test.ts | no (web suite) |
+| 24 | apps/api/src/handlers/reports.property.test.ts | yes (api) |
+| 25 | apps/api/src/handlers/reports.property.test.ts | yes (api) |
+| 26 | apps/api/src/routes/routes.retrieval.test.ts | yes (api) |
+| 27 | apps/web/src/flows/saved/SavedRoutesPage.property.test.tsx | no (web suite) |
+| 28 | apps/web/src/flows/saved/SavedRoutesPage.property.test.tsx | no (web suite) |
+| 29 | apps/web/src/idb/offlineStore.property.test.ts | no (web suite) |
+| 30 | apps/api/src/routes/validationGate.property.test.ts | yes (api) |
+| 31 | apps/api/src/routes/responseConformance.property.test.ts | yes (api) |
+| 32 | packages/core/src/geo/gpsAssist.property.test.ts | yes (core) |
+| 33 | packages/core/src/geo/haversine.property.test.ts | yes (core) |
+| 34 | packages/core/src/geo/proximity.property.test.ts | yes (core) |
+| 35 | apps/api/src/services/ai/aiGrounding.property.test.ts | yes (api) |
+| 36 | apps/api/src/services/ai/ledger.property.test.ts | yes (api) |
+| 37 | apps/api/src/handlers/compile.fallback.property.test.ts | yes (api) |
+| 38 | apps/web/src/components/maps/RouteMapPanel.property.test.tsx | no (web suite) |
+| 39 | apps/web/src/flows/navigate/noCoordinates.property.test.tsx | no (web suite) |
+| 40 | tests/integration/queuedPublication.property.test.ts | yes (integration) |
+| 41 | apps/worker/test/adapters.property.test.ts | yes (worker, run 3) |
+
+## npm audit
+
+`npm audit --omit=dev` (exit 1): 3 vulnerabilities (1 moderate, 2 high). Nothing was changed. Upgrades are left to a later step.
+
+| Package | Severity | Vulnerable range | Direct | Note |
+|---|---|---|---|---|
+| react-router | high | 6.0.0 - 7.18.2 | no (via react-router-dom) | open redirects, SSR deserializeErrors injection, matchPath ReDoS |
+| react-router-dom | moderate | 6.0.0-alpha.0 - 7.17.0 | yes | depends on vulnerable react-router; fix is 7.18.7 (breaking) |
+| zod | high | < 4.6.6 | yes | GHSA-mrhx-c7xc-m3w5, memory exhaustion on oversized constrained collections; fix is zod 4.6.7 (breaking) |

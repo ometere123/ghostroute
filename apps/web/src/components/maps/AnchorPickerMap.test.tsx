@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { AnchorPickerMap, BROKEN_PICKER_MESSAGE, OFFLINE_PICKER_MESSAGE, parseCoordinates } from './AnchorPickerMap';
+import {
+  AnchorPickerMap,
+  BROKEN_PICKER_MESSAGE,
+  OFFLINE_PICKER_MESSAGE,
+  OFFLINE_PICKER_MESSAGE_PARENT_FORM,
+  parseCoordinates,
+} from './AnchorPickerMap';
 import { FakeMap, FakeMarker, fakeMapLibre, resetFakes } from './fakeMapLibre.testutil';
 
 const ctl = vi.hoisted(() => ({
@@ -60,6 +66,14 @@ describe('AnchorPickerMap', () => {
     fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '6.45' } });
     fireEvent.click(screen.getByRole('button', { name: 'Set location' }));
     expect(onChange).toHaveBeenCalledWith({ lat: 6.45, lng: 3.3 });
+  });
+
+  it('with showManualEntry={false} renders no coordinate fields and points at the parent form', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(<AnchorPickerMap value={null} onChange={() => undefined} label="Start location" showManualEntry={false} />);
+    expect(screen.getByText(OFFLINE_PICKER_MESSAGE_PARENT_FORM)).toBeTruthy();
+    expect(screen.queryByLabelText('Latitude')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Set location' })).toBeNull();
   });
 
   it('falls back to manual entry when the map fails to load', async () => {

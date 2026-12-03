@@ -110,17 +110,23 @@ describe('RouteMapPanel', () => {
     expect(screen.getByText(FALLBACK_MESSAGES['load-error'])).toBeTruthy();
   });
 
-  it('falls back when the style or tiles error', async () => {
+  it('falls back when the style fails before the map loads', async () => {
+    FakeMap.autoLoad = false;
     render(<RouteMapPanel routeId="r" checkpoints={[cp(0, true), cp(1, true)]} statuses={statuses(2, 0)} currentIndex={0} />);
     await flush();
     expect(panel('hybrid')).toBe(true);
-    act(() => (FakeMap.instances[0] as FakeMap).emit('error', new Error('tile 503')));
+    act(() => (FakeMap.instances[0] as FakeMap).emit('error', new Error('style 503')));
     expect(panel('adventure')).toBe(true);
     expect(screen.getByText(FALLBACK_MESSAGES['style-error'])).toBeTruthy();
     expect((FakeMap.instances[0] as FakeMap).removed).toBe(true);
   });
-
-  it('falls back when the device goes offline, and returns when back online', async () => {
+  it('keeps a loaded map when a single tile later fails', async () => {
+    render(<RouteMapPanel routeId="r" checkpoints={[cp(0, true), cp(1, true)]} statuses={statuses(2, 0)} currentIndex={0} />);
+    await flush();
+    act(() => (FakeMap.instances[0] as FakeMap).emit('error', new Error('tile 503')));
+    expect(panel('hybrid')).toBe(true);
+    expect(screen.queryByTestId('map-fallback')).toBeNull();
+  });  it('falls back when the device goes offline, and returns when back online', async () => {
     render(<RouteMapPanel routeId="r" checkpoints={[cp(0, true), cp(1, true)]} statuses={statuses(2, 0)} currentIndex={0} />);
     await flush();
     act(() => {

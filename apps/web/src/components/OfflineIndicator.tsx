@@ -61,8 +61,10 @@ export function aiLabel(ai: AiAvailability): string {
 }
 
 type Tone = 'good' | 'warn' | 'ghost';
-const BORDER: Record<Tone, string> = { good: 'border-leafGreen', warn: 'border-sunshine', ghost: 'border-ghostPurple' };
-const ICON_COLOR: Record<Tone, string> = { good: 'text-leafGreen', warn: 'text-tangerine', ghost: 'text-ghostPurple' };
+// Ink border and Ink icon on a tinted disc: contrast never depends on the palette hue, and the icon shape plus the
+// text label carry the status.
+const BORDER: Record<Tone, string> = { good: 'border-inkCharcoal', warn: 'border-inkCharcoal', ghost: 'border-inkCharcoal' };
+const DISC: Record<Tone, string> = { good: 'bg-leafGreen-tint', warn: 'bg-sunshine', ghost: 'bg-ghostPurple-tint' };
 
 const ICON_PATHS = {
   wifi: <path d="M2 6.5a9 9 0 0112 0M4.5 9a5.5 5.5 0 017 0M8 12.5v.01" />,
@@ -76,26 +78,27 @@ const ICON_PATHS = {
 function Row({ icon, tone, testId, children }: { icon: keyof typeof ICON_PATHS; tone: Tone; testId: string; children: ReactNode }) {
   return (
     <span className="flex items-start gap-2" data-testid={testId}>
-      <svg
-        viewBox="0 0 16 16"
-        width={18}
-        height={18}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        focusable="false"
-        className={`mt-0.5 shrink-0 ${ICON_COLOR[tone]}`}
-      >
-        {ICON_PATHS[icon]}
-      </svg>
-      <span>{children}</span>
+      <span className={`mt-px inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-inkCharcoal ${DISC[tone]}`}>
+        <svg
+          viewBox="0 0 16 16"
+          width={14}
+          height={14}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+          className="text-inkCharcoal"
+        >
+          {ICON_PATHS[icon]}
+        </svg>
+      </span>
+      <span className="min-w-0 break-words">{children}</span>
     </span>
   );
 }
-
 export interface OfflineIndicatorViewProps {
   state: ConnectivityState;
   /** What the last backend request showed. Defaults from `state`. */
@@ -126,7 +129,7 @@ export function OfflineIndicatorView({
       aria-live="polite"
       data-connectivity={state}
       data-ai={ai}
-      className={`flex max-w-[18rem] min-w-0 flex-col gap-1 rounded-lg border-2 bg-warmCream px-2 py-1 text-sm leading-tight text-inkCharcoal ${BORDER[netTone === 'warn' ? 'warn' : backendTone === 'ghost' ? 'ghost' : 'good']}`}
+      className={`flex max-w-[20rem] min-w-0 flex-col gap-1.5 rounded-lg border-2 bg-paper px-2.5 py-1.5 text-sm leading-tight text-inkCharcoal shadow-sticker-sm ${BORDER[netTone === 'warn' ? 'warn' : backendTone === 'ghost' ? 'ghost' : 'good']}`}
     >
       <Row icon={state === 'offline' ? 'wifiOff' : 'wifi'} tone={netTone} testId="status-network">
         <span className="font-bold">{NETWORK_LABELS[state === 'offline' ? 'offline' : 'online']}</span>
@@ -138,7 +141,7 @@ export function OfflineIndicatorView({
         {aiLabel(ai)}
       </Row>
       {synced || pending > 0 || failed > 0 || queuedPublications > 0 ? (
-        <span className="flex flex-col pl-6">
+        <span className="flex flex-col border-t-2 border-dashed border-inkCharcoal-muted pt-1">
           {synced ? <span>Last synced: {synced}</span> : null}
           {queuedPublications > 0 ? (
             <span>

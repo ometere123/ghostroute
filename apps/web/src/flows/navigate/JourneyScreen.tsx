@@ -19,6 +19,7 @@ import { getRoute, isApiError, isNetworkError } from '../../api/client';
 import type { MapCheckpointStatus } from '../../components/illustrated/AdventureMap';
 import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
 import { IllustratedLandmark } from '../../components/illustrated/IllustratedLandmark';
+import { SatelliteIllustration } from '../../components/illustrated/GeoIllustrations';
 import { RouteMapPanel } from '../../components/maps/RouteMapPanel';
 import { Badge, Button, Card, Skeleton, Spinner } from '../../components/ui';
 import type { GeoFix } from '../../geo/geolocationService';
@@ -436,17 +437,18 @@ export function JourneyScreen() {
           ) : null}
 
           <div className="mt-4">
-            <label className="flex min-h-touch items-center gap-3 text-lg font-semibold">
+            <label className={`flex min-h-touch cursor-pointer items-center gap-3 rounded-lg border-2 border-inkCharcoal p-3 text-lg font-semibold shadow-sticker-sm ${gpsOn ? 'bg-oceanBlue-tint' : 'bg-paper'}`}>
+              <SatelliteIllustration size={40} />
+              <span className="min-w-0 flex-1">Turn on GPS assist</span>
               <input
                 type="checkbox"
-                className="h-6 w-6"
+                className="h-7 w-7 shrink-0 accent-inkCharcoal"
                 checked={gpsOn}
                 onChange={(e) => setGpsOn(e.target.checked)}
                 data-testid="gps-toggle"
               />
-              Turn on GPS assist
             </label>
-            <p className="text-sm">Optional. Your location stays on this device and never confirms a step.</p>
+            <p className="mt-1 text-sm">Optional. Your location stays on this device and never confirms a step.</p>
           </div>
           {gpsOn && state.status === 'ACTIVE' ? (
             <GpsAssistPanel

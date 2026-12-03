@@ -137,7 +137,7 @@ export function RouteMapPanel({
 
   return (
     <section className="space-y-3" data-testid="route-map-panel" data-view={view} aria-label="Route map">
-      <div role="group" aria-label="Map view" className="flex w-full rounded-full border-[3px] border-inkCharcoal bg-paper p-1">
+      <div role="group" aria-label="Map view" className="flex w-full gap-1 rounded-full border-[3px] border-inkCharcoal bg-paper p-1 shadow-sticker-sm">
         {VIEWS.map((v) => {
           const disabled = v.id !== 'adventure' && !anchors;
           const pressed = view === v.id;
@@ -151,9 +151,9 @@ export function RouteMapPanel({
               onClick={() => choose(v.id)}
               data-view-option={v.id}
               className={
-                'flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-base font-bold text-inkCharcoal ' +
+                'flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border-2 px-1 text-sm font-bold leading-tight text-inkCharcoal sm:min-h-[48px] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-base ' +
                 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-inkCharcoal ' +
-                (pressed ? 'bg-oceanBlue-tint ring-2 ring-inkCharcoal ' : '') +
+                (pressed ? 'border-inkCharcoal bg-tangerine shadow-sticker-sm ' : 'border-transparent ') +
                 (disabled ? 'cursor-not-allowed opacity-50' : 'hover:bg-sunshine-tint')
               }
             >
@@ -167,15 +167,15 @@ export function RouteMapPanel({
       </div>
 
       {!anchors ? (
-        <p id={noteId} className="text-sm text-inkCharcoal" data-testid="no-anchor-note">
+        <p id={noteId} className="m-0 rounded-md border-2 border-dashed border-inkCharcoal-muted bg-warmCream p-2 text-sm text-inkCharcoal" data-testid="no-anchor-note">
           {NO_ANCHOR_MESSAGE}
         </p>
       ) : null}
 
       {fallbackReason ? (
-        <div role="status" className="flex items-center gap-3 rounded-2xl border-2 border-ghostPurple bg-ghostPurple-tint p-3" data-testid="map-fallback">
+        <div role="status" className="flex items-center gap-3 rounded-2xl border-2 border-ghostPurple-ink bg-ghostPurple-tint p-3 shadow-sticker-sm" data-testid="map-fallback">
           <GhostCheckpoint variant="stale" label="Real map unavailable" showLabel={false} size={44} />
-          <p className="text-base text-inkCharcoal">{FALLBACK_MESSAGES[fallbackReason]}</p>
+          <p className="m-0 text-base text-inkCharcoal">{FALLBACK_MESSAGES[fallbackReason]}</p>
         </div>
       ) : null}
 
@@ -183,8 +183,8 @@ export function RouteMapPanel({
       {view === 'geographic' ? geographic('h-80 md:h-[28rem]') : null}
       {view === 'hybrid' ? (
         <div className="grid gap-3 md:grid-cols-[3fr_2fr]" data-testid="hybrid-layout">
-          {adventure}
-          {geographic('h-56 md:h-full md:min-h-[18rem]')}
+          <div className="min-w-0">{adventure}</div>
+          <div className="min-w-0">{geographic('h-56 md:h-full md:min-h-[18rem]')}</div>
         </div>
       ) : null}
     </section>

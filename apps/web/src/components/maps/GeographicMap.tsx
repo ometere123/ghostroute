@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { tokens } from '../../tokens';
 import { NODE_LABELS, type RouteMapNodeKind } from '../illustrated/RouteMapNode';
 import { CONNECTOR_LEGEND, accuracyRing, boundsOf, buildGeoModel, type GeoModelInput } from './geoMapModel';
-import { MAP_ATTRIBUTION, MAP_STYLE_URL, loadMapLibre, type MapLibreModule } from './loadMapLibre';
+import { MAP_STYLE_URL, loadMapLibre, type MapLibreModule } from './loadMapLibre';
+import { MAP_FRAME_CLASS, MapAttribution } from './MapAttribution';
 import type { GeoUnavailableReason, LatLng, PositionFixView } from './types';
 import { hasWebGL } from './webgl';
 
@@ -36,7 +37,7 @@ function markerElement(index: number, kind: RouteMapNodeKind, selected: boolean)
   const el = document.createElement('div');
   const label = NODE_LABELS[kind];
   el.className =
-    `flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-inkCharcoal text-base font-extrabold text-inkCharcoal shadow ` +
+    `flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-inkCharcoal text-base font-extrabold text-inkCharcoal shadow-sticker-sm ` +
     `${MARKER_CLASS[kind]}${selected ? ' ring-4 ring-tangerine' : ''}`;
   el.textContent = String(index + 1);
   el.setAttribute('role', 'img');
@@ -114,8 +115,14 @@ export function GeographicMap({
           attributionControl: false,
         });
         mapRef.current = map;
-        map.on('error', () => fail('style-error'));
+        // Before 'load' an error means the style, sprites or glyphs failed: fall back. After it, a single tile that fails
+        // (flaky network) must not tear down a working map, so later errors are ignored.
+        let loaded = false;
+        map.on('error', () => {
+          if (!loaded) fail('style-error');
+        });
         map.on('load', () => {
+          loaded = true;
           if (!cancelled) setReady(true);
         });
       })
@@ -194,28 +201,22 @@ export function GeographicMap({
         ref={containerRef}
         role="region"
         aria-label={`Geographic map with ${plotted} located checkpoint${plotted === 1 ? '' : 's'}${currentFix ? ' and your GPS position' : ''}`}
-        className={`w-full overflow-hidden rounded-2xl border-[3px] border-inkCharcoal bg-warmCream ${heightClass}`}
+        className={`${MAP_FRAME_CLASS} ${heightClass}`}
         data-testid="geographic-map-canvas"
       />
-      <figcaption className="mt-2 space-y-1 text-sm text-inkCharcoal">
+      <figcaption className="mt-3 flex flex-wrap items-center gap-2 text-sm text-inkCharcoal">
         {hasConnectors ? (
-          <p className="flex items-center gap-2" data-testid="connector-legend">
+          <p
+            className="m-0 inline-flex items-center gap-2 rounded-full border-2 border-inkCharcoal bg-sunshine-tint px-3 py-1"
+            data-testid="connector-legend"
+          >
             <svg width="28" height="6" aria-hidden="true" className="shrink-0">
               <line x1="0" y1="3" x2="28" y2="3" className="stroke-inkCharcoal" strokeWidth="3" strokeDasharray="5 4" />
             </svg>
             <span>{CONNECTOR_LEGEND}</span>
           </p>
         ) : null}
-        <p data-testid="map-attribution">
-          {MAP_ATTRIBUTION.map((a, i) => (
-            <span key={a.href}>
-              {i > 0 ? ' · ' : ''}
-              <a href={a.href} target="_blank" rel="noopener noreferrer" className="underline text-oceanBlue-ink">
-                {a.text}
-              </a>
-            </span>
-          ))}
-        </p>
+        <MapAttribution />
       </figcaption>
     </figure>
   );

@@ -7,13 +7,15 @@ import {
   type GeographicAnchor,
 } from '@ghostroute/core';
 import { useState } from 'react';
+import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
+import { SatelliteIllustration } from '../../components/illustrated/GeoIllustrations';
 import { AnchorPickerMap } from '../../components/maps/AnchorPickerMap';
 import { Badge, Button, Input } from '../../components/ui';
 import { POOR_ACCURACY_M } from '../../geo/geolocationService';
 import { useGeolocation } from '../../hooks/useGeolocation';
 
 export const ANCHOR_OPTIONAL_COPY =
-  'Optional. Only add a GPS point where you have actually been, or you know the exact spot. A guessed point is worse than none.';
+  'Only add a GPS point where you have actually been, or you know the exact spot. A guessed point is worse than none.';
 export const POOR_ACCURACY_WARNING =
   'This reading is not very precise. Move to open sky and try again, or keep it only if you are sure.';
 export const LAT_ERROR = 'Latitude must be a number from -90 to 90.';
@@ -108,28 +110,38 @@ export function AnchorEditor({ checkpointId, number, role, anchor, onChange }: A
 
   return (
     <fieldset
-      className="flex flex-col gap-2 rounded-md border-2 border-inkCharcoal p-3"
+      className="m-0 flex min-w-0 flex-col gap-3 rounded-lg border-2 border-inkCharcoal bg-paper p-3 shadow-sticker-sm sm:p-4"
       data-testid={`anchor-editor-${number - 1}`}
     >
-      <legend className="px-1 font-display text-base font-semibold">GPS point{roleLabel} (optional)</legend>
-      <p className="text-sm text-inkCharcoal-muted">{ANCHOR_OPTIONAL_COPY}</p>
+      <legend className="flex items-center gap-2 rounded-full border-2 border-inkCharcoal bg-oceanBlue-tint px-3 py-1 font-display text-base font-semibold">
+        <SatelliteIllustration size={28} />
+        GPS point{roleLabel} (optional)
+      </legend>
+      <p className="m-0 text-sm text-inkCharcoal-muted">{ANCHOR_OPTIONAL_COPY}</p>
 
       {anchor ? (
-        <p className="flex flex-wrap items-center gap-2 text-base" data-testid={`anchor-summary-${number - 1}`}>
+        <p
+          className="m-0 flex flex-wrap items-center gap-2 rounded-md border-2 border-leafGreen bg-leafGreen-tint p-2 text-base"
+          data-testid={`anchor-summary-${number - 1}`}
+        >
           <Badge status="confirmed">GPS point saved</Badge>
           <span className="break-words">{describeAnchor(anchor)}</span>
         </p>
       ) : (
-        <p className="text-base">No GPS point for this checkpoint.</p>
+        <p className="m-0 rounded-md border-2 border-dashed border-inkCharcoal-muted bg-warmCream p-2 text-base">
+          No GPS point for this checkpoint.
+        </p>
       )}
 
       {notice ? (
-        <p role="status" className="text-sm font-semibold">
+        <p role="status" className="m-0 rounded-md border-2 border-inkCharcoal bg-sunshine-tint p-2 text-sm font-semibold">
+          <span aria-hidden="true">⚠ </span>
           {notice}
         </p>
       ) : null}
       {!notice && (geo.state === 'denied' || geo.state === 'unavailable' || geo.state === 'error') ? (
-        <p role="alert" className="text-sm font-semibold text-coral-ink">
+        <p role="alert" className="m-0 flex items-center gap-2 rounded-md border-2 border-ghostPurple-ink bg-ghostPurple-tint p-2 text-sm font-semibold text-inkCharcoal">
+          <GhostCheckpoint variant="uncertain" label="Location off" showLabel={false} size={36} />
           {GEO_FAILURE_COPY[geo.state]}
         </p>
       ) : null}
@@ -156,29 +168,34 @@ export function AnchorEditor({ checkpointId, number, role, anchor, onChange }: A
       </div>
 
       {open ? (
-        <div className="flex flex-col gap-2" data-testid={`anchor-form-${number - 1}`}>
-          <Input
-            id={anchorFieldId(checkpointId, 'lat')}
-            label="Latitude"
-            inputMode="decimal"
-            value={lat}
-            error={errors.lat}
-            onChange={(e) => {
-              setLat(e.target.value);
-              setSource('manual');
-            }}
-          />
-          <Input
-            id={anchorFieldId(checkpointId, 'lng')}
-            label="Longitude"
-            inputMode="decimal"
-            value={lng}
-            error={errors.lng}
-            onChange={(e) => {
-              setLng(e.target.value);
-              setSource('manual');
-            }}
-          />
+        <div
+          className="flex flex-col gap-3 rounded-lg border-2 border-inkCharcoal bg-warmCream p-3"
+          data-testid={`anchor-form-${number - 1}`}
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input
+              id={anchorFieldId(checkpointId, 'lat')}
+              label="Latitude"
+              inputMode="decimal"
+              value={lat}
+              error={errors.lat}
+              onChange={(e) => {
+                setLat(e.target.value);
+                setSource('manual');
+              }}
+            />
+            <Input
+              id={anchorFieldId(checkpointId, 'lng')}
+              label="Longitude"
+              inputMode="decimal"
+              value={lng}
+              error={errors.lng}
+              onChange={(e) => {
+                setLng(e.target.value);
+                setSource('manual');
+              }}
+            />
+          </div>
           <Input
             id={anchorFieldId(checkpointId, 'acc')}
             label="How precise is this point? (metres)"
@@ -191,6 +208,7 @@ export function AnchorEditor({ checkpointId, number, role, anchor, onChange }: A
           <AnchorPickerMap
             label={`Pick the point for checkpoint ${number} on the map`}
             value={pinValue}
+            showManualEntry={false}
             onChange={(v) => {
               setLat(String(Number(v.lat.toFixed(6))));
               setLng(String(Number(v.lng.toFixed(6))));
