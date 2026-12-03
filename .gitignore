@@ -13,3 +13,8 @@ test-results
 coverage
 .DS_Store
 *.log
+
+# Cloudflare Worker local state and secrets
+.wrangler
+.vercel
+.dev.vars

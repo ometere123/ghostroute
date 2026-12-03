@@ -133,7 +133,7 @@ function parseIfMatch(header: string | null | undefined): number | undefined | n
 }
 
 function newId(): string {
-  return globalThis.crypto.randomUUID();
+  return crypto.randomUUID();
 }
 
 export interface CreateRouteInput {

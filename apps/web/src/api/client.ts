@@ -30,6 +30,7 @@
 // Tokens travel only in the `Authorization: Bearer` header. They never appear in URLs, error messages
 // or logs. This module does not log.
 import {
+  AiStatusResponseSchema,
   ApiErrorSchema,
   CompileResponseSchema,
   CreateReportResponseSchema,
@@ -43,6 +44,7 @@ import {
   type ApiErrorCode,
 } from '@ghostroute/core';
 import type {
+  AiStatusResponse,
   CompileResponse,
   CreateReportRequest,
   CreateReportResponse,
@@ -121,6 +123,11 @@ export interface RequestOptions {
   timeoutMs?: number;
 }
 
+/** Options for the compile call. preferLocal asks the server to skip its AI compiler (the user turned AI off). */
+export interface CompileOptions extends RequestOptions {
+  preferLocal?: boolean;
+}
+
 export interface ApiClientOptions {
   /** Base URL with no trailing slash. Defaults to `import.meta.env.VITE_API_URL ?? ''`. */
   baseUrl?: string;
@@ -133,6 +140,8 @@ export interface ApiClientOptions {
 const DEFAULT_TIMEOUT_MS = 15_000;
 /** The compile call is the first thing an author does, so give up sooner and use the local compiler. */
 export const COMPILE_TIMEOUT_MS = 8_000;
+/** With AI assistance the server may take longer (it has its own timeout and falls back to rules). */
+export const AI_COMPILE_TIMEOUT_MS = 25_000;
 
 interface CallSpec<T> {
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -210,11 +219,22 @@ export function createApiClient(options: ApiClientOptions = {}) {
   }
 
   return {
-    compileDirections: (text: string, opts: RequestOptions = {}): Promise<CompileResponse> =>
-      call({ method: 'POST', path: '/api/compile', schema: CompileResponseSchema, body: { text } }, {
-        timeoutMs: COMPILE_TIMEOUT_MS,
-        ...opts,
-      }),
+    compileDirections: (text: string, opts: CompileOptions = {}): Promise<CompileResponse> => {
+      const { preferLocal, ...request } = opts;
+      return call(
+        {
+          method: 'POST',
+          path: '/api/compile',
+          schema: CompileResponseSchema,
+          body: preferLocal ? { text, preferLocal: true } : { text },
+        },
+        { timeoutMs: preferLocal ? COMPILE_TIMEOUT_MS : AI_COMPILE_TIMEOUT_MS, ...request },
+      );
+    },
+
+    /** GET /api/ai/status. Old servers answer 404, which callers treat as 'not available'. */
+    getAiStatus: (opts?: RequestOptions): Promise<AiStatusResponse> =>
+      call({ method: 'GET', path: '/api/ai/status', schema: AiStatusResponseSchema }, opts),
 
     createRoute: (
       req: CreateRouteRequest,
@@ -344,6 +364,7 @@ function toApiError(status: number, payload: unknown): ApiError {
 const defaultClient = createApiClient();
 
 export const compileDirections = defaultClient.compileDirections;
+export const getAiStatus = defaultClient.getAiStatus;
 export const createRoute = defaultClient.createRoute;
 export const getRoute = defaultClient.getRoute;
 export const publishVersion = defaultClient.publishVersion;

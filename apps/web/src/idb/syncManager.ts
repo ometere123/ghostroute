@@ -31,19 +31,35 @@
 //   * Only serverVersion / revoked / checkedAt are written (updateServerStatus). The saved snapshot, and so
 //     the version an active journey follows, is never replaced; a newer serverVersion shows "Route Updated".
 //
+// Queued publications (task 57.2, Requirements 27.3 to 27.5)
+//   * syncPublications(deps?) replays idb/publishQueue entries, oldest first, one at a time, each with the
+//     SAME Idempotency-Key it was queued with. Single-flight, and the key makes a replay safe even when a
+//     response was lost or two `online` events arrive together.
+//   * 2xx: the AUTHOR token is saved on this device first, then the draft is marked published and the entry
+//     becomes `done` (the token stays on the entry only until the author has seen it once).
+//   * 409 (already created by an earlier attempt): `done` with duplicate = true. No second route.
+//   * 422: `blocked`. The draft is kept and the server's reasons are stored for the author.
+//   * Any other 4xx: `rejected`. Never retried automatically.
+//   * Network error, timeout, 5xx, 429: the entry stays queued, the pass stops (order is kept) and the next
+//     `online` event, interval tick or "Sync now" tries again.
+//
 // Journey progress is NOT synchronized. The API has no journey endpoint, and sending where a traveler is
 // or how far they have gone would expose location-like data for no benefit. Progress stays on the device
 // by design. Only reports (which the traveler chooses to send) leave it.
 //
 // This module never logs, and tokens are only passed to the API client.
-import type { CreateReportRequest, RouteSnapshotResponse } from '@ghostroute/core';
+import type { CreateReportRequest, CreateRouteRequest, CreateRouteResponse, RouteSnapshotResponse } from '@ghostroute/core';
 import {
   createReport as apiCreateReport,
+  createRoute as apiCreateRoute,
   getRoute as apiGetRoute,
   isApiError,
   isNetworkError,
 } from '../api/client';
+import { saveAuthorCredential } from '../store/authorCredentials';
 import { guardStorage, openGhostRouteDb, StoredPendingReportSchema, type StoredPendingReport } from './db';
+import { setDraftStatus } from './drafts';
+import { listPublications, removePublication, updatePublication, type Publication } from './publishQueue';
 import {
   listFailedReports,
   listPendingReports,
@@ -58,6 +74,9 @@ import { getAllRoutes, updateServerStatus } from './routes';
 export const REPORT_RETRY_DELAYS_MS = [1000, 2000, 4000] as const;
 export const MAX_SYNC_RETRIES = REPORT_RETRY_DELAYS_MS.length;
 
+/** How often waiting publications are retried while online (a 5xx or an unreachable backend). */
+export const PUBLICATION_RETRY_INTERVAL_MS = 60_000;
+
 export type FailureReason = 'RETRIES_EXHAUSTED' | 'FORBIDDEN' | 'REJECTED';
 
 /**
@@ -70,6 +89,8 @@ export type FailureReason = 'RETRIES_EXHAUSTED' | 'FORBIDDEN' | 'REJECTED';
  *   pending           reports waiting to be sent.
  *   failed            reports that gave up and need the traveler's attention.
  *   syncing           a sync pass is running now.
+ *   queuedPublications  drafts waiting to be published.
+ *   publicationNotices  finished or blocked publications the author has not acknowledged yet.
  */
 export interface SyncStatus {
   readonly online: boolean;
@@ -78,10 +99,14 @@ export interface SyncStatus {
   readonly pending: number;
   readonly failed: number;
   readonly syncing: boolean;
+  readonly queuedPublications: number;
+  readonly publicationNotices: number;
 }
 
 /** The two API calls the manager uses. Tests pass a fake transport here. */
 export interface SyncApi {
+  /** Optional so older fakes still fit; the real client is used when absent. */
+  createRoute?(req: CreateRouteRequest, idempotencyKey: string): Promise<CreateRouteResponse>;
   createReport(
     routeId: string,
     recipientToken: string,
@@ -111,7 +136,7 @@ interface ResolvedDeps {
 
 function resolve(deps: SyncDeps): ResolvedDeps {
   return {
-    api: deps.api ?? { createReport: apiCreateReport, getRoute: apiGetRoute },
+    api: deps.api ?? { createRoute: apiCreateRoute, createReport: apiCreateReport, getRoute: apiGetRoute },
     now: deps.now ?? (() => new Date()),
     sleep: deps.sleep ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms))),
     isOnline: deps.isOnline ?? (() => typeof navigator === 'undefined' || navigator.onLine !== false),
@@ -129,6 +154,8 @@ let status: SyncStatus = {
   pending: 0,
   failed: 0,
   syncing: false,
+  queuedPublications: 0,
+  publicationNotices: 0,
 };
 const listeners = new Set<(s: SyncStatus) => void>();
 
@@ -160,6 +187,20 @@ export async function refreshSyncCounts(): Promise<void> {
   } catch {
     /* storage unavailable: keep the previous counts */
   }
+  await refreshPublicationCounts();
+}
+
+/** Recounts queued publications and unacknowledged notices. Never throws. */
+export async function refreshPublicationCounts(): Promise<void> {
+  try {
+    const all = await listPublications();
+    setStatus({
+      queuedPublications: all.filter((p) => p.status === 'queued').length,
+      publicationNotices: all.filter((p) => p.status !== 'queued').length,
+    });
+  } catch {
+    /* storage unavailable: keep the previous counts */
+  }
 }
 
 /** Tests only. */
@@ -171,10 +212,13 @@ export function __resetSyncStateForTests(): void {
     pending: 0,
     failed: 0,
     syncing: false,
+    queuedPublications: 0,
+    publicationNotices: 0,
   };
   listeners.clear();
   reportFlight = null;
   routeFlight = null;
+  publicationFlight = null;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -458,8 +502,164 @@ export function refreshSavedRouteStatus(deps: SyncDeps = {}): Promise<RouteRefre
   return flight;
 }
 
-/** The manual "Sync now": reports first, then saved-route status. */
+// ---------------------------------------------------------------------------------------------------
+// Queued publications
+
+export interface PublicationSyncResult {
+  published: number;
+  /** Replay answered 409: the route already existed, nothing was duplicated. */
+  alreadyCreated: number;
+  /** 422 or another 4xx: kept for the author, not retried. */
+  blocked: number;
+  /** Still queued (offline, backend down, or stopped to keep order). */
+  deferred: number;
+}
+
+const UUID_IN_TEXT = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
+const MAX_ISSUE_LENGTH = 300;
+
+async function replayOne(entry: Publication, deps: ResolvedDeps, total: PublicationSyncResult): Promise<'continue' | 'stop'> {
+  const create = deps.api.createRoute ?? apiCreateRoute;
+  let res: CreateRouteResponse;
+  try {
+    res = await create(entry.payload, entry.idempotencyKey);
+  } catch (e) {
+    if (isNetworkError(e) && e.kind === 'offline') return 'stop';
+    noteBackend(e);
+    if (isApiError(e) && e.status >= 400 && e.status < 500 && e.status !== 429) {
+      if (e.status === 409) {
+        const routeId = UUID_IN_TEXT.exec(e.message)?.[0];
+        await updatePublication(entry.draftId, {
+          status: 'done',
+          result: {
+            routeId: routeId ?? '',
+            version: 1,
+            shareUrl: '',
+            routeName: entry.payload.name,
+            createdAt: deps.now().toISOString(),
+            duplicate: true,
+          },
+        });
+        await setDraftStatus(entry.draftId, 'published');
+        total.alreadyCreated += 1;
+        return 'continue';
+      }
+      const issues = (e.fields.length > 0 ? e.fields.map((f) => f.message) : [e.message]).map((m) =>
+        m.slice(0, MAX_ISSUE_LENGTH),
+      );
+      await updatePublication(entry.draftId, { status: e.status === 422 ? 'blocked' : 'rejected', issues });
+      await setDraftStatus(entry.draftId, 'editing');
+      total.blocked += 1;
+      return 'continue';
+    }
+    // Network error, timeout, 5xx, 429 or an unreadable 2xx: keep it queued, stop to keep the order.
+    return 'stop';
+  }
+  setStatus({ backendReachable: true });
+  const createdAt = deps.now().toISOString();
+  try {
+    await saveAuthorCredential({
+      routeId: res.routeId,
+      authorToken: res.token,
+      shareUrl: res.shareUrl,
+      routeName: entry.payload.name,
+      version: res.version,
+      createdAt,
+    });
+  } catch {
+    /* the token stays on the queue entry until the author has seen it */
+  }
+  await updatePublication(entry.draftId, {
+    status: 'done',
+    result: {
+      routeId: res.routeId,
+      version: res.version,
+      shareUrl: res.shareUrl,
+      routeName: entry.payload.name,
+      createdAt,
+      authorToken: res.token,
+    },
+  });
+  await setDraftStatus(entry.draftId, 'published');
+  total.published += 1;
+  return 'continue';
+}
+
+async function publicationPass(deps: ResolvedDeps): Promise<PublicationSyncResult> {
+  const total: PublicationSyncResult = { published: 0, alreadyCreated: 0, blocked: 0, deferred: 0 };
+  if (!deps.isOnline()) return total;
+  const queue = (await listPublications()).filter((p) => p.status === 'queued');
+  for (let i = 0; i < queue.length; i += 1) {
+    const entry = queue[i] as Publication;
+    if (deps.signal?.aborted || !deps.isOnline()) {
+      total.deferred += queue.length - i;
+      break;
+    }
+    let next: 'continue' | 'stop';
+    try {
+      next = await replayOne(entry, deps, total);
+    } catch {
+      next = 'stop'; // a storage error: the entry is still queued, and the key keeps a replay safe
+    }
+    if (next === 'stop') {
+      total.deferred += queue.length - i;
+      break;
+    }
+  }
+  if (total.published + total.alreadyCreated > 0) setStatus({ lastSyncAt: deps.now().toISOString() });
+  await refreshPublicationCounts();
+  return total;
+}
+
+let publicationFlight: { promise: Promise<PublicationSyncResult>; rerun: boolean } | null = null;
+
+/** Replays queued publications in order. Single-flight: concurrent calls share one run. Never throws. */
+export function syncPublications(deps: SyncDeps = {}): Promise<PublicationSyncResult> {
+  if (publicationFlight) {
+    publicationFlight.rerun = true;
+    return publicationFlight.promise;
+  }
+  const resolved = resolve(deps);
+  const flight: { promise: Promise<PublicationSyncResult>; rerun: boolean } = {
+    rerun: false,
+    promise: Promise.resolve({ published: 0, alreadyCreated: 0, blocked: 0, deferred: 0 }),
+  };
+  flight.promise = (async () => {
+    const sum: PublicationSyncResult = { published: 0, alreadyCreated: 0, blocked: 0, deferred: 0 };
+    try {
+      do {
+        flight.rerun = false;
+        try {
+          const r = await publicationPass(resolved);
+          sum.published += r.published;
+          sum.alreadyCreated += r.alreadyCreated;
+          sum.blocked += r.blocked;
+          sum.deferred = r.deferred;
+          // Stopped on a transient failure: do not spin. The next trigger retries.
+          if (r.deferred > 0) break;
+        } catch {
+          sum.deferred += 1;
+          break;
+        }
+      } while (flight.rerun && !resolved.signal?.aborted);
+    } finally {
+      publicationFlight = null;
+    }
+    return sum;
+  })();
+  publicationFlight = flight;
+  return flight.promise;
+}
+
+/** The author has seen the notice (or dismissed it): drop the entry, which also drops the one-time token copy. */
+export async function acknowledgePublication(draftId: string): Promise<void> {
+  await removePublication(draftId);
+  await refreshPublicationCounts();
+}
+
+/** The manual "Sync now": publications, then reports, then saved-route status. */
 export async function syncNow(deps: SyncDeps = {}): Promise<void> {
+  await syncPublications(deps);
   await syncPendingReports(deps);
   await refreshSavedRouteStatus(deps);
 }
@@ -491,7 +691,13 @@ export function startSyncManager(options: StartSyncOptions = {}): () => void {
   setStatus({ online: isOnline() });
   void refreshSyncCounts();
   if (isOnline()) run();
+  // The backend can be down while the device is online, and no `online` event follows. While publications
+  // are waiting, try again every minute. 4xx answers are never retried (those entries are no longer queued).
+  const timer = setInterval(() => {
+    if (status.queuedPublications > 0 && isOnline()) void syncPublications(deps);
+  }, PUBLICATION_RETRY_INTERVAL_MS);
   return () => {
+    clearInterval(timer);
     controller.abort();
     target?.removeEventListener('online', onOnline);
     target?.removeEventListener('offline', onOffline);

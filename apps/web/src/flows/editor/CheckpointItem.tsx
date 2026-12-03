@@ -11,6 +11,7 @@ import {
   type PublishGateIssue,
 } from '@ghostroute/core';
 import { Badge, Button, Card, Input, Textarea } from '../../components/ui';
+import { AnchorEditor } from './AnchorEditor';
 
 export const instructionFieldId = (checkpointId: string): string => `cp-${checkpointId}-instruction`;
 export const cueFieldId = (checkpointId: string, cueId: string): string => `cp-${checkpointId}-cue-${cueId}`;
@@ -53,7 +54,7 @@ export function CheckpointItem({
   onInsertAfter,
   onRemove,
 }: CheckpointItemProps) {
-  const { id, instruction, landmarkCues, recoveryInstructions } = checkpoint;
+  const { id, instruction, landmarkCues, recoveryInstructions, anchor } = checkpoint;
   const instructionIssue = issues.find((i) => i.category === 'MISSING_INSTRUCTIONS');
   const cueIssue = issues.find((i) => i.category === 'MISSING_LANDMARK_CUES');
   const otherIssues = issues.filter(
@@ -167,6 +168,14 @@ export function CheckpointItem({
         maxLength={MAX_INSTRUCTION_LENGTH}
         onChange={(e) => onChange({ recoveryInstructions: e.target.value })}
         className="min-h-[4rem]"
+      />
+
+      <AnchorEditor
+        checkpointId={id}
+        number={number}
+        role={index === 0 ? 'start' : index === total - 1 ? 'destination' : 'middle'}
+        anchor={anchor}
+        onChange={(next) => onChange({ anchor: next })}
       />
 
       {otherIssues.length > 0 ? (

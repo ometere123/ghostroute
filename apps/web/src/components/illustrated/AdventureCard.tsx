@@ -11,6 +11,8 @@ export interface AdventureCardProps {
   badges?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
+  /** Replaces the default header strip (for example a card with its own illustration). Decorative. */
+  illustration?: ReactNode;
   className?: string;
 }
 
@@ -22,6 +24,7 @@ export function AdventureCard({
   badges,
   children,
   footer,
+  illustration,
   className = '',
 }: AdventureCardProps) {
   const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
@@ -29,6 +32,7 @@ export function AdventureCard({
     <article
       className={`overflow-hidden rounded-2xl border-[3px] border-inkCharcoal bg-warmCream shadow-[4px_4px_0_0] shadow-inkCharcoal ${className}`}
     >
+      {illustration ?? (
       <svg
         viewBox="0 0 320 56"
         preserveAspectRatio="xMidYMid slice"
@@ -43,6 +47,7 @@ export function AdventureCard({
         <g transform="translate(196 6) scale(0.8)"><LandmarkShape kind="church" /></g>
         <g transform="translate(252 8) scale(0.78)"><LandmarkShape kind="pumpkin" /></g>
       </svg>
+      )}
       <div className="relative p-4">
         <CompassRose size={44} className="absolute right-3 top-3 opacity-90" />
         <Heading className="pr-14 text-xl font-extrabold text-inkCharcoal">{title}</Heading>

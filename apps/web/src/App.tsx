@@ -11,10 +11,12 @@ import { PreviewMode } from './flows/editor/PreviewMode';
 import { HomePage } from './flows/home/HomePage';
 import { JourneyScreen } from './flows/navigate/JourneyScreen';
 import { PublishSuccessPage } from './flows/publish/PublishSuccessPage';
+import { QueuedPublishBanner } from './flows/publish/QueuedPublishBanner';
 import { SavedRoutesPage } from './flows/saved/SavedRoutesPage';
 import { VersionUpdateBanner } from './flows/saved/VersionUpdateBanner';
 import { useSyncManager } from './hooks/useSyncManager';
 import { DraftProvider } from './store/draftStore';
+import { DraftAutosave } from './store/DraftAutosave';
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -29,6 +31,7 @@ function Page({ title, children }: { title: string; children?: ReactNode }) {
 function CreateLayout() {
   return (
     <DraftProvider>
+      <DraftAutosave />
       <Outlet />
     </DraftProvider>
   );
@@ -40,6 +43,7 @@ export function App() {
     <AppShell statusSlot={<OfflineIndicator />}>
       <RouteFocus />
       <VersionUpdateBanner />
+      <QueuedPublishBanner />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/create" element={<CreateLayout />}>

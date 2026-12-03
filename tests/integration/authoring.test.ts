@@ -69,7 +69,8 @@ describe('authoring flow against the real API', () => {
   it('compiles on the server, resolves, publishes once, shares, and saves offline', async () => {
     const compiled = await compileWithFallback(DIRECTIONS);
     expect(compiled.source).toBe('server');
-    expect(compiled.fallbackReason).toBeUndefined();
+    // The test server has no AI key, so it compiles with its rules and says why (NO_KEY). Never a device fallback.
+    expect(['offline', 'network', 'server-error', 'rate-limited']).not.toContain(compiled.fallbackReason);
     expect(compiled.draft.clarificationQuestions.length).toBeGreaterThan(0);
     expect(evaluatePublishGate(compiled.draft).canPublish).toBe(false);
 

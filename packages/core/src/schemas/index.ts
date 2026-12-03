@@ -37,11 +37,28 @@ export const LandmarkCueSchema = z.object({
   description: z.string().min(1).max(MAX_DESCRIPTION_LENGTH),
 });
 
+/** Largest accepted anchor accuracy radius in metres. */
+export const MAX_ANCHOR_ACCURACY_M = 10_000;
+
+/**
+ * Optional real-world position of a checkpoint (Requirement 21). Only an
+ * author sets it; the compiler never does. The first checkpoint is the start
+ * and the last is the destination, so no separate fields exist for them.
+ */
+export const GeographicAnchorSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  accuracyM: z.number().positive().max(MAX_ANCHOR_ACCURACY_M),
+  capturedAt: IsoDateTimeSchema,
+  source: z.enum(["device", "manual", "map-pin"]),
+});
+
 export const CheckpointSchema = z.object({
   id: IdSchema,
   instruction: z.string().min(1).max(MAX_INSTRUCTION_LENGTH),
   landmarkCues: z.array(LandmarkCueSchema).min(1).max(MAX_CUES_PER_CHECKPOINT),
   recoveryInstructions: z.string().max(MAX_INSTRUCTION_LENGTH).optional(),
+  anchor: GeographicAnchorSchema.optional(),
 });
 
 export const RouteStatusSchema = z.enum(["DRAFT", "PUBLISHED", "REVOKED"]);
@@ -76,6 +93,7 @@ export const CheckpointCandidateSchema = z.object({
   instruction: z.string().max(MAX_INSTRUCTION_LENGTH),
   landmarkCues: z.array(LandmarkCueSchema).max(MAX_CUES_PER_CHECKPOINT),
   recoveryInstructions: z.string().max(MAX_INSTRUCTION_LENGTH).optional(),
+  anchor: GeographicAnchorSchema.optional(),
 });
 
 export const AmbiguityTypeSchema = z.enum([
@@ -265,8 +283,34 @@ export const ApiErrorSchema = z.object({
 // POST /api/compile
 export const CompileRequestSchema = z.object({
   text: z.string().min(MIN_DIRECTION_TEXT_LENGTH).max(MAX_DIRECTION_TEXT_LENGTH),
+  /** Skip the AI compiler and use the deterministic one. */
+  preferLocal: z.boolean().optional(),
 });
-export const CompileResponseSchema = z.object({ draft: RouteDraftSchema });
+/** Which compiler produced the draft. */
+export const CompilerKindSchema = z.enum(["ai", "rules"]);
+/** Why the deterministic compiler was used instead of the AI compiler. */
+export const AiFallbackReasonSchema = z.enum([
+  "NO_KEY",
+  "BUDGET",
+  "DAILY_CAP",
+  "RATE_LIMIT",
+  "TIMEOUT",
+  "INVALID_OUTPUT",
+  "UPSTREAM_ERROR",
+  "USER_PREFERS_LOCAL",
+]);
+export const CompileResponseSchema = z.object({
+  draft: RouteDraftSchema,
+  /** Additive. Absent in responses from older servers. */
+  compiler: CompilerKindSchema.optional(),
+  fallbackReason: AiFallbackReasonSchema.optional(),
+});
+// GET /api/ai/status
+export const AiStatusResponseSchema = z.object({
+  available: z.boolean(),
+  reason: AiFallbackReasonSchema.optional(),
+  model: z.string(),
+});
 
 // POST /api/routes
 export const CreateRouteRequestSchema = z.object({

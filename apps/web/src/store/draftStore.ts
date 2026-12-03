@@ -4,7 +4,7 @@
 //   const { state, questions, checkpoints, gate, setText, setCompiled, resolveQuestion, ... } = useDraft();
 //
 // State (`DraftState`): `text` (raw directions), `routeName`, `draft` (core RouteDraft or null),
-//   `source` ('local' | 'server' | null) and `fallbackReason`. `questions` and `checkpoints` are views of
+//   `source` ('local' | 'server' | 'ai' | null) and `fallbackReason`. `questions` and `checkpoints` are views of
 //   `draft.clarificationQuestions` and `draft.checkpoints`; `gate` is core `evaluatePublishGate(draft)`
 //   (null while there is no draft).
 //
@@ -55,7 +55,13 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
-import type { CompileResult, CompilerSource, FallbackReason } from '../api/compileStrategy';
+import {
+  COMPILER_SOURCES,
+  FALLBACK_REASONS,
+  type CompileResult,
+  type CompilerSource,
+  type FallbackReason,
+} from '../api/compileStrategy';
 
 // ---------------------------------------------------------------------------
 // State and pure transitions
@@ -187,8 +193,8 @@ export function serializeDraftState(state: DraftState): SerializedDraft {
   return { version: 1, ...structuredCloneJson(state) };
 }
 
-const SOURCES: readonly string[] = ['local', 'server'];
-const REASONS: readonly string[] = ['offline', 'network', 'server-error', 'rate-limited'];
+const SOURCES: readonly string[] = COMPILER_SOURCES;
+const REASONS: readonly string[] = FALLBACK_REASONS;
 
 /** Returns null for anything that is not a valid version 1 record. Never throws. */
 export function hydrateDraftState(raw: unknown): DraftState | null {

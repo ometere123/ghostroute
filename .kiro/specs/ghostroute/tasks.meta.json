@@ -119,6 +119,34 @@
     "34.1 Write property test for report sync retry limit (Property 23)": {
       "status": "passed",
       "lastRunTimestamp": 1796305983408
+    },
+    "51.2 Write property test for Haversine laws": {
+      "status": "passed",
+      "lastRunTimestamp": 1796313782369
+    },
+    "51.4 Write property test that GPS never confirms a checkpoint": {
+      "status": "passed",
+      "lastRunTimestamp": 1796313783129
+    },
+    "53.2 Write property test for budget ledger": {
+      "status": "passed",
+      "lastRunTimestamp": 1796313838457
+    },
+    "53.4 Write property test for AI grounding and gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1796316468001
+    },
+    "53.6 Write property test for AI fallback": {
+      "status": "passed",
+      "lastRunTimestamp": 1796316470895
+    },
+    "56.3 Write property test for view switching": {
+      "status": "passed",
+      "lastRunTimestamp": 1796318142645
+    },
+    "57.3 Write property test for idempotent replay": {
+      "status": "passed",
+      "lastRunTimestamp": 1796318771479
     }
   },
   "executionHistory": {
@@ -1211,6 +1239,11 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796313129839
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313490899
       }
     ],
     "47. Create Dockerfile and environment configuration": [
@@ -1225,6 +1258,11 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292014255
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313471522
       }
     ],
     "49. Write submission documentation": [
@@ -1232,6 +1270,11 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292014351
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313471630
       }
     ],
     "50. Final checkpoint — ready to submit": [
@@ -1239,6 +1282,11 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292014465
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313471987
       }
     ],
     "8. Implement the compiler tokenizer and landmark extractor": [
@@ -1379,6 +1427,321 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796306017058
+      }
+    ],
+    "47. Create Vercel and Cloudflare configuration and environment docs": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313471385
+      }
+    ],
+    "51.1 Add geo schemas and pure functions": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313472242
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313561607
+      },
+      {
+        "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315647320
+      }
+    ],
+    "52.1 Create the Worker fetch adapter": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313472695
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313562814
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315782535
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796320119169
+      }
+    ],
+    "52.2 Implement the D1 `Database` and migrations": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313472973
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313563230
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796320119718
+      }
+    ],
+    "52.4 Write Worker handler tests": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313473161
+      }
+    ],
+    "53.1 Implement the usage ledger and budget controls": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313473292
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313563480
+      },
+      {
+        "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315651615
+      }
+    ],
+    "53.3 Implement the OpenAI Responses API compiler": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313473416
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315756079
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796320120166
+      }
+    ],
+    "53.5 Wire dual-compiler selection into `POST /api/compile`": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313473559
+      }
+    ],
+    "53.7 Write mocked and live AI tests": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313473710
+      }
+    ],
+    "54. Checkpoint — Core geo, Worker and AI backend complete": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313473879
+      }
+    ],
+    "55.1 Implement the Geolocation_Service": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313474090
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315761947
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796320121477
+      }
+    ],
+    "55.2 Add anchor authoring to the editor": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313474284
+      }
+    ],
+    "55.3 Add traveler GPS assistance to the journey screen": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313474544
+      }
+    ],
+    "56.1 Implement the lazy-loaded Geographic_Map": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313474865
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315773280
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796320121878
+      }
+    ],
+    "56.2 Implement the map view switch and fallback": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313475137
+      }
+    ],
+    "57.1 Add IndexedDB v3 with drafts": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313475355
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315777852
+      },
+      {
+        "executionId": "3d09cc33-7c7b-427b-a5a6-e0df5951a021",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796320122943
+      }
+    ],
+    "57.2 Implement the publish queue and sync": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313475613
+      }
+    ],
+    "57.4 Extend the status indicator": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313475910
+      }
+    ],
+    "58. Add compiler selection UI": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313476161
+      }
+    ],
+    "59.1 Update the home page": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313476534
+      }
+    ],
+    "59.2 Style the GPS, map and AI UI": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313476694
+      }
+    ],
+    "60. Checkpoint — Frontend additions complete": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313476850
+      }
+    ],
+    "61.1 Write Playwright tests": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313477061
+      }
+    ],
+    "61.2 Add the client bundle secret check": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313477256
+      }
+    ],
+    "62. Checkpoint — Approved additions verified": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313477452
+      }
+    ],
+    "51.2 Write property test for Haversine laws": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313561948
+      },
+      {
+        "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315648132
+      }
+    ],
+    "51.3 Write property test for accuracy-aware proximity": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313562171
+      },
+      {
+        "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315648845
+      }
+    ],
+    "51.4 Write property test that GPS never confirms a checkpoint": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313562493
+      },
+      {
+        "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315649395
+      }
+    ],
+    "53.2 Write property test for budget ledger": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796313563713
+      },
+      {
+        "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315652479
+      }
+    ],
+    "51. Implement the core geo module": [
+      {
+        "executionId": "9d278a72-f606-4b37-a37a-b0c2cc4c1cac",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796315647545
       }
     ]
   }

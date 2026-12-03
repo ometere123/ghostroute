@@ -21,7 +21,7 @@ afterEach(async () => {
 describe('OfflineIndicator with the real sync manager', () => {
   it('the real status has the shape the indicator reads', () => {
     expect(Object.keys(getSyncStatus()).sort()).toEqual(
-      ['backendReachable', 'failed', 'lastSyncAt', 'online', 'pending', 'syncing'],
+      ['backendReachable', 'failed', 'lastSyncAt', 'online', 'pending', 'publicationNotices', 'queuedPublications', 'syncing'],
     );
   });
 

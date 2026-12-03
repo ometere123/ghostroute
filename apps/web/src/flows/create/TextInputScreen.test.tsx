@@ -111,7 +111,7 @@ describe('Compile strategy in the screen', () => {
     renderScreen();
     type(DIRECTIONS);
     fireEvent.click(compileButton());
-    expect(await screen.findByText('Compiled by GhostRoute server')).toBeTruthy();
+    expect(await screen.findByText('Compiled by GhostRoute server (rules)')).toBeTruthy();
     expect(screen.queryByText('Compiled on this device')).toBeNull();
   });
 
@@ -146,6 +146,13 @@ describe('CompilerSourceBadge', () => {
     const { rerender } = render(<CompilerSourceBadge source="local" />);
     expect(screen.getByText('Compiled on this device')).toBeTruthy();
     rerender(<CompilerSourceBadge source="server" />);
-    expect(screen.getByText('Compiled by GhostRoute server')).toBeTruthy();
+    expect(screen.getByText('Compiled by GhostRoute server (rules)')).toBeTruthy();
+    rerender(<CompilerSourceBadge source="ai" />);
+    expect(screen.getByText('AI-assisted')).toBeTruthy();
+  });
+
+  it('explains in plain words why AI was not used', () => {
+    render(<CompilerSourceBadge source="server" fallbackReason="USER_PREFERS_LOCAL" />);
+    expect(screen.getByText(/You turned AI assistance off/)).toBeTruthy();
   });
 });

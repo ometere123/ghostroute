@@ -3,6 +3,7 @@ import type { z } from "zod";
 import type * as S from "../schemas/index";
 
 export type LandmarkCue = z.infer<typeof S.LandmarkCueSchema>;
+export type GeographicAnchor = z.infer<typeof S.GeographicAnchorSchema>;
 export type Checkpoint = z.infer<typeof S.CheckpointSchema>;
 export type RouteStatus = z.infer<typeof S.RouteStatusSchema>;
 export type Route = z.infer<typeof S.RouteSchema>;
@@ -39,6 +40,9 @@ export type ApiError = z.infer<typeof S.ApiErrorSchema>;
 
 export type CompileRequest = z.infer<typeof S.CompileRequestSchema>;
 export type CompileResponse = z.infer<typeof S.CompileResponseSchema>;
+export type CompilerKind = z.infer<typeof S.CompilerKindSchema>;
+export type AiFallbackReason = z.infer<typeof S.AiFallbackReasonSchema>;
+export type AiStatusResponse = z.infer<typeof S.AiStatusResponseSchema>;
 export type CreateRouteRequest = z.infer<typeof S.CreateRouteRequestSchema>;
 export type CreateRouteResponse = z.infer<typeof S.CreateRouteResponseSchema>;
 export type RouteSnapshotResponse = z.infer<typeof S.RouteSnapshotResponseSchema>;

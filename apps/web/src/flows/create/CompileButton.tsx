@@ -1,5 +1,6 @@
 // <CompileButton text onCompiled />
-// Runs the compile strategy (server first, this device as the fallback; see api/compileStrategy.ts).
+// Runs the compile strategy (the server first, which picks AI or rules; this device when offline or the server
+// cannot be reached; see api/compileStrategy.ts). `preferLocal` turns the server's AI off.
 //   - Disabled while `canCompile(text)` is false. While the text is under 10 characters it shows the
 //     message "Please enter directions before compiling." (Requirement 1.3).
 //   - Shows a loading state while compiling and an error message (role="alert") if compiling fails.
@@ -18,6 +19,8 @@ export const COMPILE_TOO_LONG_MESSAGE = `Directions can be at most ${MAX_DIRECTI
 export interface CompileButtonProps {
   text: string;
   onCompiled: (result: CompileResult) => void;
+  /** The "Use AI assistance" switch is off: ask the server not to use its AI compiler. */
+  preferLocal?: boolean;
   className?: string;
 }
 
@@ -27,7 +30,7 @@ function errorMessage(e: unknown): string {
   return 'Something went wrong while compiling. Please try again.';
 }
 
-export function CompileButton({ text, onCompiled, className = '' }: CompileButtonProps) {
+export function CompileButton({ text, onCompiled, preferLocal = false, className = '' }: CompileButtonProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const online = useOnlineStatus();
@@ -46,7 +49,7 @@ export function CompileButton({ text, onCompiled, className = '' }: CompileButto
     setLoading(true);
     setError(null);
     try {
-      const result = await compileWithFallback(text, { signal: mine.signal });
+      const result = await compileWithFallback(text, { signal: mine.signal, ...(preferLocal ? { preferLocal: true } : {}) });
       if (mine.signal.aborted) return;
       onCompiled(result);
     } catch (e) {

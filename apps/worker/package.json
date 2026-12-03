@@ -1,0 +1,26 @@
+{
+  "name": "@ghostroute/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GhostRoute API on Cloudflare Workers + D1 (Hono adapter over the shared handlers)",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "gen:migrations": "tsx scripts/gen-d1-migrations.mjs",
+    "check:migrations": "tsx scripts/gen-d1-migrations.mjs --check",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ghostroute/core": "*",
+    "hono": "^4.6.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "tsx": "^4.19.2",
+    "wrangler": "^4.0.0"
+  }
+}

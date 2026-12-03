@@ -7,8 +7,9 @@
 //
 // Publishing calls POST /api/routes with one Idempotency-Key per attempt (see publishRoute.ts). On
 // success the author token is saved on this device (store/authorCredentials.ts) and the result is passed
-// to /create/published in router state, never in the URL. There is no offline publish queue yet: when
-// offline the draft is kept and a message says so.
+// to /create/published in router state, never in the URL. When offline (or the server cannot be reached)
+// and the publish gate passes locally, "Publish when I'm back online" puts the draft in the publish queue
+// (idb/publishQueue.ts) with its own Idempotency-Key. The sync manager replays it on reconnect.
 import {
   buildPreviewSteps,
   getRecoveryText,
@@ -19,9 +20,15 @@ import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AdventureMap } from '../../components/illustrated/AdventureMap';
 import { Button, Card, Input } from '../../components/ui';
+import { describeAnchor } from './AnchorEditor';
 import { createPublisher, type PublishOutcome, type PublishedState } from '../publish/publishRoute';
 import { saveAuthorCredential } from '../../store/authorCredentials';
 import { useDraft } from '../../store/draftStore';
+import { ensureDraftId, getCurrentDraftId, releaseDraftId } from '../../store/DraftAutosave';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { saveDraft, setDraftStatus } from '../../idb/drafts';
+import { enqueuePublication } from '../../idb/publishQueue';
+import { refreshSyncCounts, syncPublications } from '../../idb/syncManager';
 
 export const AUTHOR_PREVIEW_LABEL = 'Author preview — travelers only see one step at a time and confirm each';
 
@@ -32,6 +39,8 @@ export function PreviewMode() {
   const [stepIndex, setStepIndex] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [failure, setFailure] = useState<Exclude<PublishOutcome, { kind: 'success' }> | null>(null);
+  const [queueError, setQueueError] = useState<string | null>(null);
+  const online = useOnlineStatus();
 
   if (!state.draft || !gate) return <Navigate to="/create" replace />;
 
@@ -62,8 +71,31 @@ export function PreviewMode() {
       savedOnDevice = false; // the success page tells the author to save the token by hand
     }
     const published: PublishedState = { routeId, version, routeName, authorToken: token, shareUrl, createdAt, savedOnDevice };
+    const draftId = getCurrentDraftId();
+    if (draftId) void setDraftStatus(draftId, 'published').catch(() => undefined);
     navigate('/create/published', { state: published, replace: true });
     reset();
+  };
+
+  // Offline publishing: only a draft that passes the gate locally can be queued (Requirement 27.3).
+  const canQueue = canPublish && (!online || failure?.kind === 'offline');
+  const onQueue = async () => {
+    if (!canQueue || publishing) return;
+    setQueueError(null);
+    try {
+      const draftId = ensureDraftId();
+      const req: CreateRouteRequest = { name: routeName, checkpoints: checkpoints as Checkpoint[] };
+      await saveDraft(draftId, state, undefined, 'queued');
+      await enqueuePublication(draftId, req);
+      await refreshSyncCounts();
+      releaseDraftId();
+      reset();
+      navigate('/create', { replace: true });
+      // If the connection is actually fine (a one-off failure), this publishes right away.
+      void syncPublications();
+    } catch {
+      setQueueError('Could not save this to the queue on your device. Your draft is still here.');
+    }
   };
 
   return (
@@ -98,6 +130,11 @@ export function PreviewMode() {
                 </li>
               ))}
             </ul>
+            {checkpoints[current.index]?.anchor ? (
+              <p className="mb-3 text-base" data-testid="preview-anchor">
+                GPS point: {describeAnchor(checkpoints[current.index]!.anchor!)}
+              </p>
+            ) : null}
             <h3 className="mb-1 font-bold">If the traveler cannot find it</h3>
             <p className="whitespace-pre-wrap text-lg" data-testid="preview-recovery">
               {getRecoveryText(current)}
@@ -157,6 +194,19 @@ export function PreviewMode() {
           <p className="text-inkCharcoal">Give your route a name to publish it.</p>
         ) : null}
 
+        {canQueue ? (
+          <p className="text-inkCharcoal" data-testid="queue-hint">
+            No connection to the GhostRoute server. You can keep this draft and publish it automatically when you are
+            back online. Nothing is shared until then.
+          </p>
+        ) : null}
+        {queueError ? (
+          <p role="alert" className="font-semibold text-coral-ink">
+            <span aria-hidden="true">⚠ </span>
+            {queueError}
+          </p>
+        ) : null}
+
         {failure ? (
           <div role="alert" className="rounded-md border-2 border-coral-ink bg-paper p-3 text-inkCharcoal">
             <p className="font-semibold">{failure.message}</p>
@@ -177,6 +227,11 @@ export function PreviewMode() {
           <Button size="lg" disabled={!canPublish} loading={publishing} onClick={() => void onPublish()}>
             Publish route
           </Button>
+          {canQueue ? (
+            <Button size="lg" variant="secondary" onClick={() => void onQueue()}>
+              Publish when I&apos;m back online
+            </Button>
+          ) : null}
           <Link
             to="/create/edit"
             className="inline-flex min-h-touch items-center font-semibold text-inkCharcoal underline underline-offset-4"

@@ -1,0 +1,55 @@
+name = "ghostroute-api"
+main = "src/index.ts"
+# Pin the runtime behavior to a date. Bump deliberately after reading the Workers compatibility notes.
+compatibility_date = "2025-09-01"
+# nodejs_compat is NOT enabled: the shared handlers use only Web APIs (crypto.subtle, TextEncoder, btoa).
+
+[vars]
+# Origin of the web app. Share URLs are built from it: <WEB_ORIGIN>/route/<id>?token=...
+WEB_ORIGIN = "https://ghostroute-kiro.vercel.app"
+# CORS allow-list, comma-separated. No "*" origin. A "*" inside an entry matches one hostname run,
+# which covers Vercel preview URLs of project ghostroute-kiro.
+ALLOWED_ORIGINS = "https://ghostroute-kiro.vercel.app,https://ghostroute-kiro-*.vercel.app,http://localhost:5173"
+# Optional: BODY_LIMIT_BYTES (default 262144), RATE_LIMIT_* overrides (D1 counter only), and
+# RATE_LIMIT_BACKEND = "d1" to force the D1 counter even when ratelimit bindings exist.
+
+# Secrets are never stored here. Set them with:
+#   npx wrangler secret put OPENAI_API_KEY
+# (local dev: put OPENAI_API_KEY=... in apps/worker/.dev.vars, which is git-ignored)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ghostroute-db"
+# PLACEHOLDER. Create the database with `npx wrangler d1 create ghostroute-db` and paste the returned id.
+# `wrangler dev --local` and `wrangler d1 migrations apply DB --local` work with this placeholder.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Cloudflare Rate Limiting bindings: free, no D1 writes, counts are approximate and per location.
+# Limits and period (10 or 60 seconds) are fixed here, so keep them equal to defaultRateLimits in
+# apps/api/src/middleware/rateLimitConfig.ts (general 300, tokenBearing 30, reports 20, compile 20,
+# createRoute 10, per 60 s). Remove these blocks to use the exact D1 counter instead.
+[[ratelimits]]
+name = "RL_GENERAL"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }
+
+[[ratelimits]]
+name = "RL_TOKEN_BEARING"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "RL_REPORTS"
+namespace_id = "1003"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "RL_COMPILE"
+namespace_id = "1004"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "RL_CREATE_ROUTE"
+namespace_id = "1005"
+simple = { limit = 10, period = 60 }

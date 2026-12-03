@@ -1,8 +1,10 @@
 // IndexedDB access layer (the `idb` library). Shared contract for idb/routes.ts, idb/journeys.ts and
 // idb/pendingReports.ts.
 //
-//   DB_NAME = 'ghostroute', DB_VERSION = 2
-//   (v2 added `recipientCredentials`; the upgrade keeps every v1 record)
+//   DB_NAME = 'ghostroute', DB_VERSION = 3
+//   (v2 added `recipientCredentials`; v3 added `drafts` and `publishQueue`; upgrades keep every older record)
+//   drafts           keyPath 'id'        value: StoredDraft (see idb/drafts.ts)
+//   publishQueue     keyPath 'draftId'   value: StoredPublication (see idb/publishQueue.ts)
 //   recipientCredentials keyPath 'routeId' value: {routeId, token, savedAt}, see idb/recipientCredentials.ts
 //   savedRoutes      keyPath 'routeId'   value: SavedRoute (core SavedRouteSchema) plus the top-level `routeId` key
 //   journeyProgress  keyPath 'routeId'   value: StoredJourney (core JourneySchema plus optional `navStatus`)
@@ -22,7 +24,7 @@ import type { Journey, NavigationState, PendingReport, SavedRoute } from '@ghost
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 export const DB_NAME = 'ghostroute';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /** The RECIPIENT capability for one saved route, kept on this device so queued reports can sync after a reload. */
 export interface StoredRecipientCredential {
@@ -65,11 +67,40 @@ export type StoredPendingReport = PendingReport & {
   failureReason?: string | undefined;
 };
 
+/** An authoring draft kept on this device. data is a SerializedDraft (store/draftStore.ts). */
+export interface StoredDraft {
+  id: string;
+  /** ISO 8601 time of the last autosave. */
+  updatedAt: string;
+  /** 'editing' while being worked on, 'queued' while waiting to publish, 'published' once done (kept, hidden). */
+  status: 'editing' | 'queued' | 'published';
+  data: unknown;
+}
+
+/** Why a queued publication needs the author's attention, or that it is waiting / finished. */
+export type PublicationStatus = 'queued' | 'done' | 'blocked' | 'rejected';
+
+/** A gated draft waiting to be published. The same idempotencyKey is sent on every replay. */
+export interface StoredPublication {
+  draftId: string;
+  /** The exact POST /api/routes body, validated with CreateRouteRequestSchema on read. */
+  payload: unknown;
+  idempotencyKey: string;
+  queuedAt: string;
+  status: PublicationStatus;
+  /** done: the created route. authorToken is present until the author has seen it once. */
+  result?: { routeId: string; version: number; shareUrl: string; routeName: string; createdAt: string; authorToken?: string; duplicate?: boolean };
+  /** blocked / rejected: the server's reasons (never contains a token). */
+  issues?: string[];
+}
+
 export interface GhostRouteDB extends DBSchema {
   savedRoutes: { key: string; value: StoredSavedRoute };
   journeyProgress: { key: string; value: StoredJourney };
   pendingReports: { key: string; value: StoredPendingReport; indexes: { byRouteId: string } };
   recipientCredentials: { key: string; value: StoredRecipientCredential };
+  drafts: { key: string; value: StoredDraft };
+  publishQueue: { key: string; value: StoredPublication };
 }
 
 export type StorageErrorKind = 'quota' | 'unavailable' | 'unknown';
@@ -130,6 +161,13 @@ export function openGhostRouteDb(): Promise<IDBPDatabase<GhostRouteDB>> {
       // v2: device-local recipient credentials. Created only if missing, so v1 data is never touched.
       if (!db.objectStoreNames.contains('recipientCredentials')) {
         db.createObjectStore('recipientCredentials', { keyPath: 'routeId' });
+      }
+      // v3: offline drafts and the publish queue. Created only if missing, so older data is never touched.
+      if (!db.objectStoreNames.contains('drafts')) {
+        db.createObjectStore('drafts', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('publishQueue')) {
+        db.createObjectStore('publishQueue', { keyPath: 'draftId' });
       }
     },
     terminated() {

@@ -2,10 +2,13 @@
 // The author types or pastes directions (max 10,000 characters), optionally fills the box from a
 // synthetic example, and compiles. When a draft exists the screen goes to /create/review.
 import { MAX_DIRECTION_TEXT_LENGTH } from '@ghostroute/core';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { CompileResult } from '../../api/compileStrategy';
 import { Textarea } from '../../components/ui';
+import { getUseAi, setUseAi } from '../../store/aiPreference';
 import { useDraft } from '../../store/draftStore';
+import { SavedDrafts } from './SavedDrafts';
 import { CompileButton } from './CompileButton';
 import { CompilerSourceBadge } from './CompilerSourceBadge';
 import { EXAMPLE_DIRECTIONS } from './examples';
@@ -13,6 +16,8 @@ import { EXAMPLE_DIRECTIONS } from './examples';
 export function TextInputScreen() {
   const navigate = useNavigate();
   const { state, setText, setCompiled } = useDraft();
+  const [params] = useSearchParams();
+  const [useAi, setUseAiState] = useState(getUseAi);
 
   function handleCompiled(result: CompileResult) {
     setCompiled(result);
@@ -60,7 +65,28 @@ export function TextInputScreen() {
         </ul>
       </section>
 
-      <CompileButton text={state.text} onCompiled={handleCompiled} className="mt-6" />
+      <label className="mt-6 flex min-h-[44px] cursor-pointer items-start gap-3 text-inkCharcoal">
+        <input
+          type="checkbox"
+          checked={useAi}
+          onChange={(e) => {
+            setUseAiState(e.target.checked);
+            setUseAi(e.target.checked);
+          }}
+          className="mt-1 h-6 w-6 shrink-0 accent-inkCharcoal focus-visible:outline-none focus-visible:shadow-focus"
+        />
+        <span>
+          <span className="block font-bold">Use AI assistance when available</span>
+          <span className="block text-sm">
+            AI can help read Nigerian English and Pidgin. It only uses your words, and you still answer every question.
+            Turn it off to use the standard rules. When you are offline, compiling always happens on this device.
+          </span>
+        </span>
+      </label>
+
+      <CompileButton text={state.text} onCompiled={handleCompiled} preferLocal={!useAi} className="mt-4" />
+
+      <SavedDrafts resumeId={params.get('resume')} />
 
       {state.draft && state.source ? (
         <section aria-label="Current draft" className="mt-8 rounded-lg border-2 border-inkCharcoal bg-oceanBlue-tint p-4">

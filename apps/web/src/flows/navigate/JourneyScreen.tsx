@@ -16,15 +16,18 @@ import {
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getRoute, isApiError, isNetworkError } from '../../api/client';
-import { AdventureMap, type MapCheckpointStatus } from '../../components/illustrated/AdventureMap';
+import type { MapCheckpointStatus } from '../../components/illustrated/AdventureMap';
 import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
 import { IllustratedLandmark } from '../../components/illustrated/IllustratedLandmark';
+import { RouteMapPanel } from '../../components/maps/RouteMapPanel';
 import { Badge, Button, Card, Skeleton, Spinner } from '../../components/ui';
+import type { GeoFix } from '../../geo/geolocationService';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { clearJourney, getJourney, journeyFromState, saveJourney, stateFromJourney } from '../../idb/journeys';
 import { listAllReports } from '../../idb/pendingReports';
 import { getRecipientCredential, saveRecipientCredential } from '../../idb/recipientCredentials';
 import { saveRoute } from '../../idb/routes';
+import { GpsAssistPanel } from './GpsAssistPanel';
 import { JourneyCompleteScreen } from './JourneyCompleteScreen';
 import { loadSavedRoute, type LoadedRoute } from './loadSavedRoute';
 import { ProgressIndicator } from './ProgressIndicator';
@@ -69,6 +72,8 @@ export function JourneyScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [saveWarning, setSaveWarning] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [gpsOn, setGpsOn] = useState(false); // off by default; GPS only ever hints, never confirms
+  const [fix, setFix] = useState<GeoFix | null>(null);
   const identity = useRef<JourneyIdentity | null>(null);
   const busy = useRef(false);
   const fetchedOnce = useRef(false);
@@ -430,6 +435,27 @@ export function JourneyScreen() {
             </div>
           ) : null}
 
+          <div className="mt-4">
+            <label className="flex min-h-touch items-center gap-3 text-lg font-semibold">
+              <input
+                type="checkbox"
+                className="h-6 w-6"
+                checked={gpsOn}
+                onChange={(e) => setGpsOn(e.target.checked)}
+                data-testid="gps-toggle"
+              />
+              Turn on GPS assist
+            </label>
+            <p className="text-sm">Optional. Your location stays on this device and never confirms a step.</p>
+          </div>
+          {gpsOn && state.status === 'ACTIVE' ? (
+            <GpsAssistPanel
+              navState={state}
+              anchor={checkpoint.anchor}
+              cueText={checkpoint.landmarkCues[0]?.description}
+              onFix={setFix}
+            />
+          ) : null}
           {state.status === 'UNCERTAIN' ? (
             <div className="mt-4">
               <RecoveryView
@@ -456,13 +482,14 @@ export function JourneyScreen() {
           </div>
 
           <div className="mt-6">
-            <AdventureMap
+            <RouteMapPanel
               routeId={snapshot.id}
               checkpoints={snapshot.checkpoints}
               statuses={statuses}
               currentIndex={index}
-              routeName={snapshot.name}
+              mode="traveler"
               hideFuture
+              currentFix={gpsOn && state.status === 'ACTIVE' ? fix : null}
             />
           </div>
 

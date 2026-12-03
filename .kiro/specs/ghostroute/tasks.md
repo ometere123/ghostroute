@@ -477,7 +477,7 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
   - Ensure zero TypeScript errors across the monorepo
   - _Requirements: 19.1_
 
-- [-] 46. Checkpoint — All tests passing
+- [x] 46. Checkpoint — All tests passing
   - All `vitest --run` and `playwright test` runs exit with code 0
   - Ask the user if any questions arise before proceeding.
 
@@ -485,35 +485,201 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 
 ### Workstream 8 — Deployment and Documentation
 
-- [ ] 47. Create Dockerfile and environment configuration
-  - Create `Dockerfile` with multi-stage build: `build` stage runs `npm run build` for both apps; `serve` stage copies API bundle + web static assets, exposes port 3000
-  - Create `.env.example` documenting all required environment variables (`DATABASE_URL`, `BASE_URL`, `PORT`, `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX`)
-  - Add `npm run migrate` script to `apps/api/package.json` that runs DB migrations on startup
-  - _Requirements: 19.1_
+- [ ] 47. Create Vercel and Cloudflare configuration and environment docs
+  - Create `vercel.json` (monorepo build of `apps/web`, SPA fallback rewrite, security and cache headers including CSP, `VITE_API_URL` as the only public variable)
+  - Create `apps/worker/wrangler.toml` with the D1 binding, allowed origins and secret names; document `wrangler secret put OPENAI_API_KEY`
+  - Update `.env.example` with `OPENAI_API_KEY`, `OPENAI_MODEL`, `AI_TOTAL_BUDGET_USD` (default 4), `AI_DAILY_CAP_USD`, token pricing, `AI_MAX_INPUT_CHARS`, `AI_MAX_OUTPUT_TOKENS`, `AI_TIMEOUT_MS`, `ALLOWED_ORIGINS`, `VITE_API_URL`
+  - Docker is optional and for local use only; no Dockerfile is required
+  - _Requirements: 20.3, 20.4, 20.5, 20.6, 20.7_
 
 - [ ] 48. Add root npm scripts
-  - Add to root `package.json`: `dev` (concurrent API + web dev servers), `build` (build both apps), `test` (vitest --run across all packages), `test:e2e` (playwright test), `migrate` (apps/api migrate), `start` (node apps/api/dist/server.js)
-  - _Requirements: 19.1_
+  - Add to root `package.json`: `dev` (Express API + web), `dev:worker` (`wrangler dev`), `build` (all apps), `test` (vitest --run across all packages), `test:e2e` (playwright test), `migrate` (SQLite), `migrate:d1` (wrangler D1 migrations), `start` (node apps/api/dist/server.js)
+  - _Requirements: 19.1, 20.7_
 
 - [ ] 49. Write submission documentation
-  - Create `docs/submission/README.md`: project overview, quick-start instructions, feature highlights
+  - Create `docs/submission/README.md`: overview, quick start, feature highlights including optional GPS, maps and AI
   - Create `docs/submission/DEVPOST-SUBMISSION.md`: competition submission draft
-  - Create `docs/submission/KIRO-USAGE.md`: authentic Kiro integration evidence (spec files, hooks, steering docs)
-  - Create `docs/submission/DEMO-SCRIPT.md`: 2:50 timed demo script with cues
-  - Create `docs/submission/ARCHITECTURE.md`: full architecture documentation with data flow diagrams
-  - Create `docs/submission/TEST-REPORT.md`: test execution results and coverage summary
+  - Create `docs/submission/KIRO-USAGE.md`: authentic Kiro evidence (spec files, hooks, steering docs)
+  - Create `docs/submission/DEMO-SCRIPT.md`: 2:50 script: directions → AI interpretation → clarification → anchors → adventure map → publish/share → geographic map → GPS-assisted navigation → offline → missing-landmark report → reconnect/sync → correction/republish
+  - Create `docs/submission/ARCHITECTURE.md`: architecture and data-flow diagrams covering Vercel, Workers, D1, AI pipeline, budget ledger and offline queue
+  - Create `docs/submission/TEST-REPORT.md`: actual test results only, with counts
   - Create `docs/submission/RELEASE-CHECKLIST.md`: submission readiness checklist
-  - Create `docs/submission/DEPLOYMENT.md`: hosting instructions for Fly.io / Railway / Render
-  - Create `docs/submission/IMPLEMENTATION-REPORT.md`: P0 requirements traceability matrix
-  - _Requirements: 19.1_
+  - Create `docs/submission/DEPLOYMENT.md`: Vercel + Cloudflare Workers + D1 steps with exact commands, secrets and CORS setup
+  - Create `docs/submission/IMPLEMENTATION-REPORT.md`: requirements traceability matrix
+  - Document usage controls (rate limit, daily cap, total budget covers only this app's calls) and limitations (GPS optional, straight-line distance only, no road routing, AI optional)
+  - _Requirements: 19.1, 20.6, 26.8_
 
 - [ ] 50. Final checkpoint — ready to submit
-  - Ensure `docker build .` completes without error
+  - Ensure `wrangler dev` starts and the Worker health endpoint responds
+  - Ensure the production build of `apps/web` and `apps/worker` passes and `npx tsc --noEmit` is clean in all packages
+  - Deploy to Vercel and Cloudflare if authorized; otherwise confirm `DEPLOYMENT.md` lists the exact commands
   - Ensure all documentation files exist under `docs/submission/`
-  - Push to GitHub repository
+  - Commit and push to the private GitHub repository `ometere123/ghostroute`
   - Ask the user to confirm submission readiness.
 
 ---
+
+### Workstream 9 — Approved additions
+
+Numbered after Workstream 8 but executed before tasks 47–50 (see the dependency graph).
+
+- [x] 51. Implement the core geo module
+  - [x] 51.1 Add geo schemas and pure functions
+    - Add `GeographicAnchorSchema` (lat, lng, accuracyM, capturedAt) in `packages/core/src/schemas/` and optional `anchor` fields on start, checkpoint and destination schemas
+    - Add `packages/core/src/geo/` with `haversineMeters` and `proximityVerdict(fix, anchor, thresholdM)`; no I/O, time passed in
+    - Confirm the compiler never sets anchors and routes without anchors parse unchanged
+    - _Requirements: 21.1, 21.4, 21.5, 21.6, 22.2, 22.3_
+
+  - [x]* 51.2 Write property test for Haversine laws
+    - **Property 33: Haversine distance metric laws**
+    - **Validates: Requirements 22.2, 22.4**
+
+  - [x]* 51.3 Write property test for accuracy-aware proximity
+    - **Property 34: Proximity verdict accounts for accuracy**
+    - **Validates: Requirements 22.2, 22.3**
+
+  - [x]* 51.4 Write property test that GPS never confirms a checkpoint
+    - **Property 32: GPS proximity never confirms a checkpoint**
+    - **Validates: Requirements 22.2, 22.5**
+
+- [ ] 52. Add the Cloudflare Worker API with D1
+  - [x] 52.1 Create the Worker fetch adapter
+    - Create `apps/worker` with a Hono app that maps requests to the existing `apps/api/src/handlers/*` and applies CORS for the Vercel and localhost origins
+    - Keep Express and SQLite for local dev and tests
+    - _Requirements: 20.1, 20.3, 20.7_
+
+  - [x] 52.2 Implement the D1 `Database` and migrations
+    - Implement a D1-backed `Database` including `batch()`; port existing migrations to D1 and add tables for geographic anchors, `ai_usage` and `ai_cache`
+    - _Requirements: 20.1, 20.2_
+
+  - [ ]* 52.3 Write differential property test for adapters
+    - **Property 41: D1 and SQLite adapters are equivalent**
+    - **Validates: Requirements 20.1, 20.2**
+
+  - [ ] 52.4 Write Worker handler tests
+    - In-process fetch tests against D1 (Miniflare or `@cloudflare/vitest-pool-workers`), no ports, plus a cross-origin CORS test
+    - _Requirements: 20.3, 29.5_
+
+- [ ] 53. Implement the AI compiler backend
+  - [x] 53.1 Implement the usage ledger and budget controls
+    - Atomic reserve, settle and release in D1 and SQLite; daily cap, total budget (default 4 USD), env-configured pricing, per-IP rate limit, text-hash cache
+    - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.6, 26.7_
+
+  - [ ]* 53.2 Write property test for budget ledger
+    - **Property 36: Budget ledger never overspends**
+    - **Validates: Requirements 26.2, 26.3, 26.4**
+
+  - [x] 53.3 Implement the OpenAI Responses API compiler
+    - Structured JSON output, `OPENAI_MODEL` and `OPENAI_API_KEY` from env, max input and output limits, timeout, one retry, injection-hardened prompt
+    - Zod-validate output, drop items lacking a verbatim Source_Span, convert to `RouteDraft`, re-run the validator and clarification generator; never invent landmarks, coordinates, roads, distances or recovery text
+    - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.7, 24.8, 26.5_
+
+  - [ ]* 53.4 Write property test for AI grounding and gate
+    - **Property 35: AI output cannot bypass the gate and is source-grounded**
+    - **Validates: Requirements 24.3, 24.4, 24.5, 24.6**
+
+  - [ ] 53.5 Wire dual-compiler selection into `POST /api/compile`
+    - Return the draft with a `compiler` field; fall back to the deterministic compiler on offline, no key, over budget, 429, timeout, invalid output or user opt-out
+    - _Requirements: 25.1, 25.2, 25.4, 25.5_
+
+  - [ ]* 53.6 Write property test for AI fallback
+    - **Property 37: AI failures fall back to the deterministic draft**
+    - **Validates: Requirements 25.2, 26.4**
+
+  - [ ] 53.7 Write mocked and live AI tests
+    - Mocked OpenAI tests for schema validation, invalid output, timeout, 429, budget exhaustion and fallback
+    - One small live OpenAI test labelled as live and skipped when `OPENAI_API_KEY` is unset
+    - _Requirements: 29.2, 29.3_
+
+- [ ] 54. Checkpoint — Core geo, Worker and AI backend complete
+  - Ensure `vitest --run` passes for `packages/core`, `apps/api` and `apps/worker`
+  - Ensure `npx tsc --noEmit` is clean in all packages
+  - Commit and push the workstream to the GitHub repository
+  - Ask the user if questions arise.
+
+- [ ] 55. Implement GPS assistance and anchor authoring in the web app
+  - [x] 55.1 Implement the Geolocation_Service
+    - Wrap `getCurrentPosition` and `watchPosition`; expose granted, denied, unavailable and poor-accuracy states; stop watching on pause, completion and unmount
+    - _Requirements: 22.1, 22.6, 22.8_
+
+  - [ ] 55.2 Add anchor authoring to the editor
+    - "Use my location", manual coordinates and map pin for start, checkpoints and destination; field-level validation; persist anchors with the draft
+    - _Requirements: 21.2, 21.3, 21.4_
+
+  - [ ] 55.3 Add traveler GPS assistance to the journey screen
+    - Show state, accuracy-aware verdict and distance labelled "straight-line, not walking distance"; advance only on "I'm here"; never send coordinates to the server
+    - _Requirements: 22.2, 22.3, 22.4, 22.5, 22.7, 22.8_
+
+  - [ ]* 55.4 Write property test for coordinate privacy
+    - **Property 39: Traveler requests never contain coordinates**
+    - **Validates: Requirements 22.7**
+
+  - [ ]* 55.5 Write unit tests for geolocation states and anchor persistence
+    - Granted, denied, unavailable, poor accuracy; anchor save and reload
+    - _Requirements: 21.2, 22.1_
+
+- [ ] 56. Implement map views
+  - [x] 56.1 Implement the lazy-loaded Geographic_Map
+    - MapLibre GL JS with an OSM-derived style, attribution, anchors, current position, selected checkpoint and dashed straight-line connectors labelled as not roads; no tile prefetch or service-worker caching
+    - _Requirements: 23.4, 23.5, 23.6, 23.8_
+
+  - [ ] 56.2 Implement the map view switch and fallback
+    - Adventure, Geographic and Hybrid views over one shared journey state; Hybrid default when anchors exist; fall back to Adventure_Map on style or tile failure or offline
+    - _Requirements: 23.1, 23.2, 23.3, 23.7_
+
+  - [ ]* 56.3 Write property test for view switching
+    - **Property 38: Switching map views preserves journey state**
+    - **Validates: Requirements 23.3**
+
+- [ ] 57. Implement offline drafts and queued publication
+  - [x] 57.1 Add IndexedDB v3 with drafts
+    - Add `drafts` store with autosave and resume after reload; allow create and edit offline
+    - _Requirements: 27.1, 27.2_
+
+  - [ ] 57.2 Implement the publish queue and sync
+    - Queue gated drafts with idempotency keys, replay in order on reconnect, surface version conflicts to the author and keep the draft
+    - _Requirements: 27.3, 27.4, 27.5_
+
+  - [ ]* 57.3 Write property test for idempotent replay
+    - **Property 40: Queued publication is idempotent**
+    - **Validates: Requirements 27.3, 27.4**
+
+  - [ ] 57.4 Extend the status indicator
+    - Separate network, backend reachability and AI availability
+    - _Requirements: 27.6_
+
+- [ ] 58. Add compiler selection UI
+  - Show "AI-assisted", "Compiled on this device" or "Compiled by GhostRoute server (rules)"; add the user toggle to disable AI; apply the same clarification and gate flow to both
+  - _Requirements: 25.2, 25.3, 25.4_
+
+- [ ] 59. Update visual identity
+  - [ ] 59.1 Update the home page
+    - Replace "It has no GPS" copy with optional GPS assistance; give each "How it works" card its own illustration
+    - _Requirements: 28.2, 28.3_
+
+  - [ ] 59.2 Style the GPS, map and AI UI
+    - Use design-system tokens, AA contrast, icon plus label for status, 44 px targets, reduced-motion support
+    - _Requirements: 28.1, 28.4_
+
+- [ ] 60. Checkpoint — Frontend additions complete
+  - Ensure `vitest --run` passes for `apps/web` and `packages/core`
+  - Ensure `npx tsc --noEmit` is clean in all packages
+  - Commit and push the workstream to the GitHub repository
+  - Ask the user if questions arise.
+
+- [ ] 61. Verify the additions end to end
+  - [ ] 61.1 Write Playwright tests
+    - GPS granted, denied, unavailable and inaccurate using geolocation and permissions; map switch keeps progress; map load failure fallback; offline Adventure_Map; offline draft creation and queued publication; 320 px viewport
+    - _Requirements: 23.3, 23.7, 27.2, 27.3, 29.1, 29.6_
+
+  - [ ] 61.2 Add the client bundle secret check
+    - Build `apps/web` and grep `dist` to confirm the `OPENAI_API_KEY` value and name are absent
+    - _Requirements: 24.8, 29.4_
+
+- [ ] 62. Checkpoint — Approved additions verified
+  - Ensure `vitest --run` and `playwright test` exit with code 0 and record real counts
+  - Commit and push the workstream to the GitHub repository
+  - Ask the user if questions arise.
 
 ## Notes
 
@@ -524,6 +690,8 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 - E2E tests use `playwright` and live in `tests/e2e/`
 - Checkpoints ensure each workstream is verified before the next begins
 - All TypeScript types are derived via `z.infer<>` from Zod schemas in `packages/core` — no duplicate type definitions
+
+- Workstream 9 tasks (51–62) were approved after tasks 1–46 completed. They run before tasks 47–50 through the dependency graph; GPS, maps and AI are optional features and every task keeps the invention boundaries in `product-vision.md`.
 
 ## Task Dependency Graph
 
@@ -553,8 +721,21 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
     { "id": 20, "tasks": ["42", "43", "44"] },
     { "id": 21, "tasks": ["45"] },
     { "id": 22, "tasks": ["46"] },
-    { "id": 23, "tasks": ["47", "48", "49"] },
-    { "id": 24, "tasks": ["50"] }
+    { "id": 23, "tasks": ["51.1", "52.1", "53.1"] },
+    { "id": 24, "tasks": ["51.2", "51.3", "51.4", "52.2", "53.2", "53.3"] },
+    { "id": 25, "tasks": ["52.3", "52.4", "53.4", "53.5"] },
+    { "id": 26, "tasks": ["53.6", "53.7"] },
+    { "id": 27, "tasks": ["54"] },
+    { "id": 28, "tasks": ["55.1", "56.1", "57.1", "58", "59.1"] },
+    { "id": 29, "tasks": ["55.2", "55.3", "57.2"] },
+    { "id": 30, "tasks": ["56.2", "57.4", "59.2"] },
+    { "id": 31, "tasks": ["55.4", "55.5", "56.3", "57.3"] },
+    { "id": 32, "tasks": ["60"] },
+    { "id": 33, "tasks": ["61.1", "61.2"] },
+    { "id": 34, "tasks": ["62"] },
+    { "id": 35, "tasks": ["47", "48"] },
+    { "id": 36, "tasks": ["49"] },
+    { "id": 37, "tasks": ["50"] }
   ]
 }
 ```

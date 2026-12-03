@@ -823,6 +823,101 @@ export const ApiErrorSchema = z.object({
 
 **Validates: Requirements 18.3**
 
+---
+
+### Property 32: GPS proximity never confirms a checkpoint
+
+*For any* navigation state, any sequence of position fixes and any Proximity_Verdict values, the navigation state changes only when an explicit CONFIRM action is applied; fixes and verdicts alone leave the state unchanged.
+
+**Validates: Requirements 22.2, 22.5**
+
+---
+
+### Property 33: Haversine distance metric laws
+
+*For any* valid coordinates a, b and c, `haversine(a,b) >= 0`, `haversine(a,b) = haversine(b,a)`, `haversine(a,a) = 0`, and `haversine(a,c) <= haversine(a,b) + haversine(b,c)` within a relative tolerance of 1e-9 plus 1e-6 metres.
+
+**Validates: Requirements 22.2, 22.4**
+
+---
+
+### Property 34: Proximity verdict accounts for accuracy
+
+*For any* fix, anchor and threshold, if the fix accuracy is greater than the threshold then the verdict is `uncertain`, and the verdict is never `near` unless the distance minus accuracy is within the threshold.
+
+**Validates: Requirements 22.2, 22.3**
+
+---
+
+### Property 35: AI output cannot bypass the gate and is source-grounded
+
+*For any* AI response (valid or malformed), the resulting Route Draft is publishable only when the deterministic Publish Gate passes, and every landmark and instruction retained has a Source_Span that is a verbatim substring of the input text.
+
+**Validates: Requirements 24.3, 24.4, 24.5, 24.6**
+
+---
+
+### Property 36: Budget ledger never overspends
+
+*For any* budget, any set of reservation requests with any interleaving of reserve, settle and release operations, committed plus reserved spend never exceeds the budget.
+
+**Validates: Requirements 26.2, 26.3, 26.4**
+
+---
+
+### Property 37: AI failures fall back to the deterministic draft
+
+*For any* direction text and any AI outcome in {invalid JSON, schema failure, timeout, 429, over budget, no key}, the returned draft equals the deterministic compiler's draft for that text and is labelled as rules-compiled.
+
+**Validates: Requirements 25.2, 26.4**
+
+---
+
+### Property 38: Map view switching preserves journey state
+
+*For any* journey state and any sequence of map view switches among Adventure, Geographic and Hybrid, the journey state is deeply equal before and after.
+
+**Validates: Requirements 23.3**
+
+---
+
+### Property 39: Traveler requests never contain coordinates
+
+*For any* traveler flow action sequence including GPS fixes, every outbound request URL, header and body is free of the fix latitude and longitude values.
+
+**Validates: Requirements 22.7**
+
+---
+
+### Property 40: Queued publication is idempotent
+
+*For any* queued publication replayed any number of times (N >= 1), exactly one route version is created and each replay returns the same result.
+
+**Validates: Requirements 27.3, 27.4**
+
+---
+
+### Property 41: D1 and SQLite adapters are equivalent
+
+*For any* sequence of repository operations, the D1 adapter and the SQLite adapter return identical results and leave identical stored state.
+
+**Validates: Requirements 20.1, 20.2**
+
+---
+
+## Approved Additions
+
+**Workers adapter and D1.** The handlers in `apps/api/src/handlers/*` take a plain request object and the async `Database` interface. A new `apps/worker` entry (Hono) maps `fetch` requests to those handlers, builds a D1-backed `Database` from the binding, and applies CORS for the Vercel and localhost origins. Express remains the dev and test host. D1 migrations port `migrations.ts` and add `geographic_anchors` (or anchor JSON inside route version content) and `ai_usage` plus `ai_cache`. Secrets (`OPENAI_API_KEY`) are Worker secrets. The frontend is built on Vercel with `vercel.json` (SPA rewrite, CSP and cache headers) and `VITE_API_URL`.
+
+**Geo module (core).** `packages/core/src/geo/`: `GeographicAnchorSchema` (lat, lng, accuracyM, capturedAt), pure `haversineMeters`, and `proximityVerdict(fix, anchor, thresholdM)` returning `near | far | uncertain`. Anchors are optional on route schemas. The web `Geolocation_Service` wraps `getCurrentPosition` and `watchPosition`, exposes `granted | denied | unavailable | poor-accuracy`, and clears the watch on pause, completion and unmount. Verdicts are display-only inputs and are never dispatched to the state machine.
+
+**Map views.** `AdventureMap` stays the default offline view. A lazily imported `GeographicMap` uses MapLibre GL JS with an OSM-derived style under its permitted free usage, with attribution, no prefetch and no service-worker caching of tiles. A `MapViewSwitch` selects Adventure, Geographic or Hybrid. All views read one shared journey store so switching does not touch progress. Style or tile errors, or offline status, switch to `AdventureMap`.
+
+**AI compiler pipeline.** Server only: validate input length, check text-hash cache, reserve budget, call the OpenAI Responses API with a JSON schema and a system prompt that treats user text as data, enforce timeout and one retry, settle cost. The response is parsed with Zod, items without a verbatim Source_Span are dropped, the rest become a `RouteDraft`, and the deterministic validator and clarification generator run. Any failure returns the deterministic draft. The client chooses the compiler label from the response `compiler` field.
+
+**Budget ledger.** `ai_usage` rows hold `reserved_usd`, `committed_usd`, tokens and status. Reservation is one conditional atomic statement (insert where `SUM(committed + reserved) + :max <= :budget`), so concurrent requests cannot overspend. Settlement replaces the reservation with actual cost; failures release it. Daily cap uses the same table by date. Per-IP rate limiting sits in front.
+
+**Offline drafts and publish queue.** IndexedDB v3 adds `drafts` and `publishQueue`. Drafts autosave on edit. A gated draft goes to the queue with an idempotency key; the sync manager replays it in order on reconnect, and version conflicts are shown to the author. A status indicator separates network, backend and AI availability.
 
 ---
 

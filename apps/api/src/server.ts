@@ -1,7 +1,18 @@
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createApp } from "./app";
 import { createDatabase } from "./db/client";
 import { createLogger } from "./logger";
+import { loadAiConfig } from "./services/ai/config";
+
+// Local dev only: load the repo-root .env.local (never overrides real environment variables).
+// The values, including OPENAI_API_KEY, are never logged and never sent to the client.
+for (const candidate of [resolve(process.cwd(), ".env.local"), resolve(process.cwd(), "../../.env.local")]) {
+  if (existsSync(candidate)) {
+    process.loadEnvFile(candidate);
+    break;
+  }
+}
 
 const logger = createLogger();
 const port = Number(process.env["PORT"] ?? 3000);
@@ -31,6 +42,7 @@ const { app } = createApp({
   db,
   logger,
   rateLimits,
+  aiConfig: loadAiConfig(process.env),
   webOrigin: process.env["WEB_ORIGIN"],
   production: process.env["NODE_ENV"] === "production",
   staticDir: webDist ? resolve(webDist) : undefined,

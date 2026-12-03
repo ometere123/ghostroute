@@ -153,7 +153,7 @@ export async function handleCreateReport(
     reportType: parsed.data.type,
     now: nowIso,
   });
-  const reportId = duplicate?.id ?? (deps.newId ?? (() => globalThis.crypto.randomUUID()))();
+  const reportId = duplicate?.id ?? (deps.newId ?? (() => crypto.randomUUID()))();
   const reporterId = keyHash ? keyHash.slice(0, 32) : undefined;
 
   const statements = [

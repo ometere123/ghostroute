@@ -5,6 +5,7 @@ import type { Db } from "./db/client";
 import type { Database } from "./db/database";
 import { createSqliteDatabase } from "./db/sqliteAdapter";
 import { createLogger, redactString, type Logger } from "./logger";
+import type { AiConfig } from "./services/ai/config";
 import { createAuthorizer } from "./middleware/auth";
 import { createRateLimiters, type RateLimitConfig, type RateLimiters } from "./middleware/rateLimiter";
 import { createSecurityMiddleware } from "./middleware/security";
@@ -26,6 +27,10 @@ export interface AppOptions {
   now?: () => Date;
   /** Directory of the built web app. Served if it exists. */
   staticDir?: string;
+  /** AI compiler settings. Omit to use the deterministic compiler only (the default in tests). */
+  aiConfig?: AiConfig;
+  /** Injectable fetch for the AI compiler (tests). */
+  aiFetch?: typeof fetch;
 }
 
 /** Dependencies handed to route modules added by later tasks. */
@@ -64,7 +69,18 @@ export function createApp(options: AppOptions): { app: Express; context: AppCont
   app.use(express.json({ limit: options.bodyLimit ?? "256kb" }));
 
   app.use(createHealthRouter());
-  app.use(createCompileRouter({ limiters, logger }));
+  app.use(
+    createCompileRouter({
+      limiters,
+      logger,
+      ai: {
+        db: database,
+        ...(options.aiConfig ? { aiConfig: options.aiConfig } : {}),
+        ...(options.aiFetch ? { fetchImpl: options.aiFetch } : {}),
+        ...(options.now ? { now: options.now } : {}),
+      },
+    }),
+  );
 
   app.use(createRoutesRouter(context, { webOrigin: options.webOrigin ?? "http://localhost:5173" }, options.now));
   app.use(

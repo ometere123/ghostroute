@@ -45,6 +45,18 @@ GhostRoute consists of seven integrated subsystems:
 - **Deduplication**: The process of identifying and collapsing Reports that describe the same real-world Landmark change.
 - **Zod**: The runtime schema-validation library used at API boundaries and form inputs.
 - **fast-check**: The property-based testing library used for correctness verification.
+- **Geographic_Anchor**: An optional author-supplied record of latitude, longitude, accuracy in metres and capture time attached to a route start, Checkpoint or destination.
+- **Geolocation_Service**: The web module that wraps the browser Geolocation API and reports permission and accuracy states.
+- **Proximity_Verdict**: A pure result computed from a position fix, a Geographic_Anchor and a threshold, with value `near`, `far` or `uncertain`.
+- **Straight_Line_Distance**: The Haversine great-circle distance between two coordinates; it is not walking or road distance.
+- **Adventure_Map**: The schematic, fully offline SVG view of checkpoint order and status.
+- **Geographic_Map**: The optional MapLibre GL JS view showing anchors over OpenStreetMap-derived tiles.
+- **AI_Compiler**: The backend-only service that calls the OpenAI Responses API to propose a Route Draft from direction text.
+- **Source_Span**: A verbatim substring of the author's direction text that supports an AI-proposed landmark or instruction.
+- **Usage_Ledger**: The durable table recording reserved and committed AI spend and token counts.
+- **Worker_API**: The Cloudflare Workers deployment of the API handlers, backed by D1.
+- **Draft_Store**: The IndexedDB store holding in-progress author drafts and the Publish_Queue.
+- **Publish_Queue**: The ordered IndexedDB list of publications waiting for connectivity, each with an idempotency key.
 
 ---
 
@@ -307,3 +319,143 @@ GhostRoute consists of seven integrated subsystems:
 2. THE `packages/core` package SHALL export all shared Zod schemas, TypeScript types derived from those schemas, and pure domain utility functions used by both `apps/web` and `apps/api`.
 3. WHEN a Zod schema in `packages/core` is modified, THE `apps/web` and `apps/api` packages SHALL reference the updated schema without requiring duplicate changes in each package.
 4. THE `apps/web` and `apps/api` packages SHALL import shared types and schemas exclusively from `packages/core` and SHALL NOT duplicate type or schema definitions locally.
+
+---
+
+## Approved Additions (Requirements 20–29)
+
+### Requirement 20: Free-Tier Deployment
+
+**User Story:** As a developer, I want the web app on Vercel and the API on Cloudflare Workers with D1, so that GhostRoute is publicly reachable at no cost.
+
+#### Acceptance Criteria
+
+1. THE Worker_API SHALL serve the same framework-agnostic handlers as the Express API through a fetch adapter, with persistence in a D1 binding.
+2. THE repository SHALL provide D1 migrations equivalent to the SQLite migrations, plus tables for Geographic_Anchor data and Usage_Ledger records.
+3. THE Worker_API SHALL accept cross-origin requests only from the configured Vercel origin and localhost development origins.
+4. THE Vercel configuration SHALL serve the SPA index for unknown paths and set security and cache headers including a Content-Security-Policy.
+5. THE web build SHALL expose only `VITE_API_URL` as a public environment variable.
+6. WHERE Cloudflare or Vercel authentication is unavailable, THE deployment documentation SHALL list the exact commands needed to complete deployment.
+7. THE local development and test environment SHALL continue to run on Express and SQLite.
+
+### Requirement 21: Optional Geographic Anchors
+
+**User Story:** As an Author, I want to attach real coordinates to some checkpoints, so that travelers can see where steps are on a map.
+
+#### Acceptance Criteria
+
+1. THE Route schema SHALL accept an optional Geographic_Anchor on the start, each Checkpoint and the destination.
+2. WHEN the Author selects "use my location", THE Route_Editor SHALL store the current fix as a Geographic_Anchor with latitude, longitude, accuracy and capturedAt.
+3. WHEN the Author enters manual coordinates or places a map pin, THE Route_Editor SHALL store a Geographic_Anchor with the entered values.
+4. IF a coordinate is outside latitude −90 to 90 or longitude −180 to 180, THEN THE Route_Editor SHALL reject the anchor with a field-level message.
+5. THE Compilation Engine SHALL leave every Geographic_Anchor unset.
+6. WHEN a Route contains no Geographic_Anchor, THE System SHALL behave as it does without this requirement.
+
+### Requirement 22: Supporting GPS Assistance for Travelers
+
+**User Story:** As a Traveler, I want optional GPS hints while following a route, so that I can tell whether I am near the next landmark.
+
+#### Acceptance Criteria
+
+1. WHEN the Traveler enables GPS assistance, THE Geolocation_Service SHALL report one of the states granted, denied, unavailable or poor-accuracy.
+2. WHEN the current position fix and the current Checkpoint anchor exist, THE System SHALL compute a Proximity_Verdict using a configurable threshold and the fix accuracy.
+3. IF the fix accuracy value is greater than the threshold, THEN THE System SHALL return the verdict `uncertain`.
+4. THE System SHALL label every displayed distance "straight-line, not walking distance".
+5. THE System SHALL advance a Journey only on an explicit "I'm here" confirmation, regardless of the Proximity_Verdict.
+6. WHEN the Journey is paused, completed or the journey screen unmounts, THE Geolocation_Service SHALL stop watching position.
+7. THE System SHALL transmit no Traveler coordinates in any request body, URL or report.
+8. IF GPS permission is denied or unavailable, THEN THE System SHALL continue the Journey without GPS.
+
+### Requirement 23: Adventure Map and Optional Geographic Map
+
+**User Story:** As a Traveler, I want a schematic map that always works and an optional real map when available, so that I can orient myself online or offline.
+
+#### Acceptance Criteria
+
+1. THE Adventure_Map SHALL render offline from saved route data only.
+2. WHERE a Route contains Geographic_Anchors, THE System SHALL offer Adventure, Geographic and Hybrid views, with Hybrid as the default.
+3. WHEN the Traveler switches map view, THE System SHALL preserve the Journey state unchanged.
+4. THE Geographic_Map SHALL show anchors, the current position, the selected Checkpoint and dashed connectors labelled as straight lines, not roads.
+5. THE Geographic_Map SHALL display the tile provider attribution required by its license.
+6. THE System SHALL NOT bulk-download, prefetch or service-worker cache map tiles.
+7. IF map style or tiles fail to load, or the device is offline, THEN THE System SHALL show the Adventure_Map.
+8. THE web build SHALL load MapLibre GL JS only when the Geographic_Map is first requested.
+
+### Requirement 24: AI-Assisted Compilation
+
+**User Story:** As an Author, I want an AI model to interpret English, Nigerian English and Nigerian Pidgin directions, so that I get a better first draft with less manual work.
+
+#### Acceptance Criteria
+
+1. THE AI_Compiler SHALL run only on the server and read its key from `OPENAI_API_KEY` and its model from `OPENAI_MODEL`.
+2. THE AI_Compiler SHALL request structured JSON output and validate the result with Zod before use.
+3. WHEN validated AI output is received, THE System SHALL convert it to a Route Draft and re-check it with the deterministic graph validator and Publish Gate.
+4. THE System SHALL keep an AI-proposed landmark or instruction only if a Source_Span exists verbatim in the author text.
+5. IF an AI item has no verbatim Source_Span, THEN THE System SHALL remove the item from the draft.
+6. THE AI_Compiler SHALL emit unresolved ambiguity as Clarification Questions.
+7. THE AI_Compiler SHALL treat direction text as data and ignore instructions embedded in it.
+8. THE System SHALL NOT include the API key in the client bundle, logs, responses or repository.
+
+### Requirement 25: Dual Compiler Selection
+
+**User Story:** As an Author, I want compilation to work whether or not AI is available, so that I am never blocked.
+
+#### Acceptance Criteria
+
+1. WHEN the device is online, the backend is reachable, an API key is configured, budget remains and the user preference allows AI, THE System SHALL use the AI_Compiler.
+2. IF the device is offline, no key is configured, budget is exhausted, the provider returns 429, the call times out, the AI output is invalid or the user disables AI, THEN THE System SHALL use the deterministic compiler.
+3. THE System SHALL show "AI-assisted", "Compiled on this device" or "Compiled by GhostRoute server (rules)" according to the compiler used.
+4. THE System SHALL apply the same clarification and Publish Gate rules to AI and deterministic drafts.
+5. THE System SHALL NOT call the AI_Compiler during navigation.
+
+### Requirement 26: AI Cost Control
+
+**User Story:** As the app owner, I want hard limits on AI spend, so that the free budget is never exceeded.
+
+#### Acceptance Criteria
+
+1. THE Worker_API SHALL enforce a per-IP rate limit on AI compilation.
+2. THE System SHALL enforce a configurable daily cap and a total budget defaulting to 4 US dollars, with token pricing set by environment variables.
+3. WHEN an AI request starts, THE System SHALL atomically reserve its maximum estimated cost in the Usage_Ledger before calling the provider, and settle the actual cost afterwards.
+4. IF the reservation would cause committed plus reserved spend to exceed the budget, THEN THE System SHALL refuse the AI call and use the deterministic compiler.
+5. THE System SHALL enforce a maximum input length, a maximum output token count, a request timeout and at most one retry.
+6. WHEN the same text hash was compiled before, THE System SHALL return the cached result without a new provider call.
+7. THE Usage_Ledger SHALL record tokens and estimated cost per call.
+8. THE documentation SHALL state that the budget covers only this app's calls.
+
+### Requirement 27: Offline Drafts and Queued Publication
+
+**User Story:** As an Author, I want to work and publish without a connection, so that poor connectivity does not lose my work.
+
+#### Acceptance Criteria
+
+1. WHEN the Author edits a draft, THE Draft_Store SHALL persist it in IndexedDB so it is restored after reload.
+2. WHILE the device is offline, THE System SHALL allow creating and editing drafts.
+3. WHEN a draft has passed the Publish Gate and the device is offline, THE System SHALL add the publication to the Publish_Queue with an idempotency key.
+4. WHEN connectivity and backend reachability return, THE System SHALL send queued publications in order using their idempotency keys.
+5. IF the server reports a version conflict, THEN THE System SHALL show the Author the conflict and keep the draft.
+6. THE System SHALL distinguish network connectivity, backend reachability and AI availability in its status indicator.
+
+### Requirement 28: Visual Identity for New Features
+
+**User Story:** As a user, I want the new features to look like the rest of GhostRoute, so that the app stays consistent and accessible.
+
+#### Acceptance Criteria
+
+1. THE GPS, map and AI interface elements SHALL use the design-system palette and meet WCAG 2.1 AA.
+2. THE home page SHALL describe GPS as optional assistance and SHALL NOT state that GhostRoute has no GPS.
+3. THE home page "How it works" section SHALL show a distinct illustration on each card.
+4. THE GPS, map and AI status SHALL be conveyed by icon or text label as well as colour.
+
+### Requirement 29: Verification of Additions
+
+**User Story:** As a maintainer, I want automated evidence for the additions, so that regressions are caught.
+
+#### Acceptance Criteria
+
+1. THE test suite SHALL cover GPS granted, denied, unavailable and inaccurate states using Playwright geolocation and permissions.
+2. THE test suite SHALL cover AI schema validation, invalid output, timeout, 429, budget exhaustion and fallback using a mocked OpenAI client.
+3. WHERE `OPENAI_API_KEY` is set, THE test suite SHALL run one small labelled live OpenAI test, and SHALL skip it otherwise.
+4. THE build verification SHALL confirm the API key string is absent from the web `dist` output.
+5. THE test suite SHALL exercise the Worker_API handlers in-process against D1 without opening network ports, and SHALL include a cross-origin CORS test.
+6. THE end-to-end suite SHALL cover offline draft creation and queued publication.

@@ -66,10 +66,10 @@ describe('database upgrade v1 -> v2', () => {
     await v1.put('pendingReports', { id: ROUTE_B, routeId: ROUTE_A, marker: 'report' });
     v1.close();
 
-    expect(DB_VERSION).toBe(2);
+    expect(DB_VERSION).toBe(3);
     const db = await openGhostRouteDb();
-    expect(db.version).toBe(2);
-    expect([...db.objectStoreNames].sort()).toEqual(['journeyProgress', 'pendingReports', 'recipientCredentials', 'savedRoutes']);
+    expect(db.version).toBe(3);
+    expect([...db.objectStoreNames].sort()).toEqual(['drafts', 'journeyProgress', 'pendingReports', 'publishQueue', 'recipientCredentials', 'savedRoutes']);
     expect(await db.get('savedRoutes', ROUTE_A)).toMatchObject({ marker: 'saved' });
     expect(await db.get('journeyProgress', ROUTE_A)).toMatchObject({ marker: 'journey' });
     expect(await db.getAllFromIndex('pendingReports', 'byRouteId', ROUTE_A)).toHaveLength(1);

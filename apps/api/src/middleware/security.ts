@@ -1,6 +1,7 @@
 import cors from "cors";
 import helmet from "helmet";
 import type { RequestHandler } from "express";
+import { cspDirectives } from "./securityPolicy";
 
 export interface SecurityConfig {
   /** The one web origin allowed by CORS, e.g. https://app.example.com. */
@@ -15,20 +16,7 @@ export function createSecurityMiddleware(config: SecurityConfig = {}): RequestHa
     helmet({
       contentSecurityPolicy: {
         useDefaults: false,
-        directives: {
-          "default-src": ["'self'"],
-          "script-src": ["'self'"],
-          "style-src": ["'self'"],
-          "img-src": ["'self'", "data:"],
-          "font-src": ["'self'"],
-          "connect-src": ["'self'"],
-          "worker-src": ["'self'"],
-          "manifest-src": ["'self'"],
-          "object-src": ["'none'"],
-          "frame-ancestors": ["'none'"],
-          "base-uri": ["'self'"],
-          "form-action": ["'self'"],
-        },
+        directives: Object.fromEntries(Object.entries(cspDirectives).map(([k, v]) => [k, [...v]])),
       },
       referrerPolicy: { policy: "no-referrer" },
       strictTransportSecurity: config.production

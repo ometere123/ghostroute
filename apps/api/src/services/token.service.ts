@@ -12,13 +12,13 @@ function toBase64Url(bytes: Uint8Array): string {
 /** 32 random bytes (256 bits) as base64url: exactly 43 characters. */
 export function generateCapabilityToken(): string {
   const bytes = new Uint8Array(32);
-  globalThis.crypto.getRandomValues(bytes);
+  crypto.getRandomValues(bytes);
   return toBase64Url(bytes);
 }
 
 /** SHA-256 of the UTF-8 plaintext as lowercase hex (64 characters). */
 export async function hashToken(plaintext: string): Promise<string> {
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(plaintext));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(plaintext));
   let hex = "";
   for (const b of new Uint8Array(digest)) hex += b.toString(16).padStart(2, "0");
   return hex;

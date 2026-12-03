@@ -99,6 +99,7 @@ export function compile(input: CompilerInput): CompilerOutput {
 }
 
 export { generateClarificationQuestions } from "./clarificationGenerator";
+export { deterministicUuid } from "./ids";
 export {
   MAX_ANSWER_LENGTH,
   assembleDraft,

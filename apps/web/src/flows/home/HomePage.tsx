@@ -7,6 +7,7 @@ import { AdventureMap, type MapCheckpoint, type MapCheckpointStatus } from '../.
 import { AdventureCard } from '../../components/illustrated/AdventureCard';
 import { CompassRose } from '../../components/illustrated/CompassRose';
 import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
+import { HowItWorksIllustration, type HowItWorksKind } from '../../components/illustrated/HowItWorksIllustrations';
 import { Button, Input } from '../../components/ui';
 import { parseShareUrl, shareUrlToPath } from './shareUrl';
 
@@ -24,22 +25,26 @@ const DEMO_STATUSES: readonly MapCheckpointStatus[] = ['confirmed', 'confirmed',
 
 const STEPS = [
   {
+    kind: 'write',
     title: '1. Write it down',
-    text: 'Type or paste directions the way you would say them. GhostRoute splits them into checkpoints and landmark cues.',
+    text: 'Type or paste directions the way you would say them, in Nigerian English or Pidgin too. GhostRoute splits them into checkpoints and landmark cues. Optional AI assistance can help read informal wording, and it only uses your own words.',
   },
   {
+    kind: 'clarify',
     title: '2. Clear up the doubts',
     text: 'Anything unclear becomes a question for you. You answer each one. Nothing is guessed, and a route with open questions cannot be shared.',
   },
   {
+    kind: 'offline',
     title: '3. Follow it offline',
     text: 'Travelers save the route once, then follow it one checkpoint at a time with no signal. They confirm each landmark themselves.',
   },
   {
+    kind: 'repair',
     title: '4. Repair it together',
     text: 'If a landmark is missing or changed, travelers report it. You publish a corrected version and saved copies show a "Route Updated" badge.',
   },
-] as const;
+] as const satisfies readonly { kind: HowItWorksKind; title: string; text: string }[];
 
 const linkButton =
   'inline-flex min-h-[3.5rem] min-w-[44px] items-center justify-center rounded-md border-2 border-inkCharcoal px-6 py-3 font-display text-lg font-semibold text-inkCharcoal no-underline focus-visible:outline-none focus-visible:shadow-focus';
@@ -134,7 +139,7 @@ export function HomePage() {
         <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
           {STEPS.map((s) => (
             <li key={s.title}>
-              <AdventureCard title={s.title} headingLevel={3} className="h-full">
+              <AdventureCard title={s.title} headingLevel={3} className="h-full" illustration={<HowItWorksIllustration kind={s.kind} />}>
                 <p>{s.text}</p>
               </AdventureCard>
             </li>
@@ -146,9 +151,18 @@ export function HomePage() {
         <h2 id="not-heading" className="mb-1 text-xl font-extrabold text-inkCharcoal">
           What GhostRoute is not
         </h2>
+        <p className="mb-2 text-base text-inkCharcoal">
+          It is not a map app. It never makes up distances, street names or landmarks, and it has no road routing or turn-by-turn
+          directions. The map you see is a sketch of the order of the checkpoints, not a real drawing of the area.
+        </p>
+        <p className="mb-2 text-base text-inkCharcoal">
+          GPS is optional help. If you allow it, GhostRoute can show a straight-line distance to a checkpoint and say whether you
+          look close. It never confirms a checkpoint for you: you tap &ldquo;I&rsquo;m here&rdquo; yourself. Say no to location and
+          everything still works.
+        </p>
         <p className="text-base text-inkCharcoal">
-          It is not a map app. It has no GPS and never makes up distances, street names or landmarks. The map you see is a
-          sketch of the order of the checkpoints, not a real drawing of the area.
+          AI is optional too. It can help read Nigerian English and Pidgin, and every landmark it suggests must come from your own
+          words. You can turn it off, and you answer every question before a route can be shared.
         </p>
       </section>
     </div>

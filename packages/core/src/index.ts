@@ -8,3 +8,4 @@ export * from "./utils/checkpointEditor";
 export * from "./state-machine/index";
 export * from "./utils/preview";
 export * from "./utils/publishGate";
+export * from "./geo/index";

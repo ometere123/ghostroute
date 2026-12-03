@@ -1,28 +1,9 @@
 import rateLimit, { type RateLimitRequestHandler } from "express-rate-limit";
+import { defaultRateLimits, type RateLimitConfig } from "./rateLimitConfig";
 import { errorBody } from "./validate";
 
-export interface RateLimitConfig {
-  windowMs: number;
-  /** Default limit for all /api routes, per IP. */
-  general: number;
-  /** Token-bearing routes (GET /api/routes/:shareToken): stricter, slows token guessing. */
-  tokenBearing: number;
-  /** POST /api/routes/:routeId/reports */
-  reports: number;
-  /** POST /api/compile */
-  compile: number;
-  /** POST /api/routes (unauthenticated, creates rows and tokens) */
-  createRoute: number;
-}
-
-export const defaultRateLimits: RateLimitConfig = {
-  windowMs: 60_000,
-  general: 300,
-  tokenBearing: 30,
-  reports: 20,
-  compile: 20,
-  createRoute: 10,
-};
+// Names and limits live in rateLimitConfig.ts so Workers can share them without express-rate-limit.
+export { defaultRateLimits, type RateLimitConfig };
 
 export interface RateLimiters {
   general: RateLimitRequestHandler;

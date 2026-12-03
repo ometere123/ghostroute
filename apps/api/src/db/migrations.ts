@@ -148,4 +148,35 @@ CREATE INDEX idx_reports_dedup
 CREATE INDEX idx_reports_route_status ON reports (route_id, status);
 `,
   },
+
+  {
+    id: 4,
+    name: "ai_usage_ledger_and_cache",
+    // Usage ledger for AI spend control (Requirement 26) and a text-hash response cache. Amounts are
+    // US dollars rounded to 6 decimals by the ledger. `ip_hash` is a hash, never a raw address.
+    sql: `
+CREATE TABLE ai_usage (
+  id            TEXT PRIMARY KEY,
+  created_at    TEXT NOT NULL,
+  day           TEXT NOT NULL,
+  request_hash  TEXT NOT NULL,
+  model         TEXT NOT NULL,
+  status        TEXT NOT NULL CHECK (status IN ('RESERVED','SETTLED','RELEASED')),
+  reserved_usd  REAL NOT NULL CHECK (reserved_usd >= 0),
+  actual_usd    REAL NOT NULL DEFAULT 0 CHECK (actual_usd >= 0),
+  input_tokens  INTEGER NOT NULL DEFAULT 0 CHECK (input_tokens >= 0),
+  output_tokens INTEGER NOT NULL DEFAULT 0 CHECK (output_tokens >= 0),
+  ip_hash       TEXT
+);
+CREATE INDEX idx_ai_usage_day ON ai_usage (day);
+CREATE INDEX idx_ai_usage_status ON ai_usage (status, created_at);
+
+CREATE TABLE ai_cache (
+  request_hash  TEXT PRIMARY KEY,
+  created_at    TEXT NOT NULL,
+  expires_at    TEXT NOT NULL,
+  response_json TEXT NOT NULL
+);
+`,
+  },
 ];
