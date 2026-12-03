@@ -42,4 +42,15 @@ h4 {
     animation: none !important;
     transition: none !important;
   }
+  .gr-draw {
+    stroke-dasharray: none;
+  }
+  .gr-node-pulse {
+    display: none;
+  }
+}
+
+/* Headings that receive focus after a route change do not need a ring: focus is a signal, not a control. */
+h1[tabindex='-1']:focus {
+  outline: none;
 }

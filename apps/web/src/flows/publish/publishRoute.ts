@@ -59,7 +59,10 @@ export function createPublisher(deps: PublisherDeps = {}): Publisher {
       }
       if (isApiError(e)) {
         if (e.status === 409) {
-          const routeId = e.fields.find((f) => f.field === 'routeId')?.message;
+          // The API names the route in the message ("route <uuid>, version n"), not in `fields`.
+          const routeId =
+            e.fields.find((f) => f.field === 'routeId')?.message ??
+            /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i.exec(e.message)?.[0];
           return { kind: 'already-published', message: ALREADY_PUBLISHED_MESSAGE, ...(routeId ? { routeId } : {}) };
         }
         if (e.status === 422) {

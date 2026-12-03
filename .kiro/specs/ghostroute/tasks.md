@@ -431,24 +431,24 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 
 ### Workstream 6 — Integration and Polish
 
-- [ ] 38. Connect compilation and publish flows end-to-end
+- [x] 38. Connect compilation and publish flows end-to-end
   - Wire `TextInputScreen` → `POST /api/compile` → `AmbiguityReviewScreen` → `CheckpointEditorScreen` → `POST /api/routes` → `PublishSuccessPage`
   - Wire `PublishSuccessPage` share link → `GET /api/routes/:shareToken` → store in IndexedDB → `SavedRoutesPage`
   - _Requirements: 1.2, 5.6, 6.1, 7.1, 7.2, 7.3_
 
-- [ ] 39. Connect navigation and report flows end-to-end
+- [x] 39. Connect navigation and report flows end-to-end
   - Wire `SavedRoutesPage` → `JourneyScreen` (state machine + IndexedDB) → `RecoveryView` ↔ `ReportModal` → `POST /api/routes/:routeId/reports` (or queue offline) → sync on reconnect
   - Wire `AuthorDashboard` → `GET /api/routes/:routeId/reports` → `PATCH /api/routes/:routeId/reports/:reportId` → `POST /api/routes/:routeId/versions` → traveler notified via version badge
   - _Requirements: 10.1, 11.1, 12.1, 12.3, 13.4, 14.1, 15.1_
 
-- [ ] 40. Implement responsive layout, animation polish, and accessibility audit
+- [x] 40. Implement responsive layout, animation polish, and accessibility audit
   - Verify all primary flows render at 320 px and 1440 px viewport widths without horizontal scroll or content clipping
   - Add animations: route node connection draw, checkpoint confirmation pulse, ghost shimmer on `GhostCheckpoint`
   - Add `aria-label`, `aria-live`, `role` attributes and focus management (trap focus in `Dialog`, return focus on close)
   - Run `@axe-core/playwright` on all primary screens and fix reported violations
   - _Requirements: 17.3, 17.4, 17.5, 17.6_
 
-- [ ] 41. Checkpoint — Integration and polish complete
+- [x] 41. Checkpoint — Integration and polish complete
   - Ensure `vitest --run` passes across all packages
   - Ask the user if any questions arise before proceeding.
 

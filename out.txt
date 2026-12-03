@@ -1,0 +1,344 @@
+
+> ghostroute@0.1.0 test:integration
+> vitest --run --config tests/integration/vitest.config.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/USER/Downloads/ghostroute[39m
+
+ [32mΓ£ô[39m tests/integration/authoring.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 987[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m authoring flow against the real API[2m > [22mcompiles on the server, resolves, publishes once, shares, and saves offline [33m633[2mms[22m[39m
+stderr | tests/integration/authoringUi.test.tsx > authoring screens against the real API > walks from directions to a published route with a one-time author token
+ΓÜá∩╕Å React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+ΓÜá∩╕Å React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/integration/repair-lifecycle.test.tsx > compile -> clarify -> execute -> repair lifecycle against the real API > 2. traveler opens the share link: the route and the recipient credential are saved on the device
+ΓÜá∩╕Å React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+ΓÜá∩╕Å React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [32mΓ£ô[39m tests/integration/authoringUi.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 5020[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m authoring screens against the real API[2m > [22mwalks from directions to a published route with a one-time author token [33m4817[2mms[22m[39m
+ [31mΓ¥»[39m tests/integration/repair-lifecycle.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 5198[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m compile -> clarify -> execute -> repair lifecycle against the real API[2m > [22m1. author publishes a route (author token and recipient link are returned once) [33m366[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m compile -> clarify -> execute -> repair lifecycle against the real API[2m > [22m2. traveler opens the share link: the route and the recipient credential are saved on the device [33m728[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m compile -> clarify -> execute -> repair lifecycle against the real API[2m > [22m3. offline: the journey runs from IndexedDB, UNCERTAIN shows only author text or the fallback, a report is queued and nothing is sent [33m1458[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m compile -> clarify -> execute -> repair lifecycle against the real API[2m > [22m5. author lists reports, dismisses a duplicate with a reason, resolves this one, and publishes version 2 (a stale If-Match gets 409) [33m1234[2mms[22m[39m
+[31m   [31m├ù[31m compile -> clarify -> execute -> repair lifecycle against the real API[2m > [22m6. traveler sync records version 2 without touching the active journey; the badge shows; an explicit restart downloads v2 and completes only after the last confirmation[33m 481[2mms[22m[31m[39m
+[31m     ΓåÆ Unable to find an element with the text: Checkpoint 2 of 3. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"mx-auto w-full max-w-3xl px-4 py-6 text-inkCharcoal"[31m
+    [36m>[31m
+      [36m<h1[31m
+        [33mclass[31m=[32m"text-2xl font-bold"[31m
+      [36m>[31m
+        [0mMarket road[0m
+      [36m</h1>[31m
+      [36m<p[31m
+        [33mclass[31m=[32m"text-base text-inkCharcoal"[31m
+        [33mdata-testid[31m=[32m"provenance"[31m
+      [36m>[31m
+        [0mMarket road[0m
+        [0m ┬╖ version [0m
+        [0m2[0m
+        [0m ┬╖ saved on this device at [0m
+        [0m12/3/2026, 3:14:24 PM[0m
+      [36m</p>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"mt-4"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mdata-testid[31m=[32m"journey-progress"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-lg font-bold text-inkCharcoal"[31m
+            [33mdata-testid[31m=[32m"progress-text"[31m
+          [36m>[31m
+            [0m0 of 3 confirmed[0m
+          [36m</p>[31m
+          [36m<div[31m
+            [33maria-label[31m=[32m"Checkpoints confirmed"[31m
+            [33maria-valuemax[31m=[32m"3"[31m
+            [33maria-valuemin[31m=[32m"0"[31m
+            [33maria-valuenow[31m=[32m"0"[31m
+            [33maria-valuetext[31m=[32m"0 of 3 confirmed"[31m
+            [33mclass[31m=[32m"mt-1 h-3 w-full overflow-hidden rounded-full border-2 border-inkCharcoal bg-paper"[31m
+            [33mrole[31m=[32m"progressbar"[31m
+          [36m>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"h-full bg-leafGreen"[31m
+              [33mstyle[31m=[32m"width: 0%;"[31m
+            [36m/>[31m
+          [36m</div>[31m
+        [36m</div>[31m
+      [36m</div>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"rounded-lg border-2 border-inkCharcoal p-4 text-inkCharcoal shadow-sticker bg-paper mt-4"[31m
+        [33mdata-testid[31m=[32m"checkpoint-card"[31m
+      [36m>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"font-display text-base font-semibold"[31m
+        [36m>[31m
+          [0mCheckpoint [0m
+          [0m1[0m
+          [0m of [0m
+          [0m3[0m
+        [36m</p>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"mt-2 whitespace-pre-wrap break-words text-xl font-semibold leading-snug"[31m
+          [33mdata-testid[31m=[32m"checkpoint-instruction"[31m
+        [36m>[31m
+          [0mStart at the blue gate[0m
+        [36m</p>[31m
+        [36m<ul[31m
+          [33maria-label[31m=[32m"Landmarks to look for"[31m
+          [33mclass[31m=[32m"mt-4 flex flex-col gap-3"[31m
+        [36m>[31m
+          [36m<li[31m
+            [33mclass[31m=[32m"flex items-center gap-3 text-lg"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"shrink-0"[31m
+              [33mdata-kind[31m=[32m"gate"[31m
+              [33mfocusable[31m=[32m"false"[31m
+              [33mheight[31m=[32m"44"[31m
+              [33mviewBox[31m=[32m"0 0 48 48"[31m
+              [33mwidth[31m=[32m"44"[31m
+            [36m>[31m
+              [36m<g[31m
+                [33mstroke-linecap[31m=[32m"round"[31m
+                [33mstroke-linejoin[31m=[32m"round"[31m
+              [36m>[31m
+                [36m<rect[31m
+                  [33mclass[31m=[32m"fill-oceanBlue stroke-inkCharcoal"[31m
+                  [33mheight[31m=[32m"32"[31m
+                  [33mstroke-width[31m=[32m"2.5"[31m
+                  [33mwidth[31m=[32m"8"[31m
+                  [33mx[31m=[32m"5"[31m
+                  [33my[31m=[32m"12"[31m
+                [36m/>[31m
+                [36m<rect[31m
+                  [33mclass[31m=[32m"fill-oceanBlue stroke-inkCharcoal"[31m
+                  [33mheight[31m=[32m"32"[31m
+                  [33mstroke-width[31m=[32m"2.5"[31m
+                  [33mwidth[31m=[32m"8"[31m
+                  [33mx[31m=[32m"35"[31m
+                  [33my[31m=[32m"12"[31m
+                [36m/>[31m
+                [36m<path[31m
+                  [33mclass[31m=[32m"stroke-inkCharcoal"[31m
+                  [33md[31m=[32m"M13 18 H35 M13 26 H35 M13 34 H35"[31m
+                  [33mfill[31m=[32m"none"[31m
+                  [33mstroke-width[31m=[32m"2.5"[31m
+                [36m/>[31m
+                [36m<circle[31m
+                  [33mclass[31m=[32m"fill-sunshine stroke-inkCharcoal"[31m
+                  [33mcx[31m=[32m"9"[31m
+                  [33mcy[31m=[32m"9"[31m
+                  [33mr[31m=[32m"3.4"[31m
+                  [33mstroke-width[31m=[32m"2"[31m
+                [36m/>[31m
+                [36m<circle[31m
+                  [33mclass[31m=[32m"fill-sunshine stroke-inkCharcoal"[31m
+                  [33mcx[31m=[32m"39"[31m
+                  [33mcy[31m=[32m"9"[31m
+                  [33mr[31m=[32m"3.4"[31m
+                  [33mstroke-width[31m=[32m"2"[31m
+                [36m/>[31m
+              [36m</g>[31m
+            [36m</svg>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"break-words"[31m
+            [36m>[31m
+              [0mBlue gate[0m
+            [36m</span>[31m
+          [36m</li>[31m
+        [36m</ul>[31m
+      [36m</div>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"mt-4 flex flex-col gap-3"[31m
+      [36m>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center justify-center gap-2 rounded-md font-display font-semibold leading-tight transition-transform duration-fast focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-inkCharcoal-muted disabled:bg-inkCharcoal/10 disabled:text-inkCharcoal-muted disabled:shadow-none disabled:transform-none disabled:no-underline bg-tangerine text-inkCharcoal border-2 border-inkCharcoal shadow-sticker hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none min-h-[3.5rem] min-w-touch px-6 py-3 text-lg w-full"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mI'm here[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"inline-flex items-center justify-center gap-2 rounded-md font-display font-semibold leading-tight transition-transform duration-fast focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-inkCharcoal-muted disabled:bg-inkCharcoal/10 disabled:text-inkCharcoal-muted disabled:shadow-none disabled:transform-none disabled:no-underline bg-paper text-inkCharcoal border-2 border-inkCharcoal shadow-sticker-sm hover:bg-sunshine-tint active:translate-x-0.5 active:translate-y-0.5 active:shadow-none min-h-[3.5rem] min-w-touch px-6 py-3 text-lg w-full"[31m
+          [33mtype[31m=[32m"button"...[39m
+   [33m[2mΓ£ô[22m[39m compile -> clarify -> execute -> repair lifecycle against the real API[2m > [22m7. author revokes: refresh marks the route revoked, start and resume are blocked, and a late report is FAILED (FORBIDDEN) without a retry [33m513[2mms[22m[39m
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  tests/integration/repair-lifecycle.test.tsx > compile -> clarify -> execute -> repair lifecycle against the real API > 6. traveler sync records version 2 without touching the active journey; the badge shows; an explicit restart downloads v2 and completes only after the last confirmation
+TestingLibraryElementError: Unable to find an element with the text: Checkpoint 2 of 3. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="mx-auto w-full max-w-3xl px-4 py-6 text-inkCharcoal"
+    >
+      <h1
+        class="text-2xl font-bold"
+      >
+        Market road
+      </h1>
+      <p
+        class="text-base text-inkCharcoal"
+        data-testid="provenance"
+      >
+        Market road
+         ┬╖ version 
+        2
+         ┬╖ saved on this device at 
+        12/3/2026, 3:14:24 PM
+      </p>
+      <div
+        class="mt-4"
+      >
+        <div
+          data-testid="journey-progress"
+        >
+          <p
+            class="text-lg font-bold text-inkCharcoal"
+            data-testid="progress-text"
+          >
+            0 of 3 confirmed
+          </p>
+          <div
+            aria-label="Checkpoints confirmed"
+            aria-valuemax="3"
+            aria-valuemin="0"
+            aria-valuenow="0"
+            aria-valuetext="0 of 3 confirmed"
+            class="mt-1 h-3 w-full overflow-hidden rounded-full border-2 border-inkCharcoal bg-paper"
+            role="progressbar"
+          >
+            <div
+              class="h-full bg-leafGreen"
+              style="width: 0%;"
+            />
+          </div>
+        </div>
+      </div>
+      <div
+        class="rounded-lg border-2 border-inkCharcoal p-4 text-inkCharcoal shadow-sticker bg-paper mt-4"
+        data-testid="checkpoint-card"
+      >
+        <p
+          class="font-display text-base font-semibold"
+        >
+          Checkpoint 
+          1
+           of 
+          3
+        </p>
+        <p
+          class="mt-2 whitespace-pre-wrap break-words text-xl font-semibold leading-snug"
+          data-testid="checkpoint-instruction"
+        >
+          Start at the blue gate
+        </p>
+        <ul
+          aria-label="Landmarks to look for"
+          class="mt-4 flex flex-col gap-3"
+        >
+          <li
+            class="flex items-center gap-3 text-lg"
+          >
+            <svg
+              aria-hidden="true"
+              class="shrink-0"
+              data-kind="gate"
+              focusable="false"
+              height="44"
+              viewBox="0 0 48 48"
+              width="44"
+            >
+              <g
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect
+                  class="fill-oceanBlue stroke-inkCharcoal"
+                  height="32"
+                  stroke-width="2.5"
+                  width="8"
+                  x="5"
+                  y="12"
+                />
+                <rect
+                  class="fill-oceanBlue stroke-inkCharcoal"
+                  height="32"
+                  stroke-width="2.5"
+                  width="8"
+                  x="35"
+                  y="12"
+                />
+                <path
+                  class="stroke-inkCharcoal"
+                  d="M13 18 H35 M13 26 H35 M13 34 H35"
+                  fill="none"
+                  stroke-width="2.5"
+                />
+                <circle
+                  class="fill-sunshine stroke-inkCharcoal"
+                  cx="9"
+                  cy="9"
+                  r="3.4"
+                  stroke-width="2"
+                />
+                <circle
+                  class="fill-sunshine stroke-inkCharcoal"
+                  cx="39"
+                  cy="9"
+                  r="3.4"
+                  stroke-width="2"
+                />
+              </g>
+            </svg>
+            <span
+              class="break-words"
+            >
+              Blue gate
+            </span>
+          </li>
+        </ul>
+      </div>
+      <div
+        class="mt-4 flex flex-col gap-3"
+      >
+        <button
+          class="inline-flex items-center justify-center gap-2 rounded-md font-display font-semibold leading-tight transition-transform duration-fast focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-inkCharcoal-muted disabled:bg-inkCharcoal/10 disabled:text-inkCharcoal-muted disabled:shadow-none disabled:transform-none disabled:no-underline bg-tangerine text-inkCharcoal border-2 border-inkCharcoal shadow-sticker hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none min-h-[3.5rem] min-w-touch px-6 py-3 text-lg w-full"
+          type="button"
+        >
+          I'm here
+        </button>
+        <button
+          class="inline-flex items-center justify-center gap-2 rounded-md font-display font-semibold leading-tight transition-transform duration-fast focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:border-inkCharcoal-muted disabled:bg-inkCharcoal/10 disabled:text-inkCharcoal-muted disabled:shadow-none disabled:transform-none disabled:no-underline bg-paper text-inkCharcoal border-2 border-inkCharcoal shadow-sticker-sm hover:bg-sunshine-tint active:translate-x-0.5 active:translate-y-0.5 active:shadow-none min-h-[3.5rem] min-w-touch px-6 py-3 text-lg w-full"
+          type="button"...
+ Γ¥» Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ Γ¥» tests/integration/repair-lifecycle.test.tsx:314:21
+    312|       expect(screen.queryByTestId('journey-complete')).toBeNull();
+    313|       await screen.findByText(`Checkpoint ${i} of 3`);
+    314|       if (i === 2) expect(instruction()).toBe(V2_CP2_TEXT);
+       |                     ^
+    315|       fireEvent.click(screen.getByRole('button', { name: "I'm here" })ΓÇª
+    316|     }
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/1]ΓÄ»
+
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 15:14:12
+[2m   Duration [22m 13.06s[2m (transform 2.57s, setup 520ms, collect 12.07s, tests 11.20s, environment 4.15s, prepare 1.25s)[22m
+

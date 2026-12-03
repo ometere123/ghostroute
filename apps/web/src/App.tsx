@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Outlet, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
+import { RouteFocus } from './components/layout/RouteFocus';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AuthorDashboard } from './flows/author/AuthorDashboard';
 import { AmbiguityReviewScreen } from './flows/create/AmbiguityReviewScreen';
@@ -37,6 +38,7 @@ export function App() {
   useSyncManager();
   return (
     <AppShell statusSlot={<OfflineIndicator />}>
+      <RouteFocus />
       <VersionUpdateBanner />
       <Routes>
         <Route path="/" element={<HomePage />} />

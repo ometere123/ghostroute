@@ -116,3 +116,55 @@
     opacity: 0;
   }
 }
+
+/*
+ * Illustration motion (task 40). Short, meaningful, CSS-only. Every rule below is switched off by the
+ * reduced-motion block in index.css, and the components also skip the classes when
+ * usePrefersReducedMotion() is true, so the SVG never carries them in that mode.
+ */
+@keyframes gr-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gr-node-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes gr-ghost-shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.gr-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: gr-draw 0.9s var(--ease-out) both;
+}
+
+.gr-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gr-node-pulse 0.8s ease-out 1 both;
+  pointer-events: none;
+}
+
+.gr-ghost-shimmer {
+  animation: gr-ghost-shimmer 3.2s ease-in-out infinite;
+}

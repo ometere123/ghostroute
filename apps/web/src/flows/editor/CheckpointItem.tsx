@@ -129,7 +129,7 @@ export function CheckpointItem({
               />
               <Button
                 variant="ghost"
-                aria-label={`Remove landmark cue ${ci + 1} from checkpoint ${number}`}
+                aria-label={`Remove: landmark cue ${ci + 1} of checkpoint ${number}`}
                 disabled={onlyOne}
                 title={onlyOne ? LAST_CUE_REASON : undefined}
                 onClick={() => removeCue(cue.id)}
@@ -178,25 +178,25 @@ export function CheckpointItem({
       ) : null}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={`Actions for checkpoint ${number}`}>
-        <Button variant="secondary" disabled={index === 0} onClick={onMoveUp} aria-label={`Move checkpoint ${number} up`}>
+        <Button variant="secondary" disabled={index === 0} onClick={onMoveUp} aria-label={`Move up: checkpoint ${number}`}>
           Move up
         </Button>
         <Button
           variant="secondary"
           disabled={index === total - 1}
           onClick={onMoveDown}
-          aria-label={`Move checkpoint ${number} down`}
+          aria-label={`Move down: checkpoint ${number}`}
         >
           Move down
         </Button>
-        <Button variant="secondary" onClick={onInsertAfter} aria-label={`Insert a checkpoint after checkpoint ${number}`}>
+        <Button variant="secondary" onClick={onInsertAfter} aria-label={`Insert after: checkpoint ${number}`}>
           Insert after
         </Button>
         <Button
           variant="danger"
           disabled={!canRemove}
           aria-describedby={!canRemove ? removeReasonId : undefined}
-          aria-label={`Remove checkpoint ${number}`}
+          aria-label={`Remove: checkpoint ${number}`}
           onClick={onRemove}
         >
           Remove

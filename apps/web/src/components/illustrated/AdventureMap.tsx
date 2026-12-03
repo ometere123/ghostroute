@@ -1,4 +1,5 @@
 import type { Checkpoint } from '@ghostroute/core';
+import { useEffect, useRef, useState } from 'react';
 import { GhostShape } from './GhostCheckpoint';
 import { LANDMARK_KIND_LABELS, LandmarkShape, landmarkKindFromText } from './IllustratedLandmark';
 import { RouteMapNode, NODE_LABELS, type RouteMapNodeKind } from './RouteMapNode';
@@ -104,6 +105,30 @@ export function AdventureMap({
   const items = checkpoints.slice(0, visibleCount);
   const layout = computeLayout(routeId, Math.max(1, items.length));
   const states = items.map((_, i) => deriveStatus(i, statuses, currentIndex));
+  const isTravelled = (i: number): boolean => states[i] === 'confirmed' || (currentIndex !== undefined && i < currentIndex);
+  const segmentCount = Math.max(0, items.length - 1);
+  let travelledCount = 0;
+  for (let i = 0; i < segmentCount; i += 1) if (isTravelled(i)) travelledCount += 1;
+  // The segment (and its starting node) that became travelled since the last render animates once.
+  const [justConfirmed, setJustConfirmed] = useState(-1);
+  const prevTravelled = useRef(travelledCount);
+  useEffect(() => {
+    if (travelledCount > prevTravelled.current) setJustConfirmed(travelledCount - 1);
+    else if (travelledCount < prevTravelled.current) setJustConfirmed(-1);
+    prevTravelled.current = travelledCount;
+  }, [travelledCount]);
+  // On narrow screens the map scrolls sideways inside its own region. Keep the current checkpoint in view.
+  const regionRef = useRef<HTMLDivElement>(null);
+  const focusIndex = currentIndex === undefined ? -1 : Math.min(Math.max(0, currentIndex), items.length - 1);
+  useEffect(() => {
+    const region = regionRef.current;
+    const svg = region?.querySelector('svg');
+    const node = focusIndex >= 0 ? layout.nodes[focusIndex] : undefined;
+    if (!region || !svg || !node) return;
+    const x = (node.x / layout.width) * svg.getBoundingClientRect().width;
+    region.scrollLeft = Math.max(0, x - region.clientWidth / 2);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusIndex, routeId]);
   const ghostCount = states.filter((s) => s === 'uncertain' || s === 'reported').length;
 
   const label =
@@ -120,6 +145,7 @@ export function AdventureMap({
   return (
     <figure className={`m-0 ${className}`} data-testid="adventure-map">
       <div
+        ref={regionRef}
         role="region"
         aria-label="Adventure map, scrolls sideways on small screens"
         tabIndex={0}
@@ -162,10 +188,18 @@ export function AdventureMap({
               <path key={`o${i}`} d={d} className="stroke-inkCharcoal" strokeWidth={17} />
             ))}
             {layout.segments.slice(0, Math.max(0, items.length - 1)).map((d, i) => {
-              const travelled = states[i] === 'confirmed' || (currentIndex !== undefined && i < currentIndex);
+              const travelled = isTravelled(i);
+              const draw = travelled && !reduced && i === justConfirmed;
               return (
                 <g key={`p${i}`} data-segment-travelled={travelled ? 'true' : 'false'}>
-                  <path d={d} className={travelled ? 'stroke-leafGreen' : 'stroke-sunshine'} strokeWidth={11} />
+                  <path
+                    key={draw ? `draw-${travelledCount}` : 'static'}
+                    d={d}
+                    pathLength={1}
+                    className={`${travelled ? 'stroke-leafGreen' : 'stroke-sunshine'}${draw ? ' gr-draw' : ''}`}
+                    strokeWidth={11}
+                    data-draw={draw ? 'true' : undefined}
+                  />
                   <path
                     d={d}
                     className="stroke-warmCream"
@@ -214,6 +248,7 @@ export function AdventureMap({
                   y={p.y}
                   kind={nodeKind(status, i, showDestination ? total : Number.MAX_SAFE_INTEGER)}
                   label={status === 'reported' ? 'Reported' : undefined}
+                  pulse={!reduced && i === justConfirmed}
                 />
               </g>
             );

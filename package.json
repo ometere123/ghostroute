@@ -4,9 +4,16 @@
   "private": true,
   "description": "GhostRoute monorepo",
   "license": "MIT",
-  "workspaces": ["apps/*", "packages/*"],
-  "engines": { "node": ">=20" },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20.17.0",
     "prettier": "^3.3.3",
     "typescript": "^5.6.3"
@@ -15,7 +22,8 @@
     "dev": "echo \"dev: placeholder (task 48)\"",
     "build": "echo \"build: placeholder (task 48)\"",
     "test": "echo \"test: placeholder (task 48)\"",
-    "test:e2e": "echo \"test:e2e: placeholder (task 48)\"",
+    "test:integration": "vitest --run --config tests/integration/vitest.config.ts",
+    "test:e2e": "playwright test",
     "migrate": "echo \"migrate: placeholder (task 48)\"",
     "start": "echo \"start: placeholder (task 48)\""
   }

@@ -33,7 +33,7 @@ export function AppShell({ children, statusSlot }: AppShellProps) {
         Skip to main content
       </a>
       <header className="border-b-[3px] border-inkCharcoal bg-warmCream">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-2">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
           <Link
             to="/"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg font-extrabold text-inkCharcoal no-underline"
@@ -43,8 +43,8 @@ export function AppShell({ children, statusSlot }: AppShellProps) {
               Ghost<span className="text-inkCharcoal underline decoration-tangerine decoration-4 underline-offset-4">Route</span>
             </span>
           </Link>
-          <div className="flex items-center gap-3">
-            {statusSlot ? <div data-slot="connectivity">{statusSlot}</div> : null}
+          <div className="flex min-w-0 max-w-full items-center gap-3">
+            {statusSlot ? <div data-slot="connectivity" className="min-w-0">{statusSlot}</div> : null}
             <Navigation />
           </div>
         </div>

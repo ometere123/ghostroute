@@ -77,7 +77,7 @@ export function OfflineIndicatorView({ state, lastSyncAt = null, pending = 0, fa
       role="status"
       aria-live="polite"
       data-connectivity={state}
-      className={`flex max-w-[16rem] items-start gap-2 rounded-lg border-2 bg-warmCream px-2 py-1 text-sm leading-tight text-inkCharcoal ${BORDER[state]}`}
+      className={`flex max-w-[16rem] min-w-0 items-start gap-2 rounded-lg border-2 bg-warmCream px-2 py-1 text-sm leading-tight text-inkCharcoal ${BORDER[state]}`}
     >
       <svg
         viewBox="0 0 16 16"
@@ -94,7 +94,7 @@ export function OfflineIndicatorView({ state, lastSyncAt = null, pending = 0, fa
       >
         {ICONS[state]}
       </svg>
-      <span className="flex flex-col">
+      <span className="flex min-w-0 flex-col">
         <span className="font-bold">{LABELS[state]}</span>
         {synced ? <span>Last synced: {synced}</span> : null}
         {pending > 0 ? <span>{pending} {pending === 1 ? 'report' : 'reports'} waiting to send</span> : null}

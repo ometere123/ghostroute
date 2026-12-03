@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NetworkError } from '../../api/client';
 import { __wipeDbForTests } from '../../idb/db';
 import { getJourney } from '../../idb/journeys';
 import { getRoute } from '../../idb/routes';
@@ -11,7 +12,7 @@ import { __resetSyncStateForTests } from '../../idb/syncManager';
 import { buildSavedRouteEntry, STALE_AFTER_MS } from './savedRouteModel';
 import { EMPTY_TITLE, NOT_CHECKED_MESSAGE, OFFLINE_NOTICE, REVOKED_MESSAGE } from './SavedRoutesView';
 import { SavedRoutesPage } from './SavedRoutesPage';
-import { NOW, seedRoute, uuid, type RouteSeed } from './savedRoutesTestKit';
+import { NOW, seedRoute, snapshotFor, uuid, type RouteSeed } from './savedRoutesTestKit';
 import { UPDATE_MESSAGE, VersionUpdateBannerView } from './VersionUpdateBannerView';
 
 let onLine = true;
@@ -189,6 +190,63 @@ describe('SavedRoutesPage integration follow-ups', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry failed reports' })).toBeNull());
     expect(await listFailedReports()).toHaveLength(0);
     expect(await listPendingReports()).toHaveLength(1);
+  });
+});
+
+describe('SavedRoutesPage restart with the new version', () => {
+  const v2 = () => ({ ...snapshotFor({ n: 1, name: 'Synthetic route one', localVersion: 2 }), updatedAt: '2026-02-01T00:00:00.000Z' });
+  const renderWith = (fetchRoute: NonNullable<Parameters<typeof SavedRoutesPage>[0]>['fetchRoute']) =>
+    render(
+      <MemoryRouter initialEntries={['/saved']}>
+        <Routes>
+          <Route path="/saved" element={<SavedRoutesPage now={() => new Date(NOW)} fetchRoute={fetchRoute} />} />
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  it('is offered only when a newer version exists, and changes nothing until confirmed', async () => {
+    await seedRoute(base({ n: 1, name: 'Updated route', serverVersion: 2, journey: 'IN_PROGRESS' }));
+    await seedRoute(base({ n: 2, name: 'Current route', journey: 'IN_PROGRESS' }));
+    await saveRecipientCredential(uuid(1), 'tok-recipient', NOW);
+    const fetchRoute = vi.fn();
+    renderWith(fetchRoute);
+    fireEvent.click(await screen.findByRole('button', { name: 'Restart Updated route with the new version' }));
+    expect(screen.queryByRole('button', { name: 'Restart Current route with the new version' })).toBeNull();
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Keep it' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(fetchRoute).not.toHaveBeenCalled();
+    expect((await getRoute(uuid(1)))?.snapshot.version).toBe(1);
+    expect(await getJourney(uuid(1))).toBeDefined();
+  });
+
+  it('downloads the latest version with the stored credential, replaces the snapshot and clears the journey', async () => {
+    await seedRoute(base({ n: 1, serverVersion: 2, journey: 'IN_PROGRESS' }));
+    await saveRecipientCredential(uuid(1), 'tok-recipient', NOW);
+    const fetchRoute = vi.fn(async () => ({ route: v2(), revision: 2 }));
+    renderWith(fetchRoute);
+    fireEvent.click(await screen.findByRole('button', { name: 'Restart Synthetic route one with the new version' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Download and restart' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(`/route/${uuid(1)}`));
+    expect(fetchRoute).toHaveBeenCalledWith(uuid(1), 'tok-recipient');
+    const saved = await getRoute(uuid(1));
+    expect(saved?.snapshot.version).toBe(2);
+    expect(saved?.serverVersion).toBe(2);
+    expect(await getJourney(uuid(1))).toBeUndefined();
+  });
+
+  it('keeps the old copy and journey when the download fails', async () => {
+    await seedRoute(base({ n: 1, serverVersion: 2, journey: 'IN_PROGRESS' }));
+    await saveRecipientCredential(uuid(1), 'tok-recipient', NOW);
+    const fetchRoute = vi.fn(async () => {
+      throw new NetworkError('unreachable', 'down');
+    });
+    renderWith(fetchRoute);
+    fireEvent.click(await screen.findByRole('button', { name: 'Restart Synthetic route one with the new version' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Download and restart' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Nothing was changed');
+    expect((await getRoute(uuid(1)))?.snapshot.version).toBe(1);
+    expect(await getJourney(uuid(1))).toBeDefined();
   });
 });
 

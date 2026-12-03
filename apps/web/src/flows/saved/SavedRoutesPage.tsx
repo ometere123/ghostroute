@@ -9,13 +9,15 @@
 // IndexedDB. Restart and Delete ask for confirmation first.
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getRoute as apiGetRoute, isApiError, isNetworkError } from '../../api/client';
 import { Button, Dialog } from '../../components/ui';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { isStorageError } from '../../idb/db';
 import type { StoredJourney } from '../../idb/db';
 import { getJourney, clearJourney } from '../../idb/journeys';
 import { listPendingReports } from '../../idb/pendingReports';
-import { deleteRoute, getAllRoutes } from '../../idb/routes';
+import { getRecipientCredential } from '../../idb/recipientCredentials';
+import { deleteRoute, getAllRoutes, saveRoute } from '../../idb/routes';
 import type { SavedRouteRecord } from '../../idb/routes';
 import { refreshSyncCounts, retryFailedReports } from '../../idb/syncManager';
 import { useSyncStatus } from '../../hooks/useSyncManager';
@@ -30,12 +32,14 @@ interface LoadedRoute {
   pendingReportCount: number;
 }
 
-type Pending = { kind: 'restart' | 'delete'; routeId: string } | null;
+type Pending = { kind: 'restart' | 'delete' | 'update'; routeId: string } | null;
 
 export interface SavedRoutesPageProps {
   /** Clock for the "not checked recently" rule. Defaults to the real time. */
   now?: () => Date;
   staleAfterMs?: number;
+  /** Fetches a route with the stored recipient credential. Defaults to the API client. Tests pass a real-API client. */
+  fetchRoute?: typeof apiGetRoute;
 }
 
 async function loadAll(): Promise<LoadedRoute[]> {
@@ -49,7 +53,7 @@ async function loadAll(): Promise<LoadedRoute[]> {
   );
 }
 
-export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_AFTER_MS }: SavedRoutesPageProps = {}) {
+export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_AFTER_MS, fetchRoute = apiGetRoute }: SavedRoutesPageProps = {}) {
   const navigate = useNavigate();
   const online = useOnlineStatus();
   const [loaded, setLoaded] = useState<LoadedRoute[] | null>(null);
@@ -110,6 +114,34 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
         void refreshSyncCounts();
         setPending(null);
         await reload();
+      } else if (pending.kind === 'update') {
+        // Explicit, traveler-requested replacement. The snapshot changes only after the new version is
+        // downloaded and valid; on any failure nothing is changed and the old journey stays resumable.
+        const id = pending.routeId;
+        const credential = await getRecipientCredential(id);
+        if (!credential) {
+          setActionError('This device has no saved link for this route. Open the share link again to download the new version.');
+          setPending(null);
+          return;
+        }
+        let res;
+        try {
+          res = await fetchRoute(id, credential.token);
+        } catch (e) {
+          setActionError(
+            isNetworkError(e)
+              ? 'Could not reach the server. Connect to the internet to download the new version. Nothing was changed.'
+              : isApiError(e) && e.status === 403
+                ? 'This link is not valid any more. The route may have been revoked. Nothing was changed.'
+                : 'Could not download the new version. Nothing was changed.',
+          );
+          setPending(null);
+          return;
+        }
+        await saveRoute(res.route, { serverCheckedAt: new Date().toISOString() });
+        await clearJourney(id);
+        setPending(null);
+        navigate(`/route/${id}`);
       } else {
         await clearJourney(pending.routeId);
         const id = pending.routeId;
@@ -153,6 +185,7 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
           onOpen={(id) => navigate(`/route/${id}`)}
           onResume={(id) => navigate(`/route/${id}`)}
           onRestart={(id) => setPending({ kind: 'restart', routeId: id })}
+          onRestartWithUpdate={(id) => setPending({ kind: 'update', routeId: id })}
           onDelete={(id) => setPending({ kind: 'delete', routeId: id })}
         />
       )}
@@ -160,11 +193,19 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
       <Dialog
         open={pending !== null}
         onClose={() => (busy ? undefined : setPending(null))}
-        title={pending?.kind === 'delete' ? 'Delete this saved route?' : 'Restart this route?'}
+        title={
+          pending?.kind === 'delete'
+            ? 'Delete this saved route?'
+            : pending?.kind === 'update'
+              ? 'Restart with the new version?'
+              : 'Restart this route?'
+        }
         description={
           pending?.kind === 'delete'
             ? `${pendingName ?? 'This route'} will be removed from this device, together with your progress and any reports not yet sent. This cannot be undone.`
-            : `Your progress on ${pendingName ?? 'this route'} will be cleared and you will start again from the first checkpoint.`
+            : pending?.kind === 'update'
+              ? `The author published a new version of ${pendingName ?? 'this route'}. It will be downloaded and replace the copy on this device. Your progress on the old version will be cleared and you will start again from the first checkpoint.`
+              : `Your progress on ${pendingName ?? 'this route'} will be cleared and you will start again from the first checkpoint.`
         }
         footer={
           <>
@@ -172,7 +213,7 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
               Keep it
             </Button>
             <Button variant="danger" loading={busy} onClick={() => void confirm()}>
-              {pending?.kind === 'delete' ? 'Delete route' : 'Restart route'}
+              {pending?.kind === 'delete' ? 'Delete route' : pending?.kind === 'update' ? 'Download and restart' : 'Restart route'}
             </Button>
           </>
         }

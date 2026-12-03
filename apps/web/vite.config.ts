@@ -3,7 +3,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const apiTarget = process.env['VITE_API_TARGET'] ?? 'http://localhost:3001';
+// Must match the API's default PORT (apps/api/src/server.ts: 3000). Override with VITE_API_TARGET.
+const apiTarget = process.env['VITE_API_TARGET'] ?? 'http://localhost:3000';
 
 export default defineConfig({
   plugins: [

@@ -50,16 +50,16 @@ describe('Checkpoint editor: remove', () => {
   it('disables every remove button with an explanation when exactly 2 checkpoints remain', () => {
     renderEditor(stateWith(draftOf([cpA, cpB])));
     for (const n of [1, 2]) {
-      expect((screen.getByRole('button', { name: `Remove checkpoint ${n}` }) as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByRole('button', { name: `Remove: checkpoint ${n}` }) as HTMLButtonElement).disabled).toBe(true);
     }
     expect(screen.getAllByText(REMOVE_DISABLED_REASON)).toHaveLength(2);
   });
 
   it('enables remove with 3 checkpoints and removes one, which disables remove again', () => {
     renderEditor(stateWith(draftOf([cpA, cpB, cpC])));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove checkpoint 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: checkpoint 2' }));
     expect(instructionOrder()).toEqual(['Start at the gate', 'Stop at the kiosk']);
-    expect((screen.getByRole('button', { name: 'Remove checkpoint 1' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Remove: checkpoint 1' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('warns before removing a checkpoint that an open question points at, and keeps it on cancel', () => {
@@ -71,12 +71,12 @@ describe('Checkpoint editor: remove', () => {
       status: 'UNRESOLVED' as const,
     };
     renderEditor(stateWith(draftOf([cpA, cpB, cpC], [question])));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove checkpoint 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: checkpoint 2' }));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText(/1 clarification question is about this checkpoint/)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Keep it' }));
     expect(instructionOrder()).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove checkpoint 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: checkpoint 2' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove anyway' }));
     expect(instructionOrder()).toEqual(['Start at the gate', 'Stop at the kiosk']);
   });
@@ -129,21 +129,21 @@ describe('Checkpoint editor: publish gate', () => {
 describe('Checkpoint editor: ordering and adding', () => {
   it('moves a checkpoint down then up and restores the original order', () => {
     renderEditor(stateWith(draftOf([cpA, cpB, cpC])));
-    fireEvent.click(screen.getByRole('button', { name: 'Move checkpoint 1 down' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move down: checkpoint 1' }));
     expect(instructionOrder()).toEqual(['Go to the tree', 'Start at the gate', 'Stop at the kiosk']);
-    fireEvent.click(screen.getByRole('button', { name: 'Move checkpoint 2 up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move up: checkpoint 2' }));
     expect(instructionOrder()).toEqual(['Start at the gate', 'Go to the tree', 'Stop at the kiosk']);
   });
 
   it('disables move up on the first and move down on the last checkpoint', () => {
     renderEditor(stateWith(draftOf([cpA, cpB])));
-    expect((screen.getByRole('button', { name: 'Move checkpoint 1 up' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: 'Move checkpoint 2 down' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Move up: checkpoint 1' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Move down: checkpoint 2' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('inserts a blank checkpoint after the chosen one and blocks publishing until it is filled', () => {
     renderEditor(stateWith(draftOf([cpA, cpB])));
-    fireEvent.click(screen.getByRole('button', { name: 'Insert a checkpoint after checkpoint 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Insert after: checkpoint 1' }));
     expect(instructionOrder()).toEqual(['Start at the gate', '', 'Go to the tree']);
     expect(publishButton().disabled).toBe(true);
   });

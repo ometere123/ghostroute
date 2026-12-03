@@ -62,18 +62,21 @@ export interface RouteMapNodeProps {
   showLabel?: boolean;
   /** Text label override. */
   label?: string;
+  /** One-shot confirmation pulse ring. Pass false under reduced motion. */
+  pulse?: boolean;
 }
 
 /**
  * Sticker-like checkpoint marker for use inside an <svg>. Status is shown by
  * fill, number, a distinct icon, and a text label, so colour is never the only cue.
  */
-export function RouteMapNode({ number, kind, x = 0, y = 0, showLabel = true, label }: RouteMapNodeProps) {
+export function RouteMapNode({ number, kind, x = 0, y = 0, showLabel = true, label, pulse = false }: RouteMapNodeProps) {
   const text = label ?? NODE_LABELS[kind];
   const ring = kind === 'uncertain' ? 'stroke-ghostPurple' : 'stroke-inkCharcoal';
   return (
     <g transform={`translate(${x} ${y})`} data-node-kind={kind} data-node-number={number}>
       <title>{`Checkpoint ${number}: ${text}`}</title>
+      {pulse ? <circle r={19} fill="none" className="gr-node-pulse stroke-leafGreen" strokeWidth={5} data-testid="node-pulse" /> : null}
       <circle cx={1.5} cy={3} r={19} className="fill-inkCharcoal" opacity={0.25} />
       <circle
         r={19}

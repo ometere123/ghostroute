@@ -122,7 +122,7 @@ export function CheckpointEditorScreen() {
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-label="Checkpoints" className="flex flex-col gap-4">
           <ol className="m-0 flex list-none flex-col gap-4 p-0">
             {checkpoints.map((cp, i) => (

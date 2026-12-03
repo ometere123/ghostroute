@@ -23,7 +23,7 @@ export function GhostShape({ variant, animate }: { variant: GhostVariant; animat
       ) : null}
       <path
         d="M12 56 V30 C12 15 21 7 32 7 C43 7 52 15 52 30 V56 L45.5 50 L39 56 L32 50 L25 56 L18.5 50 Z"
-        className="fill-ghostPurple stroke-inkCharcoal"
+        className={animate ? 'fill-ghostPurple stroke-inkCharcoal gr-ghost-shimmer' : 'fill-ghostPurple stroke-inkCharcoal'}
         strokeWidth={3}
         strokeLinejoin="round"
       />

@@ -33,6 +33,8 @@ export interface SavedRoutesViewProps {
   onOpen(routeId: string): void;
   onResume(routeId: string): void;
   onRestart(routeId: string): void;
+  /** Download the newest version and start it fresh. Shown only when the server reported a newer version. */
+  onRestartWithUpdate?(routeId: string): void;
   onDelete(routeId: string): void;
   /** Reports that gave up sending. The retry button shows only when this is above 0. */
   failedCount?: number;
@@ -72,7 +74,8 @@ function SavedRouteCard({
   onResume,
   onRestart,
   onDelete,
-}: { entry: SavedRouteEntry } & Pick<SavedRoutesViewProps, 'onOpen' | 'onResume' | 'onRestart' | 'onDelete'>) {
+  onRestartWithUpdate,
+}: { entry: SavedRouteEntry } & Pick<SavedRoutesViewProps, 'onOpen' | 'onResume' | 'onRestart' | 'onDelete' | 'onRestartWithUpdate'>) {
   const { routeId, name, revoked } = entry;
   const base = `saved-${routeId}`;
   const revokedId = `${base}-revoked`;
@@ -124,6 +127,15 @@ function SavedRouteCard({
                 onClick={() => onRestart(routeId)}
               >
                 Restart
+              </Button>
+            ) : null}
+            {entry.updateAvailable && !revoked && onRestartWithUpdate ? (
+              <Button
+                variant="secondary"
+                aria-label={`Restart ${name} with the new version`}
+                onClick={() => onRestartWithUpdate(routeId)}
+              >
+                Restart with new version
               </Button>
             ) : null}
             <Button variant="danger" aria-label={`Delete ${name}`} onClick={() => onDelete(routeId)}>
