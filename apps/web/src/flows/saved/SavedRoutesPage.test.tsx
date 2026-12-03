@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { __wipeDbForTests } from '../../idb/db';
 import { getJourney } from '../../idb/journeys';
 import { getRoute } from '../../idb/routes';
-import { listAllReports } from '../../idb/pendingReports';
+import { listAllReports, listFailedReports, listPendingReports, markReportFailed } from '../../idb/pendingReports';
+import { getRecipientCredential, saveRecipientCredential } from '../../idb/recipientCredentials';
+import { __resetSyncStateForTests } from '../../idb/syncManager';
 import { buildSavedRouteEntry, STALE_AFTER_MS } from './savedRouteModel';
 import { EMPTY_TITLE, NOT_CHECKED_MESSAGE, OFFLINE_NOTICE, REVOKED_MESSAGE } from './SavedRoutesView';
 import { SavedRoutesPage } from './SavedRoutesPage';
@@ -16,6 +18,7 @@ let onLine = true;
 
 beforeEach(async () => {
   await __wipeDbForTests();
+  __resetSyncStateForTests();
   onLine = true;
   vi.spyOn(window.navigator, 'onLine', 'get').mockImplementation(() => onLine);
 });
@@ -151,6 +154,41 @@ describe('SavedRoutesPage', () => {
     expect(await getJourney(uuid(1))).toBeUndefined();
     expect(await listAllReports(uuid(1))).toEqual([]);
     expect(await getRoute(uuid(2))).toBeDefined();
+  });
+});
+
+describe('SavedRoutesPage integration follow-ups', () => {
+  it('Delete also removes that route\'s recipient credential and keeps the other route\'s', async () => {
+    await seedRoute(base({ n: 1, name: 'Doomed' }));
+    await seedRoute(base({ n: 2, name: 'Survivor' }));
+    await saveRecipientCredential(uuid(1), 'token-one', NOW);
+    await saveRecipientCredential(uuid(2), 'token-two', NOW);
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Doomed' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete route' }));
+    await waitFor(() => expect(screen.getAllByTestId('saved-route')).toHaveLength(1));
+    expect(await getRecipientCredential(uuid(1))).toBeUndefined();
+    expect((await getRecipientCredential(uuid(2)))?.token).toBe('token-two');
+  });
+
+  it('shows "Retry failed reports" only when a report failed, and pressing it re-queues the report', async () => {
+    await seedRoute(base({ n: 1, pendingReports: 1 }));
+    renderPage();
+    await screen.findByTestId('saved-route');
+    expect(screen.queryByRole('button', { name: 'Retry failed reports' })).toBeNull();
+    cleanup();
+
+    await markReportFailed(uuid(6010), NOW); // seed id for route 1, report 0; no credential, so nothing is sent
+    renderPage();
+    const button = await screen.findByRole('button', { name: 'Retry failed reports' });
+    expect(button.getAttribute('aria-describedby')).toBe('failed-reports-text');
+    expect(screen.getByTestId('failed-reports').textContent).toContain('1 report could not be sent.');
+    expect(await listFailedReports()).toHaveLength(1);
+
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry failed reports' })).toBeNull());
+    expect(await listFailedReports()).toHaveLength(0);
+    expect(await listPendingReports()).toHaveLength(1);
   });
 });
 

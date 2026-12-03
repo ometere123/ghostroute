@@ -17,6 +17,8 @@ import { getJourney, clearJourney } from '../../idb/journeys';
 import { listPendingReports } from '../../idb/pendingReports';
 import { deleteRoute, getAllRoutes } from '../../idb/routes';
 import type { SavedRouteRecord } from '../../idb/routes';
+import { refreshSyncCounts, retryFailedReports } from '../../idb/syncManager';
+import { useSyncStatus } from '../../hooks/useSyncManager';
 import { buildSavedRouteEntry, STALE_AFTER_MS } from './savedRouteModel';
 import { SavedRoutesLoading, SavedRoutesView } from './SavedRoutesView';
 
@@ -55,6 +57,8 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
   const [actionError, setActionError] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const { failed: failedCount } = useSyncStatus();
 
   const reload = useCallback(async () => {
     try {
@@ -67,6 +71,7 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
 
   useEffect(() => {
     let cancelled = false;
+    void refreshSyncCounts();
     loadAll().then(
       (rows) => {
         if (!cancelled) setLoaded(rows);
@@ -85,6 +90,16 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
 
   const pendingName = pending ? entries.find((e) => e.routeId === pending.routeId)?.name : undefined;
 
+  const retryFailed = async () => {
+    setRetrying(true);
+    try {
+      await retryFailedReports();
+      await reload();
+    } finally {
+      setRetrying(false);
+    }
+  };
+
   const confirm = async () => {
     if (!pending) return;
     setBusy(true);
@@ -92,6 +107,7 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
     try {
       if (pending.kind === 'delete') {
         await deleteRoute(pending.routeId);
+        void refreshSyncCounts();
         setPending(null);
         await reload();
       } else {
@@ -131,6 +147,9 @@ export function SavedRoutesPage({ now = () => new Date(), staleAfterMs = STALE_A
         <SavedRoutesView
           entries={entries}
           online={online}
+          failedCount={failedCount}
+          retrying={retrying}
+          onRetryFailed={() => void retryFailed()}
           onOpen={(id) => navigate(`/route/${id}`)}
           onResume={(id) => navigate(`/route/${id}`)}
           onRestart={(id) => setPending({ kind: 'restart', routeId: id })}

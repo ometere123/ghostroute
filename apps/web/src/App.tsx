@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Outlet, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { AuthorDashboard } from './flows/author/AuthorDashboard';
 import { AmbiguityReviewScreen } from './flows/create/AmbiguityReviewScreen';
 import { TextInputScreen } from './flows/create/TextInputScreen';
@@ -11,6 +12,7 @@ import { JourneyScreen } from './flows/navigate/JourneyScreen';
 import { PublishSuccessPage } from './flows/publish/PublishSuccessPage';
 import { SavedRoutesPage } from './flows/saved/SavedRoutesPage';
 import { VersionUpdateBanner } from './flows/saved/VersionUpdateBanner';
+import { useSyncManager } from './hooks/useSyncManager';
 import { DraftProvider } from './store/draftStore';
 
 function Page({ title, children }: { title: string; children?: ReactNode }) {
@@ -32,8 +34,9 @@ function CreateLayout() {
 }
 
 export function App() {
+  useSyncManager();
   return (
-    <AppShell>
+    <AppShell statusSlot={<OfflineIndicator />}>
       <VersionUpdateBanner />
       <Routes>
         <Route path="/" element={<HomePage />} />

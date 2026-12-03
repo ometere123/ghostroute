@@ -37,6 +37,7 @@ inclusion: always
 
 - Never log tokens, share URLs, `Authorization` headers or query strings containing `token`. Redact them in request logs, error logs and analytics, replacing the value with `[REDACTED]`.
 - Error responses and Zod error bodies must not echo token values.
+- Recipient and author capabilities may be stored device-locally in IndexedDB so offline reports can sync; never in localStorage, URLs, logs or analytics.
 - Keep secrets in environment variables, never in code, fixtures or the repo. `.env` is git-ignored.
 - On the client, strip the `token` query parameter from the address bar after loading a share URL (`history.replaceState`) and never put tokens in analytics or crash reports.
 

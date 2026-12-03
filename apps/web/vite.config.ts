@@ -9,24 +9,19 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      strategies: 'generateSW',
+      strategies: 'injectManifest',
+      srcDir: 'src/service-worker',
+      filename: 'sw.ts',
       // Non-blocking "Reload to update" banner is shown by the app; never auto-reload mid-journey.
       registerType: 'prompt',
+      // Single registration path: VersionUpdateBanner calls useRegisterSW. Do not inject a script
+      // (a strict CSP forbids inline scripts, and a second registration would be a bug).
       injectRegister: false,
       manifest: false, // using public/manifest.webmanifest
       includeAssets: ['icons/*.png', 'icons/*.svg'],
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
-        cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/routes'),
-            handler: 'NetworkFirst',
-            options: { cacheName: 'api-routes', networkTimeoutSeconds: 5 },
-          },
-        ],
+      injectManifest: {
+        // App shell, hashed JS/CSS, fonts and illustrations. No third-party map tiles.
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff,woff2}'],
       },
     }),
   ],

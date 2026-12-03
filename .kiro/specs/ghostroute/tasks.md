@@ -371,59 +371,59 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 
 ### Workstream 5 — Offline Infrastructure
 
-- [ ] 32. Set up IndexedDB with idb and implement the route snapshot service
+- [x] 32. Set up IndexedDB with idb and implement the route snapshot service
   - Implement `apps/web/src/idb/db.ts`: open `ghostroute` v1 database with `savedRoutes`, `journeyProgress`, `pendingReports` stores using `idb`
   - Implement `apps/web/src/idb/routes.ts`: `saveRoute(snapshot)`, `getRoute(routeId)`, `deleteRoute(routeId)` (also deletes associated journey and pending reports), `getAllRoutes()`
   - Idempotent save: writing the same RouteVersion twice produces the same state as writing once (no duplicate entries)
   - _Requirements: 7.3, 7.4, 9.1, 16.4_
 
-  - [ ] 32.1 Write property test for IndexedDB snapshot idempotence (Property 15)
+  - [x] 32.1 Write property test for IndexedDB snapshot idempotence (Property 15)
     - **Property 15: IndexedDB snapshot idempotence**
     - Saving the same RouteVersion snapshot twice must produce the same `savedRoutes` store state as saving once
     - **Validates: Requirements 7.4, 9.1**
 
-  - [ ] 32.2 Write property test for saved route deletion completeness (Property 29)
+  - [x] 32.2 Write property test for saved route deletion completeness (Property 29)
     - **Property 29: Saved route deletion completeness**
     - After deleting a route, IndexedDB must contain no entries in savedRoutes, journeyProgress, or pendingReports with matching routeId
     - **Validates: Requirements 16.4**
 
-- [ ] 33. Implement journey persistence and offline report queue
+- [x] 33. Implement journey persistence and offline report queue
   - Implement `apps/web/src/idb/journey.ts`: `createJourney()`, `updateJourney()`, `getJourney(journeyId)`, `getJourneyByRouteId(routeId)`; each checkpoint confirm writes updated index to IndexedDB before displaying next checkpoint
   - Implement `apps/web/src/idb/reports.ts`: `queueReport(report)`, `getPendingReports()`, `deletePendingReport(reportId)`, `markFailed(reportId)`
   - Record recovery events to IndexedDB in `journeyProgress` store
   - _Requirements: 9.2, 9.3, 9.4, 11.4, 12.3_
 
-  - [ ] 33.1 Write property test for recovery event persistence (Property 21)
+  - [x] 33.1 Write property test for recovery event persistence (Property 21)
     - **Property 21: Recovery event persistence**
     - After a recovery event, IndexedDB must contain a recovery event record with matching routeId, routeVersion, checkpointIndex, and timestamp within reasonable window
     - **Validates: Requirements 11.4**
 
-  - [ ] 33.2 Write property test for offline report queuing (Property 22)
+  - [x] 33.2 Write property test for offline report queuing (Property 22)
     - **Property 22: Offline report queuing**
     - Report submitted offline must appear in pendingReports store with correct routeId, checkpointIndex, and type; UI must display queued-confirmation message
     - **Validates: Requirements 12.3**
 
-- [ ] 34. Implement the sync manager
+- [x] 34. Implement the sync manager
   - Implement `apps/web/src/idb/sync-manager.ts`: online event listener calls `syncPendingReports()`; exponential back-off (1 s, 2 s, 4 s); max 3 retries; mark `FAILED` after 3 failures; deduplication to avoid re-sending already-synced reports; synchronize journey confirmations with API on reconnect
   - _Requirements: 9.5, 12.4_
 
-  - [ ] 34.1 Write property test for report sync retry limit (Property 23)
+  - [x] 34.1 Write property test for report sync retry limit (Property 23)
     - **Property 23: Report sync retry limit**
     - System retries exactly 3 times with exponential back-off; must not attempt a 4th transmission; marks report FAILED after 3 failures
     - **Validates: Requirements 12.4**
 
-- [ ] 35. Configure the Workbox service worker and PWA manifest
+- [x] 35. Configure the Workbox service worker and PWA manifest
   - Implement `apps/web/src/service-worker/sw.ts` with `precacheAndRoute`, `NavigationRoute` SPA fallback, and `NetworkFirst` for `/api/routes` paths
   - Configure `vite-plugin-pwa` in `vite.config.ts` to inject `self.__WB_MANIFEST`
   - Add `workbox-window` integration in `main.tsx` to detect new SW version and show `VersionUpdateBanner`
   - Verify 192 × 192 and 512 × 512 PNG icons exist in `apps/web/public/icons/`
   - _Requirements: 8.1, 8.2, 8.4, 8.5_
 
-- [ ] 36. Implement offline connectivity indicator
+- [x] 36. Implement offline connectivity indicator
   - Create `apps/web/src/components/OfflineIndicator.tsx`: persistent status bar showing online/offline state, updates reactively via `navigator.onLine` and `online`/`offline` events
   - _Requirements: 8.2, 15.4_
 
-- [ ] 37. Checkpoint — Offline infrastructure complete
+- [x] 37. Checkpoint — Offline infrastructure complete
   - Ensure `vitest --run` passes for all offline infrastructure tests
   - Ask the user if any questions arise before proceeding.
 

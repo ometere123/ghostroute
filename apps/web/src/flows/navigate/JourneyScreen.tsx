@@ -23,13 +23,19 @@ import { Badge, Button, Card, Skeleton, Spinner } from '../../components/ui';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { clearJourney, getJourney, journeyFromState, saveJourney, stateFromJourney } from '../../idb/journeys';
 import { listAllReports } from '../../idb/pendingReports';
+import { getRecipientCredential, saveRecipientCredential } from '../../idb/recipientCredentials';
 import { saveRoute } from '../../idb/routes';
 import { JourneyCompleteScreen } from './JourneyCompleteScreen';
 import { loadSavedRoute, type LoadedRoute } from './loadSavedRoute';
 import { ProgressIndicator } from './ProgressIndicator';
 import { RecoveryView } from './RecoveryView';
 import { ReportModal } from './ReportModal';
-import { getRecipientToken, rememberRecipientToken, stripTokenFromAddressBar } from './sessionToken';
+import {
+  getRecipientToken,
+  rememberRecipientToken,
+  resolveRecipientToken,
+  stripTokenFromAddressBar,
+} from './sessionToken';
 
 export const SAVE_FIRST_MESSAGE = 'Save this route to your device first';
 export const REVOKED_MESSAGE = 'This route has been revoked by its author. You can no longer start or resume it.';
@@ -74,10 +80,20 @@ export function JourneyScreen() {
     };
   }, []);
 
-  // Keep the share token only in memory, then remove it from the address bar (security.md).
+  // Keep the share token in memory for this session, then remove it from the address bar (security.md).
+  // It is stored on the device only after the link has worked (see the fetch below). With no token in the
+  // URL (a reload, or opened from Saved routes), use the one stored on this device.
+  const [deviceToken, setDeviceToken] = useState<string | undefined>(undefined);
   useEffect(() => {
     if (urlToken.current && routeId) rememberRecipientToken(routeId, urlToken.current);
     stripTokenFromAddressBar();
+    let cancelled = false;
+    void resolveRecipientToken(routeId).then((t) => {
+      if (!cancelled) setDeviceToken(t);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [routeId]);
 
   // Load the saved snapshot, any persisted journey, and which checkpoints were reported.
@@ -98,6 +114,18 @@ export function JourneyScreen() {
           });
           return;
         }
+        // Opened from a share link for a route that is already saved: keep the newest link's token, so a
+        // rotated link works. Only the credential changes; the saved snapshot and journey are untouched.
+        const linkToken = urlToken.current;
+        if (linkToken) {
+          try {
+            const stored = await getRecipientCredential(routeId);
+            if (stored?.token !== linkToken) await saveRecipientCredential(routeId, linkToken, new Date().toISOString());
+          } catch {
+            /* the session still uses the link's token from memory */
+          }
+        }
+        if (cancelled) return;
         const total = saved.snapshot.checkpoints.length;
         const journey = await getJourney(routeId);
         let state = createInitialState(total);
@@ -140,7 +168,15 @@ export function JourneyScreen() {
     void (async () => {
       try {
         const res = await getRoute(routeId, token);
-        await saveRoute(res.route, { serverCheckedAt: new Date().toISOString() });
+        const nowIso = new Date().toISOString();
+        await saveRoute(res.route, { serverCheckedAt: nowIso });
+        // Keep the capability on this device so queued reports can sync after a reload.
+        try {
+          await saveRecipientCredential(routeId, token, nowIso);
+        } catch {
+          /* the route is saved; reports sent now still work, but they may not sync after a reload */
+        }
+        setDeviceToken(token);
         if (mounted.current) setReloadTick((n) => n + 1);
       } catch (e) {
         if (!mounted.current) return;
@@ -436,7 +472,7 @@ export function JourneyScreen() {
             routeId={routeId}
             routeVersion={snapshot.version}
             checkpointIndex={index}
-            recipientToken={getRecipientToken(routeId)}
+            recipientToken={getRecipientToken(routeId) ?? deviceToken}
             online={online}
             onReported={onReported}
           />

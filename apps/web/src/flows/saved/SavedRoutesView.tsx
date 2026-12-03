@@ -34,6 +34,11 @@ export interface SavedRoutesViewProps {
   onResume(routeId: string): void;
   onRestart(routeId: string): void;
   onDelete(routeId: string): void;
+  /** Reports that gave up sending. The retry button shows only when this is above 0. */
+  failedCount?: number;
+  onRetryFailed?(): void;
+  /** A retry is running now. */
+  retrying?: boolean;
 }
 
 export function SavedRoutesLoading() {
@@ -165,10 +170,32 @@ function SavedRouteCard({
   );
 }
 
-export function SavedRoutesView({ entries, online, ...actions }: SavedRoutesViewProps) {
+export function SavedRoutesView({
+  entries,
+  online,
+  failedCount = 0,
+  onRetryFailed,
+  retrying = false,
+  ...actions
+}: SavedRoutesViewProps) {
   if (entries.length === 0) return <SavedRoutesEmpty />;
   return (
     <div className="flex flex-col gap-4">
+      {failedCount > 0 && onRetryFailed ? (
+        <div data-testid="failed-reports" className="flex flex-col items-start gap-2 rounded-lg border-2 border-inkCharcoal bg-warmCream p-3">
+          <p id="failed-reports-text" className="text-base font-semibold text-inkCharcoal">
+            {failedCount} {failedCount === 1 ? 'report' : 'reports'} could not be sent.
+          </p>
+          <Button
+            variant="secondary"
+            loading={retrying}
+            aria-describedby="failed-reports-text"
+            onClick={onRetryFailed}
+          >
+            Retry failed reports
+          </Button>
+        </div>
+      ) : null}
       {!online ? (
         <p role="status" data-testid="offline-notice" className="rounded-lg border-2 border-inkCharcoal bg-ghostPurple-tint p-3 text-base font-semibold">
           {OFFLINE_NOTICE}

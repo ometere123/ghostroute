@@ -110,17 +110,18 @@ export async function getAllRoutes(): Promise<SavedRouteRecord[]> {
 }
 
 /**
- * Deletes a route together with its journey and every queued report for it. All three stores change in
+ * Deletes a route together with its journey, its recipient credential and every queued report for it. All four stores change in
  * one transaction, so a failure leaves all of it in place. Deleting an absent route is not an error.
  */
 export async function deleteRoute(routeId: string): Promise<void> {
   await guardStorage(async () => {
     const db = await openGhostRouteDb();
-    const tx = db.transaction(['savedRoutes', 'journeyProgress', 'pendingReports'], 'readwrite');
+    const tx = db.transaction(['savedRoutes', 'journeyProgress', 'pendingReports', 'recipientCredentials'], 'readwrite');
     const reportKeys = await tx.objectStore('pendingReports').index('byRouteId').getAllKeys(routeId);
     await Promise.all([
       tx.objectStore('savedRoutes').delete(routeId),
       tx.objectStore('journeyProgress').delete(routeId),
+      tx.objectStore('recipientCredentials').delete(routeId),
       ...reportKeys.map((key) => tx.objectStore('pendingReports').delete(key)),
     ]);
     await tx.done;

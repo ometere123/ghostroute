@@ -5,7 +5,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { __resetDbForTests, __wipeDbForTests } from '../../idb/db';
 import { getJourney } from '../../idb/journeys';
-import { saveRoute } from '../../idb/routes';
+import { getRecipientCredential, saveRecipientCredential } from '../../idb/recipientCredentials';
+import { getRoute, saveRoute } from '../../idb/routes';
+import { refreshSavedRouteStatus } from '../../idb/syncManager';
 import { JourneyScreen, REVOKED_MESSAGE, SAVE_FIRST_MESSAGE } from './JourneyScreen';
 
 const ROUTE_ID = '11111111-1111-4111-8111-111111111111';
@@ -93,6 +95,48 @@ describe('JourneyScreen', () => {
     }
     expect(await r.findByTestId('journey-complete')).toBeTruthy();
     expect((await getJourney(ROUTE_ID))?.status).toBe('COMPLETED');
+  });
+
+  it('a share link for an already saved route replaces a different stored credential, then strips the token', async () => {
+    await saveRoute(snapshot(), { serverCheckedAt: '2025-01-02T08:00:00.000Z' });
+    await saveRecipientCredential(ROUTE_ID, 'old-token', '2025-01-02T08:00:00.000Z');
+    window.history.replaceState(null, '', `/route/${ROUTE_ID}?token=rotated-token`);
+    const r = render(
+      <MemoryRouter initialEntries={[`/route/${ROUTE_ID}?token=rotated-token`]}>
+        <Routes>
+          <Route path="/route/:id" element={<JourneyScreen />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await r.findByTestId('provenance');
+    await waitFor(async () => expect((await getRecipientCredential(ROUTE_ID))?.token).toBe('rotated-token'));
+    expect(window.location.search).not.toContain('token');
+    expect((await getRoute(ROUTE_ID))?.snapshot.version).toBe(1);
+  });
+
+  it('a newer server version only records serverVersion; the active journey keeps its snapshot', async () => {
+    await saveRoute(snapshot(), { serverCheckedAt: '2025-01-02T08:00:00.000Z' });
+    await saveRecipientCredential(ROUTE_ID, 'device-token', '2025-01-02T08:00:00.000Z');
+    const first = render(screen());
+    fireEvent.click(await first.findByRole('button', { name: 'Start' }));
+    fireEvent.click(await first.findByRole('button', { name: "I'm here" }));
+    await first.findByText('Instruction number 2');
+    first.unmount();
+
+    const newer: RouteSnapshot = { ...snapshot(), version: 2, checkpoints: [cp(7), cp(8)] };
+    await refreshSavedRouteStatus({
+      api: { createReport: async () => ({}), getRoute: async () => ({ route: newer, revision: 2 }) as never },
+      isOnline: () => true,
+    });
+
+    const stored = await getRoute(ROUTE_ID);
+    expect(stored?.serverVersion).toBe(2);
+    expect(stored?.snapshot.version).toBe(1);
+    expect(stored?.snapshot.checkpoints).toHaveLength(3);
+    const resumed = render(screen());
+    expect((await resumed.findByTestId('checkpoint-instruction')).textContent).toBe('Instruction number 2');
+    expect(resumed.getByTestId('provenance').textContent).toContain('version 1');
+    expect((await getJourney(ROUTE_ID))?.routeVersion).toBe(1);
   });
 
   it('blocks start and resume for a revoked route', async () => {

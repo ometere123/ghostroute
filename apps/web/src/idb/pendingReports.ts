@@ -146,3 +146,16 @@ export async function removeReport(id: string): Promise<void> {
     await db.delete('pendingReports', id);
   });
 }
+
+// ---------------------------------------------------------------------------
+// Task 33 name mapping. The spec names reports.ts / queueReport / getPendingReports / deletePendingReport /
+// markFailed; this module (pendingReports.ts) provides them under other names. Thin aliases only:
+//   queueReport         = enqueueReport
+//   getPendingReports   = listPendingReports
+//   deletePendingReport = removeReport
+//   markFailed          = markReportFailed
+// ---------------------------------------------------------------------------
+export const queueReport = enqueueReport;
+export const getPendingReports = listPendingReports;
+export const deletePendingReport = removeReport;
+export const markFailed = markReportFailed;

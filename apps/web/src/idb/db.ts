@@ -1,7 +1,9 @@
 // IndexedDB access layer (the `idb` library). Shared contract for idb/routes.ts, idb/journeys.ts and
 // idb/pendingReports.ts.
 //
-//   DB_NAME = 'ghostroute', DB_VERSION = 1
+//   DB_NAME = 'ghostroute', DB_VERSION = 2
+//   (v2 added `recipientCredentials`; the upgrade keeps every v1 record)
+//   recipientCredentials keyPath 'routeId' value: {routeId, token, savedAt}, see idb/recipientCredentials.ts
 //   savedRoutes      keyPath 'routeId'   value: SavedRoute (core SavedRouteSchema) plus the top-level `routeId` key
 //   journeyProgress  keyPath 'routeId'   value: StoredJourney (core JourneySchema plus optional `navStatus`)
 //   pendingReports   keyPath 'id'        value: StoredPendingReport (core PendingReportSchema plus id, routeId,
@@ -20,7 +22,16 @@ import type { Journey, NavigationState, PendingReport, SavedRoute } from '@ghost
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 export const DB_NAME = 'ghostroute';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
+
+/** The RECIPIENT capability for one saved route, kept on this device so queued reports can sync after a reload. */
+export interface StoredRecipientCredential {
+  routeId: string;
+  /** Plaintext RECIPIENT token. Never log it, put it in a URL, or copy it to localStorage. */
+  token: string;
+  /** ISO 8601 time the credential was stored. */
+  savedAt: string;
+}
 
 /** A saved snapshot as stored: SavedRoute plus its top-level key. */
 export type StoredSavedRoute = SavedRoute & { routeId: string };
@@ -41,18 +52,24 @@ export const StoredPendingReportSchema = PendingReportSchema.extend({
   idempotencyKey: ReportSchema.shape.id,
   /** Set once the API accepted the report. The record is kept so the checkpoint still shows as reported. */
   syncedAt: ReportSchema.shape.createdAt.optional(),
+  /** Why a FAILED report was given up on (set by the sync manager). Never contains a token. */
+  // Reuses the core optional-string schema (web has no direct zod dependency). Values are FailureReason codes.
+  failureReason: ReportSchema.shape.note,
 });
 export type StoredPendingReport = PendingReport & {
   id: string;
   routeId: string;
   idempotencyKey: string;
   syncedAt?: string | undefined;
+  /** 'RETRIES_EXHAUSTED' | 'FORBIDDEN' | 'REJECTED' */
+  failureReason?: string | undefined;
 };
 
 export interface GhostRouteDB extends DBSchema {
   savedRoutes: { key: string; value: StoredSavedRoute };
   journeyProgress: { key: string; value: StoredJourney };
   pendingReports: { key: string; value: StoredPendingReport; indexes: { byRouteId: string } };
+  recipientCredentials: { key: string; value: StoredRecipientCredential };
 }
 
 export type StorageErrorKind = 'quota' | 'unavailable' | 'unknown';
@@ -109,6 +126,10 @@ export function openGhostRouteDb(): Promise<IDBPDatabase<GhostRouteDB>> {
       if (!db.objectStoreNames.contains('pendingReports')) {
         const store = db.createObjectStore('pendingReports', { keyPath: 'id' });
         store.createIndex('byRouteId', 'routeId');
+      }
+      // v2: device-local recipient credentials. Created only if missing, so v1 data is never touched.
+      if (!db.objectStoreNames.contains('recipientCredentials')) {
+        db.createObjectStore('recipientCredentials', { keyPath: 'routeId' });
       }
     },
     terminated() {

@@ -1,14 +1,16 @@
 // Report modal (Requirements 12.1-12.3). Opened from the journey screen with one tap.
 //
 // Submit always writes the report to IndexedDB (`pendingReports`) first. Only then, if the device is online
-// and a recipient token is held in memory, it tries the API with the same Idempotency-Key. If that fails the
-// report stays queued; the sync manager (task 34) sends it later.
+// and a recipient token is available (this session's, or the one stored on the device), it tries the API with
+// the same Idempotency-Key. If that fails the report stays queued; the sync manager (idb/syncManager.ts)
+// sends it later with the device-stored token.
 import { MAX_NOTE_LENGTH, type CreateReportRequest, type ReportType } from '@ghostroute/core';
 import { useState } from 'react';
 import { createReport as apiCreateReport } from '../../api/client';
 import { Button, Dialog, Textarea } from '../../components/ui';
 import { isStorageError } from '../../idb/db';
 import { enqueueReport, markReportSynced } from '../../idb/pendingReports';
+import { refreshSyncCounts } from '../../idb/syncManager';
 
 export const REPORT_TYPE_OPTIONS: ReadonlyArray<{ type: ReportType; label: string }> = [
   { type: 'MISSING_LANDMARK', label: 'Missing Landmark' },
@@ -27,7 +29,7 @@ export interface SubmitReportParams {
   checkpointIndex: number;
   type: ReportType;
   note?: string | undefined;
-  /** In-memory recipient token, if the traveler opened a share link this session. */
+  /** Recipient token: from this session's share link, or the credential stored on the device. */
   token?: string | undefined;
   online: boolean;
   /** Injectable for tests that run against a local server. Defaults to the API client. */
@@ -46,6 +48,7 @@ export async function submitReport(params: SubmitReportParams): Promise<ReportOu
     type: params.type,
     note: params.note,
   });
+  void refreshSyncCounts();
   if (!params.online || !params.token) return 'queued';
   const note = record.report.note;
   const body: CreateReportRequest = {
@@ -64,6 +67,7 @@ export async function submitReport(params: SubmitReportParams): Promise<ReportOu
   } catch {
     /* the API has it; a stale queue entry is deduplicated by the idempotency key on resend */
   }
+  void refreshSyncCounts();
   return 'sent';
 }
 

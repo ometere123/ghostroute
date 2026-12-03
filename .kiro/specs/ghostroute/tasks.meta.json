@@ -99,6 +99,26 @@
     "30.2 Write property test for stale route badge display (Property 27)": {
       "status": "passed",
       "lastRunTimestamp": 1796302489336
+    },
+    "32.1 Write property test for IndexedDB snapshot idempotence (Property 15)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796305565197
+    },
+    "32.2 Write property test for saved route deletion completeness (Property 29)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796305566083
+    },
+    "33.1 Write property test for recovery event persistence (Property 21)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796305566410
+    },
+    "33.2 Write property test for offline report queuing (Property 22)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796305566850
+    },
+    "34.1 Write property test for report sync retry limit (Property 23)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796305983408
     }
   },
   "executionHistory": {
@@ -909,6 +929,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012015
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796305293448
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306014265
       }
     ],
     "32.2 Write property test for saved route deletion completeness (Property 29)": [
@@ -916,6 +946,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012117
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796305293634
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306014435
       }
     ],
     "33.1 Write property test for recovery event persistence (Property 21)": [
@@ -923,6 +963,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012221
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796305293797
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306015368
       }
     ],
     "33.2 Write property test for offline report queuing (Property 22)": [
@@ -930,6 +980,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012339
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796305294269
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306015905
       }
     ],
     "34.1 Write property test for report sync retry limit (Property 23)": [
@@ -937,6 +997,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012496
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796305294475
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306016837
       }
     ],
     "35. Configure the Workbox service worker and PWA manifest": [
@@ -944,6 +1014,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012607
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796305294730
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306017563
       }
     ],
     "36. Implement offline connectivity indicator": [
@@ -951,6 +1031,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012710
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796305295060
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306017921
       }
     ],
     "37. Checkpoint — Offline infrastructure complete": [
@@ -958,6 +1048,16 @@
         "executionId": "f4eab678-8520-4f1b-b9f4-a568931992d1",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796292012822
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306103259
+      },
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306636904
       }
     ],
     "38. Connect compilation and publish flows end-to-end": [
@@ -1168,6 +1268,27 @@
         "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
         "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
         "timestamp": 1796304947162
+      }
+    ],
+    "32. Set up IndexedDB with idb and implement the route snapshot service": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306014776
+      }
+    ],
+    "33. Implement journey persistence and offline report queue": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306016083
+      }
+    ],
+    "34. Implement the sync manager": [
+      {
+        "executionId": "78989935-9a0a-421a-93a0-31abc214dfe8",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796306017058
       }
     ]
   }

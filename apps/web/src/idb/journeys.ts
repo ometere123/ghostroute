@@ -76,3 +76,33 @@ export function stateFromJourney(journey: StoredJourney, totalCheckpoints: numbe
     recoveryEvents: journey.recoveryEvents,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Task 33 name mapping. The spec names journey.ts / createJourney / updateJourney / getJourneyByRouteId;
+// this module (journeys.ts) already provides them under other names. Thin aliases, no new behaviour:
+//   createJourney(state, meta)   = saveJourney(journeyFromState(state, meta))
+//   updateJourney(journey)       = saveJourney(journey)
+//   getJourneyByRouteId(routeId) = getJourney(routeId)   (store key is routeId; one journey per route)
+//   getJourneyById(journeyId)    = scan by Journey.id    (the spec's getJourney(journeyId))
+// ---------------------------------------------------------------------------
+
+export async function createJourney(state: NavigationState, meta: JourneyMeta): Promise<StoredJourney> {
+  const journey = journeyFromState(state, meta);
+  await saveJourney(journey);
+  return journey;
+}
+
+export const updateJourney = saveJourney;
+
+export const getJourneyByRouteId = getJourney;
+
+/** Finds a journey by its own id (not its routeId). Undefined when absent. */
+export async function getJourneyById(journeyId: string): Promise<StoredJourney | undefined> {
+  const db = await openGhostRouteDb();
+  const all: unknown[] = await db.getAll('journeyProgress');
+  for (const raw of all) {
+    const parsed = StoredJourneySchema.safeParse(raw);
+    if (parsed.success && parsed.data.id === journeyId) return parsed.data;
+  }
+  return undefined;
+}
