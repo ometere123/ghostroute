@@ -260,64 +260,64 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 
 ### Workstream 4 — Frontend
 
-- [ ] 22. Implement design system CSS tokens and base UI components
+- [x] 22. Implement design system CSS tokens and base UI components
   - Create `apps/web/src/styles/tokens.css` with all 8 color custom properties, typography scale, and spacing scale
   - Implement `Button`, `Input`, `Textarea`, `Card`, `Badge`, `Dialog`, `Spinner`, `Skeleton` in `apps/web/src/components/ui/`
   - Apply WCAG 2.1 AA contrast ratios for all text and interactive elements
   - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 23. Implement illustrated and layout components
+- [x] 23. Implement illustrated and layout components
   - Implement `GhostCheckpoint` with animated ghost illustration for uncertain/reported states in `apps/web/src/components/illustrated/`
   - Implement `CompassRose`, `AdventureCard`, `RouteMapNode` in `apps/web/src/components/illustrated/`
   - Implement `AppShell`, `Navigation`, `MobileNav` in `apps/web/src/components/layout/`
   - Add `aria-label` attributes, `alt` text, and `role` attributes to all non-decorative illustrations
   - _Requirements: 17.5, 17.6_
 
-- [ ] 24. Implement the home/landing page and route creation flow
+- [x] 24. Implement the home/landing page and route creation flow
   - Create `apps/web/src/flows/home/HomePage.tsx` with hero illustration and CTAs
   - Create `apps/web/src/flows/create/TextInputScreen.tsx`: multi-line `<textarea>` (10,000 char limit), `Compile` button disabled when text < 10 chars with message "Please enter directions before compiling."
   - Create `apps/web/src/flows/create/CompileButton.tsx` that calls `POST /api/compile` and shows loading state
   - _Requirements: 1.1, 1.2, 1.3_
 
-  - [ ] 24.1 Write unit tests for compile action gating
+  - [x] 24.1 Write unit tests for compile action gating
     - Verify button disabled when text.length < 10; enabled when text.length ≥ 10
     - Verify message "Please enter directions before compiling." shown when disabled
     - _Requirements: 1.3_
 
-- [ ] 25. Implement the ambiguity review and clarification UI
+- [x] 25. Implement the ambiguity review and clarification UI
   - Create `apps/web/src/flows/create/AmbiguityReviewScreen.tsx`: renders `ClarificationQuestionCard` per question
   - Create `apps/web/src/components/ClarificationQuestionCard.tsx`: proposed-answer chips, free-text input, validates ≥ 3 characters before resolving
   - Create `apps/web/src/flows/create/ValidationGatePanel.tsx`: lists all blocking issue categories, links to individual issues
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 5.1, 5.2, 5.3_
 
-  - [ ] 25.1 Write unit tests for ClarificationQuestionCard resolution logic
+  - [x] 25.1 Write unit tests for ClarificationQuestionCard resolution logic
     - Verify free-text answer < 3 chars does not resolve the question
     - Verify free-text answer ≥ 3 chars marks question RESOLVED
     - Verify proposed-answer chip click marks question RESOLVED immediately
     - _Requirements: 3.2, 3.3_
 
-- [ ] 26. Implement the checkpoint editor and validation gate
+- [x] 26. Implement the checkpoint editor and validation gate
   - Create `apps/web/src/flows/editor/CheckpointEditorScreen.tsx`: add/edit/reorder (move-up/move-down)/delete checkpoints; remove blocked when count = 2
   - Create `apps/web/src/flows/editor/CheckpointItem.tsx`: instruction field (required), landmark cue inputs (min 1), recovery instructions (optional)
   - Implement publish button disabled state: disabled when any validation gate condition fails; inline error per failing checkpoint/field
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4_
 
-  - [ ] 26.1 Write unit tests for checkpoint editor constraints
+  - [x] 26.1 Write unit tests for checkpoint editor constraints
     - Verify remove action disabled when checkpoint count = 2
     - Verify publish button disabled when any checkpoint has no instruction or no landmark cue
     - _Requirements: 4.3, 5.1_
 
-- [ ] 27. Implement route editor preview mode and publish success page
+- [x] 27. Implement route editor preview mode and publish success page
   - Create `apps/web/src/flows/editor/PreviewMode.tsx`: read-only sequential checkpoint view (instruction + landmark cues + recovery instructions per checkpoint, same order as internal array)
   - Create `apps/web/src/flows/publish/PublishSuccessPage.tsx`: author token display (shown once), copy-to-clipboard, share link generation
   - _Requirements: 4.6, 5.4, 6.2, 7.1_
 
-  - [ ] 27.1 Write unit tests for preview mode ordering
+  - [x] 27.1 Write unit tests for preview mode ordering
     - Verify preview renders checkpoints in exact same order as the route array
     - Verify each checkpoint's instruction, cues, and recovery instructions are unmodified
     - _Requirements: 4.6_
 
-- [ ] 28. Implement the navigation view and journey state
+- [x] 28. Implement the navigation view and journey state
   - Create `apps/web/src/flows/navigate/JourneyScreen.tsx`: driven by navigation state machine; shows current checkpoint instruction + landmark cues + progress (i/N)
   - Implement "I'm here" (confirm) → CHECKPOINT_CONFIRMED → auto-advance action
   - Implement "I can't find it" → UNCERTAIN state transition
@@ -325,44 +325,44 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
   - Connect state machine calls to IndexedDB journey persistence (advance index on confirm)
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
 
-  - [ ] 28.1 Write property test for progress display accuracy (Property 19)
+  - [x] 28.1 Write property test for progress display accuracy (Property 19)
     - **Property 19: Progress display accuracy**
     - Journey with N checkpoints where i confirmed → display shows i/N
     - **Validates: Requirements 10.4**
 
-  - [ ] 28.2 Write property test for journey resume fidelity (Property 17)
+  - [x] 28.2 Write property test for journey resume fidelity (Property 17)
     - **Property 17: Journey resume fidelity**
     - Resuming a persisted journey restores exact `currentCheckpointIndex` and status from IndexedDB
     - **Validates: Requirements 9.5, 10.5**
 
-- [ ] 29. Implement the recovery view and report modal
+- [x] 29. Implement the recovery view and report modal
   - Create `apps/web/src/flows/navigate/RecoveryView.tsx`: show recovery instructions if present; show fallback message "The author has not provided recovery instructions for this step. Consider contacting the person who shared this route." if absent; keep confirm-arrival action present
   - Create `apps/web/src/flows/navigate/ReportModal.tsx`: type selector (Missing Landmark / Changed Landmark / Blocked Path), optional note, offline queue indicator; accessible within 2 taps
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 12.1, 12.2_
 
-  - [ ] 29.1 Write property test for recovery instruction display invariant (Property 20)
+  - [x] 29.1 Write property test for recovery instruction display invariant (Property 20)
     - **Property 20: Recovery instruction display invariant**
     - Checkpoint with recovery instructions → show those instructions in UNCERTAIN state
     - Checkpoint without recovery instructions → show exact fallback message, no directional suggestion
     - **Validates: Requirements 11.1, 11.2, 11.3**
 
-- [ ] 30. Implement the saved routes page and author dashboard
+- [x] 30. Implement the saved routes page and author dashboard
   - Create `apps/web/src/flows/saved/SavedRoutesPage.tsx`: list entries with name, local version, sync status (Synced/Pending Sync/Offline), journey status (Not Started/In Progress/Completed); "Route Updated" badge; "Route Revoked" badge with disabled navigation actions; "Last synced: [datetime]" label when offline
   - Create `apps/web/src/flows/author/AuthorDashboard.tsx`: view open reports, dismiss with justification, trigger publish correction
   - Create `apps/web/src/flows/saved/VersionUpdateBanner.tsx`: non-blocking banner offering reload when new service worker version available
   - _Requirements: 15.1, 15.2, 15.3, 15.4, 16.1, 16.2, 16.3, 16.4_
 
-  - [ ] 30.1 Write property test for saved route list field completeness (Property 28)
+  - [x] 30.1 Write property test for saved route list field completeness (Property 28)
     - **Property 28: Saved route list field completeness**
     - Each saved route entry must render route name, local version, sync status, and journey status
     - **Validates: Requirements 16.1**
 
-  - [ ] 30.2 Write property test for stale route badge display (Property 27)
+  - [x] 30.2 Write property test for stale route badge display (Property 27)
     - **Property 27: Stale route badge display**
     - Local version < server version → "Route Updated" badge; revoked route → "Route Revoked" badge + navigation disabled
     - **Validates: Requirements 15.2, 15.3**
 
-- [ ] 31. Checkpoint — Frontend complete
+- [x] 31. Checkpoint — Frontend complete
   - Ensure `vitest --run` passes for all `apps/web/src/**/*.test.ts`
   - Ensure `npx tsc --noEmit` passes in `apps/web`
   - Ask the user if any questions arise before proceeding.

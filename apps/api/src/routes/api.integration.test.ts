@@ -75,6 +75,20 @@ describe("POST /api/routes", () => {
   });
 });
 
+describe("publish gate: blank landmark cue", () => {
+  it("returns 422 MISSING_LANDMARK_CUES for a whitespace-only cue, and writes nothing", async () => {
+    const t = createTestApp();
+    const first = sampleCheckpoints[0]!;
+    const blank = [{ ...first, landmarkCues: [{ ...first.landmarkCues[0]!, description: "   " }] }, sampleCheckpoints[1]];
+    const before = rowCounts(t.raw);
+    const res = await request(t.app).post("/api/routes").send({ name: "x", checkpoints: blank });
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toContain("MISSING_LANDMARK_CUES");
+    expect(res.body.error.fields[0]).toMatchObject({ field: "checkpoints.0" });
+    expect(rowCounts(t.raw)).toEqual(before);
+  });
+});
+
 describe("authorization: 403 for every kind of bad token", () => {
   type Spec = { method: "get" | "post" | "patch" | "delete"; url: string; body?: object };
   type Entry = readonly [string, (r: string) => Spec];

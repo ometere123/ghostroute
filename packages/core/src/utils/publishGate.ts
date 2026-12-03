@@ -53,6 +53,7 @@ function categoryFor(code: GraphErrorCode): PublishBlockingCategory {
     case "EMPTY_INSTRUCTION":
       return "MISSING_INSTRUCTIONS";
     case "NO_LANDMARK_CUE":
+    case "EMPTY_LANDMARK_CUE":
       return "MISSING_LANDMARK_CUES";
     default:
       return "GRAPH_INVALID";

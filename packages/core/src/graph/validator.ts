@@ -16,7 +16,8 @@ export type GraphErrorCode =
   | "ORPHAN"
   | "DEAD_END"
   | "EMPTY_INSTRUCTION"
-  | "NO_LANDMARK_CUE";
+  | "NO_LANDMARK_CUE"
+  | "EMPTY_LANDMARK_CUE";
 
 export interface GraphError {
   code: GraphErrorCode;
@@ -24,6 +25,8 @@ export interface GraphError {
   checkpointIndex: number | null;
   /** Id of the offending checkpoint, or null for route-level errors. */
   checkpointId: string | null;
+  /** Index of the blank cue within the checkpoint (EMPTY_LANDMARK_CUE only). */
+  cueIndex?: number;
   /** Ids on the cycle (CYCLE only). */
   checkpointIds?: string[];
   /** Actionable, human-readable text suitable for inline display. */
@@ -62,6 +65,17 @@ export function validateGraph(checkpoints: Checkpoint[]): ValidationResult {
         message: `${label(i)} has no instruction. Write what the traveler should do here.`,
       });
     }
+    cp.landmarkCues.forEach((cue, j) => {
+      if (cue.description.trim().length === 0) {
+        errors.push({
+          code: "EMPTY_LANDMARK_CUE",
+          checkpointIndex: i,
+          checkpointId: cp.id,
+          cueIndex: j,
+          message: `${label(i)} has a blank landmark cue (cue ${j + 1}). Describe the landmark or remove the cue.`,
+        });
+      }
+    });
     if (cp.landmarkCues.length === 0) {
       errors.push({
         code: "NO_LANDMARK_CUE",

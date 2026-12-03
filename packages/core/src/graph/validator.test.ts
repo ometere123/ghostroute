@@ -41,6 +41,21 @@ describe("validateGraph (unit)", () => {
     expect(validateGraph(cps).errors).toMatchObject([{ code: "NO_LANDMARK_CUE", checkpointIndex: 2 }]);
   });
 
+  it("rejects a blank (whitespace-only) landmark cue with checkpoint and cue index", () => {
+    const cps = chain(3);
+    cps[1] = cp(2, {
+      landmarkCues: [
+        { id: uuid(2001), description: "blue gate" },
+        { id: uuid(2002), description: " \t " },
+      ],
+    });
+    const r = validateGraph(cps);
+    expect(r.valid).toBe(false);
+    expect(r.errors).toHaveLength(1);
+    expect(r.errors[0]).toMatchObject({ code: "EMPTY_LANDMARK_CUE", checkpointIndex: 1, checkpointId: uuid(2), cueIndex: 1 });
+    expect(r.errors[0]!.message).toContain("Checkpoint 2");
+  });
+
   it("detects a cycle when an earlier id reappears", () => {
     const cps = [cp(1), cp(2), cp(3), cp(2)];
     const r = validateGraph(cps);

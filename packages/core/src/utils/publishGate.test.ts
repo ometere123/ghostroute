@@ -10,6 +10,8 @@ interface CpSpec {
   id: string;
   hasInstruction: boolean;
   cueIds: string[];
+  /** When true, the first cue (if any) has a whitespace-only description. */
+  blankCue: boolean;
 }
 
 const cpSpecs = fc
@@ -21,6 +23,7 @@ const cpSpecs = fc
           id: fc.constant(id),
           hasInstruction: fc.boolean(),
           cueIds: fc.uniqueArray(fc.uuid(), { minLength: 0, maxLength: 2 }),
+          blankCue: fc.boolean(),
         }),
       ),
     ),
@@ -37,7 +40,7 @@ function buildDraft(specs: CpSpec[], texts: string[], questions: ReturnType<type
   const checkpoints: CheckpointCandidate[] = specs.map((s, i) => ({
     id: s.id,
     instruction: s.hasInstruction ? texts[i % texts.length]! : "  ",
-    landmarkCues: s.cueIds.map((id) => ({ id, description: texts[i % texts.length]! })),
+    landmarkCues: s.cueIds.map((id, j) => ({ id, description: s.blankCue && j === 0 ? "   " : texts[i % texts.length]! })),
   }));
   return { checkpoints, landmarks: [], clarificationQuestions: questions };
 }
@@ -67,7 +70,7 @@ describe("evaluatePublishGate", () => {
           const expected = new Set<PublishBlockingCategory>();
           if (qs.some((q) => !q.resolved)) expected.add("UNRESOLVED_QUESTIONS");
           if (specs.some((s) => !s.hasInstruction)) expected.add("MISSING_INSTRUCTIONS");
-          if (specs.some((s) => s.cueIds.length === 0)) expected.add("MISSING_LANDMARK_CUES");
+          if (specs.some((s) => s.cueIds.length === 0 || s.blankCue)) expected.add("MISSING_LANDMARK_CUES");
 
           const result = evaluatePublishGate(draft);
           expect(result.canPublish).toBe(expected.size === 0);
@@ -96,6 +99,7 @@ describe("evaluatePublishGate", () => {
           const valid = specs.map((s) => ({
             ...s,
             hasInstruction: true,
+            blankCue: false,
             cueIds: s.cueIds.length > 0 ? s.cueIds : [extraCue],
           }));
           const draft = buildDraft(valid, texts, qs.map((q) => toQuestion({ ...q, resolved: true })));
@@ -153,6 +157,22 @@ describe("evaluatePublishGate", () => {
       ["MISSING_INSTRUCTIONS", 0],
       ["MISSING_LANDMARK_CUES", 1],
     ]);
+  });
+
+  it("maps a whitespace-only landmark cue to MISSING_LANDMARK_CUES with an inline per-checkpoint message", () => {
+    const r = evaluatePublishGate({
+      checkpoints: [
+        { id: id1, instruction: "Walk on", landmarkCues: [cue] },
+        { id: id2, instruction: "Stop", landmarkCues: [{ id: cue.id, description: "   " }] },
+      ],
+      landmarks: [],
+      clarificationQuestions: [],
+    });
+    expect(r.canPublish).toBe(false);
+    expect(r.blockingCategories).toEqual(["MISSING_LANDMARK_CUES"]);
+    expect(r.issues).toHaveLength(1);
+    expect(r.issues[0]).toMatchObject({ category: "MISSING_LANDMARK_CUES", checkpointIndex: 1 });
+    expect(r.issues[0]!.message).toContain("Checkpoint 2");
   });
 
   it("reports GRAPH_INVALID for a repeated checkpoint id", () => {

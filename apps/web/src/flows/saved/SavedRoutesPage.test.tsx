@@ -1,0 +1,183 @@
+import 'fake-indexeddb/auto';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { __wipeDbForTests } from '../../idb/db';
+import { getJourney } from '../../idb/journeys';
+import { getRoute } from '../../idb/routes';
+import { listAllReports } from '../../idb/pendingReports';
+import { buildSavedRouteEntry, STALE_AFTER_MS } from './savedRouteModel';
+import { EMPTY_TITLE, NOT_CHECKED_MESSAGE, OFFLINE_NOTICE, REVOKED_MESSAGE } from './SavedRoutesView';
+import { SavedRoutesPage } from './SavedRoutesPage';
+import { NOW, seedRoute, uuid, type RouteSeed } from './savedRoutesTestKit';
+import { UPDATE_MESSAGE, VersionUpdateBannerView } from './VersionUpdateBannerView';
+
+let onLine = true;
+
+beforeEach(async () => {
+  await __wipeDbForTests();
+  onLine = true;
+  vi.spyOn(window.navigator, 'onLine', 'get').mockImplementation(() => onLine);
+});
+afterEach(async () => {
+  cleanup();
+  vi.restoreAllMocks();
+  await __wipeDbForTests();
+});
+
+const base = (over: Partial<RouteSeed> = {}): RouteSeed => ({
+  n: 1,
+  name: 'Synthetic route one',
+  localVersion: 1,
+  revoked: false,
+  journey: 'none',
+  pendingReports: 0,
+  checkedAt: NOW,
+  ...over,
+});
+
+function Where() {
+  const loc = useLocation();
+  return <p data-testid="where">{loc.pathname}</p>;
+}
+
+function renderPage() {
+  return render(
+    <MemoryRouter initialEntries={['/saved']}>
+      <Routes>
+        <Route path="/saved" element={<SavedRoutesPage now={() => new Date(NOW)} />} />
+        <Route path="*" element={<Where />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('SavedRoutesPage', () => {
+  it('shows a loading skeleton, then the empty state when nothing is saved', async () => {
+    renderPage();
+    expect(screen.getByTestId('saved-routes-loading')).toBeTruthy();
+    expect(await screen.findByText(EMPTY_TITLE)).toBeTruthy();
+    expect(screen.queryByTestId('saved-routes-loading')).toBeNull();
+  });
+
+  it('shows the three journey states with the matching actions', async () => {
+    await seedRoute(base({ n: 1, name: 'Not started route' }));
+    await seedRoute(base({ n: 2, name: 'In progress route', journey: 'IN_PROGRESS' }));
+    await seedRoute(base({ n: 3, name: 'Completed route', journey: 'COMPLETED' }));
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('saved-route')).toHaveLength(3));
+    const el = (n: number) => screen.getAllByTestId('saved-route').find((x) => x.getAttribute('data-route-id') === uuid(n))!;
+    expect(within(el(1)).getByTestId('journey-status').textContent).toBe('Not Started');
+    expect(within(el(1)).getByRole('button', { name: 'Open Not started route' })).toBeTruthy();
+    expect(within(el(1)).queryByRole('button', { name: /^Restart/ })).toBeNull();
+    expect(within(el(2)).getByTestId('journey-status').textContent).toBe('In Progress');
+    expect(within(el(2)).getByRole('button', { name: 'Resume In progress route' })).toBeTruthy();
+    expect(within(el(2)).getByRole('button', { name: 'Restart In progress route' })).toBeTruthy();
+    expect(within(el(3)).getByTestId('journey-status').textContent).toBe('Completed');
+    expect(within(el(3)).getByRole('button', { name: 'Open Completed route' })).toBeTruthy();
+  });
+
+  it('shows Pending Sync when reports are waiting, and Offline with a notice when there is no connection', async () => {
+    await seedRoute(base({ n: 1, name: 'With report', pendingReports: 2 }));
+    await seedRoute(base({ n: 2, name: 'Without report' }));
+    onLine = false;
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('saved-route')).toHaveLength(2));
+    const syncs = screen.getAllByTestId('sync-status').map((x) => x.textContent);
+    expect(syncs.sort()).toEqual(['Offline', 'Pending Sync']);
+    expect(screen.getByTestId('offline-notice').textContent).toBe(OFFLINE_NOTICE);
+  });
+
+  it('warns when the copy was not checked in the last 24 hours, and shows Last synced', async () => {
+    const old = new Date(Date.parse(NOW) - STALE_AFTER_MS - 60_000).toISOString();
+    await seedRoute(base({ n: 1, name: 'Old check', checkedAt: old }));
+    await seedRoute(base({ n: 2, name: 'Fresh check' }));
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('saved-route')).toHaveLength(2));
+    const warnings = screen.getAllByTestId('not-checked-recently');
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]!.textContent).toContain(NOT_CHECKED_MESSAGE);
+    expect(screen.getAllByTestId('last-synced')).toHaveLength(2);
+  });
+
+  it('shows Route Updated for a newer server version, and Route Revoked with disabled navigation', async () => {
+    await seedRoute(base({ n: 1, name: 'Updated route', serverVersion: 2, journey: 'IN_PROGRESS' }));
+    await seedRoute(base({ n: 2, name: 'Revoked route', revoked: true, journey: 'IN_PROGRESS' }));
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('saved-route')).toHaveLength(2));
+    expect(screen.getAllByText('Route Updated')).toHaveLength(1);
+    expect(screen.getAllByText('Route Revoked')).toHaveLength(1);
+    expect(screen.getByTestId('revoked-message').textContent).toBe(REVOKED_MESSAGE);
+    for (const name of ['Resume Revoked route', 'Restart Revoked route']) {
+      expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
+    expect((screen.getByRole('button', { name: 'Resume Updated route' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('Resume goes to the route screen without clearing progress', async () => {
+    await seedRoute(base({ journey: 'IN_PROGRESS' }));
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Resume Synthetic route one' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(`/route/${uuid(1)}`));
+    expect(await getJourney(uuid(1))).toBeDefined();
+  });
+
+  it('Restart asks first, then clears the journey and opens the route', async () => {
+    await seedRoute(base({ journey: 'IN_PROGRESS' }));
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Restart Synthetic route one' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Keep it' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(await getJourney(uuid(1))).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Restart Synthetic route one' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Restart route' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(`/route/${uuid(1)}`));
+    expect(await getJourney(uuid(1))).toBeUndefined();
+    expect(await getRoute(uuid(1))).toBeDefined();
+  });
+
+  it('Delete asks first, then removes the route, its journey and its queued reports', async () => {
+    await seedRoute(base({ n: 1, name: 'Doomed', journey: 'IN_PROGRESS', pendingReports: 2 }));
+    await seedRoute(base({ n: 2, name: 'Survivor' }));
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Doomed' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await getRoute(uuid(1))).toBeDefined();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete route' }));
+    await waitFor(() => expect(screen.getAllByTestId('saved-route')).toHaveLength(1));
+    expect(await getRoute(uuid(1))).toBeUndefined();
+    expect(await getJourney(uuid(1))).toBeUndefined();
+    expect(await listAllReports(uuid(1))).toEqual([]);
+    expect(await getRoute(uuid(2))).toBeDefined();
+  });
+});
+
+describe('buildSavedRouteEntry', () => {
+  it('uses the saved time when the server was never checked, and treats an unreadable time as not checked recently', async () => {
+    await seedRoute(base());
+    const record = (await getRoute(uuid(1)))!;
+    const { serverCheckedAt: _drop, ...rest } = record;
+    void _drop;
+    const entry = buildSavedRouteEntry({ record: rest, journey: undefined, pendingReportCount: 0, online: true, now: new Date(NOW) });
+    expect(entry.lastSyncedAt).toBe(record.savedAt);
+    expect(entry.notCheckedRecently).toBe(false);
+    const broken = buildSavedRouteEntry({ record: { ...rest, savedAt: 'not a date' }, journey: undefined, pendingReportCount: 0, online: true, now: new Date(NOW) });
+    expect(broken.notCheckedRecently).toBe(true);
+  });
+});
+
+describe('VersionUpdateBannerView', () => {
+  it('offers Reload and Not now, and does nothing until one is pressed', () => {
+    const onReload = vi.fn();
+    const onDismiss = vi.fn();
+    render(<VersionUpdateBannerView onReload={onReload} onDismiss={onDismiss} />);
+    expect(screen.getByTestId('version-update-banner').textContent).toContain(UPDATE_MESSAGE.trim());
+    expect(onReload).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(onReload).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+});

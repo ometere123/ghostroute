@@ -1,0 +1,164 @@
+// IndexedDB access layer (the `idb` library). Shared contract for idb/routes.ts, idb/journeys.ts and
+// idb/pendingReports.ts.
+//
+//   DB_NAME = 'ghostroute', DB_VERSION = 1
+//   savedRoutes      keyPath 'routeId'   value: SavedRoute (core SavedRouteSchema) plus the top-level `routeId` key
+//   journeyProgress  keyPath 'routeId'   value: StoredJourney (core JourneySchema plus optional `navStatus`)
+//   pendingReports   keyPath 'id'        value: StoredPendingReport (core PendingReportSchema plus id, routeId,
+//                                        idempotencyKey, syncedAt); index 'byRouteId' on 'routeId'
+//
+// Reads are always validated with the Zod schema. Records that fail validation are skipped, never thrown.
+// Write failures (quota, storage unavailable) are wrapped in StorageError so callers can show a message
+// without blocking navigation.
+import {
+  JourneySchema,
+  NavigationStateSchema,
+  PendingReportSchema,
+  ReportSchema,
+} from '@ghostroute/core';
+import type { Journey, NavigationState, PendingReport, SavedRoute } from '@ghostroute/core';
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+
+export const DB_NAME = 'ghostroute';
+export const DB_VERSION = 1;
+
+/** A saved snapshot as stored: SavedRoute plus its top-level key. */
+export type StoredSavedRoute = SavedRoute & { routeId: string };
+
+/**
+ * A Journey plus the navigation status. Journey.status only has IN_PROGRESS and COMPLETED, so the finer
+ * state machine status (ACTIVE, CHECKPOINT_CONFIRMED, UNCERTAIN) is kept in `navStatus` for exact resume.
+ */
+export const StoredJourneySchema = JourneySchema.extend({
+  navStatus: NavigationStateSchema.shape.status.optional(),
+});
+export type StoredJourney = Journey & { navStatus?: NavigationState['status'] | undefined };
+
+/** A queued report. `id` equals `report.id`; `idempotencyKey` is reused for every send attempt. */
+export const StoredPendingReportSchema = PendingReportSchema.extend({
+  id: ReportSchema.shape.id,
+  routeId: ReportSchema.shape.routeId,
+  idempotencyKey: ReportSchema.shape.id,
+  /** Set once the API accepted the report. The record is kept so the checkpoint still shows as reported. */
+  syncedAt: ReportSchema.shape.createdAt.optional(),
+});
+export type StoredPendingReport = PendingReport & {
+  id: string;
+  routeId: string;
+  idempotencyKey: string;
+  syncedAt?: string | undefined;
+};
+
+export interface GhostRouteDB extends DBSchema {
+  savedRoutes: { key: string; value: StoredSavedRoute };
+  journeyProgress: { key: string; value: StoredJourney };
+  pendingReports: { key: string; value: StoredPendingReport; indexes: { byRouteId: string } };
+}
+
+export type StorageErrorKind = 'quota' | 'unavailable' | 'unknown';
+
+/** A write (or open) failed. `kind` is 'quota' when the browser says storage is full. */
+export class StorageError extends Error {
+  readonly kind: StorageErrorKind;
+  override readonly cause: unknown;
+
+  constructor(kind: StorageErrorKind, message: string, cause?: unknown) {
+    super(message);
+    this.name = 'StorageError';
+    this.kind = kind;
+    this.cause = cause;
+  }
+}
+
+export const isStorageError = (e: unknown): e is StorageError => e instanceof StorageError;
+
+export function toStorageError(e: unknown): StorageError {
+  if (e instanceof StorageError) return e;
+  const name = typeof e === 'object' && e !== null && 'name' in e ? String((e as { name: unknown }).name) : '';
+  if (name === 'QuotaExceededError') {
+    return new StorageError('quota', 'This device is out of storage space.', e);
+  }
+  if (name === 'InvalidStateError' || name === 'SecurityError' || name === 'NotFoundError' || name === 'UnknownError') {
+    return new StorageError('unavailable', 'Storage on this device is not available.', e);
+  }
+  return new StorageError('unknown', 'Could not save to this device.', e);
+}
+
+/** Runs a write and converts any failure into a StorageError. */
+export async function guardStorage<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    throw toStorageError(e);
+  }
+}
+
+let dbPromise: Promise<IDBPDatabase<GhostRouteDB>> | null = null;
+
+/** Opens (once) the ghostroute database. The promise is cached; a failed open is not cached. */
+export function openGhostRouteDb(): Promise<IDBPDatabase<GhostRouteDB>> {
+  if (dbPromise) return dbPromise;
+  const opening = openDB<GhostRouteDB>(DB_NAME, DB_VERSION, {
+    upgrade(db) {
+      if (!db.objectStoreNames.contains('savedRoutes')) {
+        db.createObjectStore('savedRoutes', { keyPath: 'routeId' });
+      }
+      if (!db.objectStoreNames.contains('journeyProgress')) {
+        db.createObjectStore('journeyProgress', { keyPath: 'routeId' });
+      }
+      if (!db.objectStoreNames.contains('pendingReports')) {
+        const store = db.createObjectStore('pendingReports', { keyPath: 'id' });
+        store.createIndex('byRouteId', 'routeId');
+      }
+    },
+    terminated() {
+      dbPromise = null;
+    },
+  }).then(
+    (db) => {
+      // Another tab upgrading or the browser evicting the DB closes this handle; reopen on next use.
+      db.addEventListener('close', () => {
+        if (dbPromise === opening) dbPromise = null;
+      });
+      return db;
+    },
+    (e: unknown) => {
+      if (dbPromise === opening) dbPromise = null;
+      throw new StorageError('unavailable', 'Storage on this device is not available.', e);
+    },
+  );
+  dbPromise = opening;
+  return opening;
+}
+
+/**
+ * Tests only. Closes the cached connection and forgets it, so the next openGhostRouteDb() makes a fresh
+ * connection. Data is kept (use __wipeDbForTests to delete it).
+ */
+export async function __resetDbForTests(): Promise<void> {
+  const current = dbPromise;
+  dbPromise = null;
+  if (!current) return;
+  try {
+    (await current).close();
+  } catch {
+    /* the open had failed; nothing to close */
+  }
+}
+
+/** Tests only. Closes the connection and deletes the whole database. */
+export async function __wipeDbForTests(): Promise<void> {
+  await __resetDbForTests();
+  const { deleteDB } = await import('idb');
+  await deleteDB(DB_NAME);
+}
+
+/** Validated read helper: keeps records that pass `parse`, skips the rest. */
+export function keepValid<T>(records: readonly unknown[], parse: (r: unknown) => T | null): T[] {
+  const out: T[] = [];
+  for (const r of records) {
+    const parsed = parse(r);
+    if (parsed !== null) out.push(parsed);
+  }
+  return out;
+}

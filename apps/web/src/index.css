@@ -1,18 +1,10 @@
+@import '@fontsource-variable/fredoka';
+@import '@fontsource-variable/nunito';
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  --color-leaf-green: #80a83e;
-  --color-tangerine: #ff9635;
-  --color-ocean-blue: #08c5df;
-  --color-sunshine: #ffd83d;
-  --color-ghost-purple: #9061d9;
-  --color-coral: #ff6b6b;
-  --color-warm-cream: #fff8e7;
-  --color-ink-charcoal: #263238;
-  color-scheme: light;
-}
 
 html,
 body,
@@ -24,9 +16,18 @@ body {
   margin: 0;
   background-color: var(--color-warm-cream);
   color: var(--color-ink-charcoal);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 1.125rem; /* 18px base for outdoor readability */
+  font-family: var(--font-body);
+  font-size: var(--text-base); /* 18px base for outdoor readability */
+  line-height: var(--leading-body);
   overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: var(--leading-tight);
 }
 
 :focus-visible {
