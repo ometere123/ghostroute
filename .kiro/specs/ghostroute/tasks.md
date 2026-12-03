@@ -456,28 +456,28 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
 
 ### Workstream 7 — Testing
 
-- [ ] 42. Write Playwright e2e tests: full lifecycle and multi-context
+- [x] 42. Write Playwright e2e tests: full lifecycle and multi-context
   - Create `tests/e2e/lifecycle.spec.ts`: author creates route → resolves ambiguities → publishes → shares link → traveler downloads → navigates offline → submits report (queued) → reconnects → report synced → author views report → publishes correction → traveler sees update badge
   - Create `tests/e2e/multi-context.spec.ts`: author browser context + recipient browser context running simultaneously; verify recipient cannot call author endpoints
   - _Requirements: 1.2, 5.4, 7.2, 10.3, 12.3, 13.1, 14.1_
 
-- [ ] 43. Write Playwright e2e tests: offline, viewport, and accessibility
+- [x] 43. Write Playwright e2e tests: offline, viewport, and accessibility
   - Create `tests/e2e/offline.spec.ts`: use Workbox service worker + CDPSession to simulate offline; verify app shell renders within 2 s; verify navigation advances offline; verify report queued
   - Add viewport tests at 320 px and 1440 px asserting no horizontal scrollbar
   - Add `@axe-core/playwright` assertions on TextInputScreen, JourneyScreen, SavedRoutesPage, AuthorDashboard
   - _Requirements: 8.1, 8.2, 9.4, 17.3, 17.4_
 
-- [ ] 44. Write API authorization tests
+- [x] 44. Write API authorization tests
   - Create `apps/api/src/routes/auth.test.ts`: verify that `POST /api/routes/:routeId/publish`, `GET /api/routes/:routeId/reports`, `PATCH /api/routes/:routeId/reports/:reportId`, `POST /api/routes/:routeId/versions`, `DELETE /api/routes/:routeId` all return 403 when called without a valid author token; verify recipient token is rejected on author-only endpoints
   - _Requirements: 6.3, 6.6, 18.1_
 
-- [ ] 45. Run full test suite and fix all failures
+- [x] 45. Run full test suite and fix all failures
   - Run `vitest --run` across all packages; resolve every failing test
   - Run `playwright test`; resolve every failing e2e spec
   - Ensure zero TypeScript errors across the monorepo
   - _Requirements: 19.1_
 
-- [ ] 46. Checkpoint — All tests passing
+- [-] 46. Checkpoint — All tests passing
   - All `vitest --run` and `playwright test` runs exit with code 0
   - Ask the user if any questions arise before proceeding.
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { authorToPreview, openShareLink, publishRoute, resetDevice } from './helpers';
+import { authorToPreview, axeViolations, openShareLink, publishRoute, resetDevice, summarize } from './helpers';
 
 /** Presses Tab until the focused element's visible text or aria-label matches. Fails after `max` presses. */
 async function tabTo(page: Page, name: RegExp, max = 80): Promise<void> {
@@ -18,6 +18,42 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await resetDevice(page);
 });
+
+for (const width of [320, 1440]) {
+  test(`axe finds no serious or critical issues on the create, journey, saved and author screens at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const route = await publishRoute(page);
+    const failures: string[] = [];
+    const scan = async (screen: string) => {
+      await page.waitForLoadState('networkidle');
+      const serious = (await axeViolations(page)).filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      for (const line of summarize(serious)) failures.push(`${screen}: ${line}`);
+    };
+
+    await page.goto('/create');
+    await expect(page.getByLabel('Your directions')).toBeVisible();
+    await scan('TextInputScreen');
+
+    await openShareLink(page, route.shareUrl);
+    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(page.getByTestId('checkpoint-card')).toBeVisible();
+    await scan('JourneyScreen');
+
+    await page.goto('/saved');
+    await expect(page.getByTestId('saved-route')).toBeVisible();
+    await scan('SavedRoutesPage');
+
+    await page.goto('/author');
+    await expect(page.getByTestId('author-route')).toBeVisible();
+    await scan('AuthorDashboard (list)');
+
+    await page.goto(`/author/${encodeURIComponent(route.routeId)}`);
+    await expect(page.getByTestId('author-route-name')).toBeVisible();
+    await scan('AuthorDashboard (route)');
+
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+}
 
 test('focus moves to the page heading after a route change', async ({ page }) => {
   await page.goto('/');

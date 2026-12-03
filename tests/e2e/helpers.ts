@@ -1,6 +1,6 @@
 // Shared Playwright helpers. Everything drives the real UI with synthetic directions.
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export const WIDTHS = [320, 1440] as const;
 
@@ -205,6 +205,64 @@ export async function walkScreens(page: Page, visit: (name: string) => Promise<v
   await page.waitForLoadState('networkidle');
   await visit('author-route');
   return published;
+}
+
+/** The capability token carried in a share link's query string. */
+export function tokenOf(shareUrl: string): string {
+  const token = new URL(shareUrl).searchParams.get('token');
+  if (!token) throw new Error('Share link has no token');
+  return token;
+}
+
+export const bearer = (token: string): Record<string, string> => ({ Authorization: `Bearer ${token}` });
+
+/** Reports the API holds for a route, read with the AUTHOR token. */
+export async function listReportsViaApi(
+  request: APIRequestContext,
+  routeId: string,
+  authorToken: string,
+): Promise<Array<{ id: string; checkpointIndex: number; type: string; occurrenceCount: number; status: string; routeVersion: number }>> {
+  const res = await request.get(`/api/routes/${encodeURIComponent(routeId)}/reports`, { headers: bearer(authorToken) });
+  expect(res.status()).toBe(200);
+  return ((await res.json()) as { reports: Array<{ id: string; checkpointIndex: number; type: string; occurrenceCount: number; status: string; routeVersion: number }> }).reports;
+}
+
+/**
+ * Waits until the service worker is active and controls this page, so an offline reload is served from the
+ * precache. If the page was loaded before the worker took over, reloads once (online) to get under its control.
+ */
+export async function waitForServiceWorkerControl(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  const controlled = () => page.evaluate(() => navigator.serviceWorker.controller !== null);
+  if (!(await controlled())) {
+    await page.reload();
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+  }
+  await expect.poll(controlled, { message: 'service worker should control the page' }).toBe(true);
+}
+
+/** Opens the Saved routes page through the in-app navigation (a client-side route change, no page load). */
+export async function gotoSavedInApp(page: Page): Promise<void> {
+  // The desktop nav is hidden below the md breakpoint (768 px), where the bottom nav is used instead.
+  const wide = (page.viewportSize()?.width ?? 1280) >= 768;
+  await page
+    .getByRole('navigation', { name: wide ? 'Primary' : 'Primary (mobile)', exact: true })
+    .getByRole('link', { name: /saved/i })
+    .click();
+  await page.waitForURL('**/saved');
+  await expect(page.getByRole('heading', { level: 1, name: 'Saved routes' })).toBeVisible();
+}
+
+/** Starts the journey and presses "I'm here" `times` times. Leaves the traveler on the next checkpoint. */
+export async function confirmCheckpoints(page: Page, times: number): Promise<void> {
+  for (let i = 0; i < times; i += 1) {
+    await page.getByRole('button', { name: "I'm here" }).click();
+    await expect(page.getByTestId('checkpoint-card').getByText(`Checkpoint ${i + 2} of`)).toBeVisible();
+  }
 }
 
 export async function axeViolations(page: Page) {
