@@ -5,7 +5,9 @@ Current state (from [DEPLOYMENT-STATUS.md](DEPLOYMENT-STATUS.md), recorded 3 Dec
 | Part | State |
 |---|---|
 | Cloudflare Worker `ghostroute-api` | **Live** at https://ghostroute-api.delealufejoel.workers.dev. D1 database `ghostroute-db` has all 5 migrations applied. `OPENAI_API_KEY` is set as a secret. Free tier, nothing purchased |
-| Vercel web app | **Pending.** The one CLI attempt timed out and nothing was deployed. Use the dashboard steps below. Intended URL: https://ghostroute-kiro.vercel.app |
+| Vercel web app | **Live** at https://ghostroute-kiro.vercel.app, deployed from the dashboard at commit `9f83e1a`. Verification table in [DEPLOYMENT-STATUS.md](DEPLOYMENT-STATUS.md). Worker last deployed as version `c0f07ba3-44c2-4c40-adb7-2688932f5918` |
+
+Vercel build note: an earlier build failed because Node 26 tried to compile `better-sqlite3` during install. Commit `9f83e1a` pins Node 22 and sets the install command to `npm ci --workspace @ghostroute/web --include-workspace-root` (web workspace only). `vercel.json` carries that command, so do not override it in the UI.
 
 Run the npm commands from the repo root unless a `cwd` is given. Never paste a secret into a command line, a file in the repo, or a chat. Wrangler reads the secret value from a prompt.
 
@@ -46,14 +48,14 @@ Rate limiting uses the Cloudflare `ratelimits` bindings in `wrangler.toml`. Remo
 
 ## 2. Vercel (dashboard)
 
-The CLI route failed (no response from api.vercel.com within 45 s), so use the dashboard. `vercel.json` already contains the settings below, so do not override them in the UI.
+These steps were done through the dashboard (the CLI route failed with no response from api.vercel.com within 45 s). `vercel.json` already contains the settings below, so do not override them in the UI.
 
 1. Make sure the code is on GitHub (the repository can stay private for the import if the Vercel GitHub app has access).
 2. Go to https://vercel.com/new and **import the repository** `ometere123/ghostroute`.
 3. **Project name:** `ghostroute-kiro`. This gives `https://ghostroute-kiro.vercel.app`, which matches `WEB_ORIGIN` and `ALLOWED_ORIGINS`.
 4. **Framework preset:** Vite.
 5. **Root directory:** the repository root (leave empty).
-6. **Install command:** `npm ci`.
+6. **Install command:** `npm ci --workspace @ghostroute/web --include-workspace-root` (from `vercel.json`; installs only the web workspace so `better-sqlite3` is not compiled).
 7. **Build command:** `npm run build --workspace @ghostroute/web`.
 8. **Output directory:** `apps/web/dist`.
 9. **Environment variables** (Production, and Preview if wanted): `VITE_API_URL` = `https://ghostroute-api.delealufejoel.workers.dev`. This is the only variable. Never add `OPENAI_API_KEY` to Vercel.

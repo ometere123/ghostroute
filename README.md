@@ -39,7 +39,7 @@ All captured by the Playwright spec `tests/e2e/visual-geo.spec.ts` (run with `E2
 
 | | |
 |---|---|
-| ![Home](docs/submission/screenshots/home-1440.png) **Home** | ![Create](docs/submission/screenshots/create-1440.png) **Create: paste directions** |
+| ![Create](docs/submission/screenshots/create-1440.png) **Create: paste directions** | |
 | ![AI-assisted review with a clarification question](docs/submission/screenshots/ai-compile-1440.png) **Review: AI-assisted badge, one unresolved question, publish blocked** | ![Review](docs/submission/screenshots/review-1440.png) **Review (rules compiler)** |
 | ![Checkpoint editor with GPS anchor](docs/submission/screenshots/anchor-editor-1440.png) **Editor with an anchor** | ![Adventure map](docs/submission/screenshots/map-adventure-1440.png) **Adventure map** |
 | ![Hybrid map](docs/submission/screenshots/map-hybrid-1440.png) **Hybrid map** | ![Geographic map pane](docs/submission/screenshots/map-geographic-1440.png) **Geographic view (no tile imagery in this capture)** |
@@ -48,7 +48,7 @@ All captured by the Playwright spec `tests/e2e/visual-geo.spec.ts` (run with `E2
 | ![Saved routes](docs/submission/screenshots/saved-1440.png) **Saved routes** | ![Author route manager](docs/submission/screenshots/author-route-1440.png) **Author route manager** |
 | ![Queued drafts](docs/submission/screenshots/drafts-queued-1440.png) **Draft waiting to publish (offline)** | |
 
-390 px (mobile) versions of every capture sit next to these files, named `*-390.png`.
+390 px (mobile) versions of every capture sit next to these files, named `*-390.png`. The `home-*` screenshots are stale (they show the old "It has no GPS" copy; the deployed home page has the corrected GPS copy), so they are not embedded here. A fresh capture is pending.
 
 ## Architecture
 
@@ -112,7 +112,9 @@ See [docs/submission/TEST-REPORT.md](docs/submission/TEST-REPORT.md) for the rec
 | Part | Where | Status |
 |---|---|---|
 | API | Cloudflare Worker + D1, https://ghostroute-api.delealufejoel.workers.dev | **Live.** A 22-check production smoke test passed against it (see TEST-REPORT). |
-| Web | Vercel, intended URL https://ghostroute-kiro.vercel.app | **Pending.** The dashboard deployment has not been done. `vercel.json` is ready. |
+| Web | Vercel, https://ghostroute-kiro.vercel.app | **Live.** Deployed from commit 9f83e1a. Production checks (routes, service worker, manifest, CSP, CORS to the Worker) are in [DEPLOYMENT-STATUS.md](docs/submission/DEPLOYMENT-STATUS.md). |
+
+**Live app:** https://ghostroute-kiro.vercel.app. **API:** https://ghostroute-api.delealufejoel.workers.dev.
 
 Steps are in [docs/submission/DEPLOYMENT.md](docs/submission/DEPLOYMENT.md). Submission readiness is tracked in [docs/submission/RELEASE-CHECKLIST.md](docs/submission/RELEASE-CHECKLIST.md). Dependency audit: [docs/submission/SECURITY-AUDIT.md](docs/submission/SECURITY-AUDIT.md).
 
@@ -131,7 +133,9 @@ GhostRoute stitches together parts that do not normally belong in one app: a nat
 - **No road routing.** Distances are straight-line only, and map connectors are not roads.
 - **AI is optional and budget-capped.** Output depends on the model, and the app falls back to the rules compiler on any AI failure.
 - **OpenFreeMap public instance.** The Geographic map depends on a public tile service with no guarantee from this project. Tiles are online only. The captured Geographic screenshot shows no tile imagery.
-- **Vercel deployment pending.** The web app is not yet publicly hosted.
+- **Review fixes not merged.** Two read-only reviews (`route-guardian`, `map-ux-inspector`) found should-fix items, for example: the server publish gate does not receive clarification questions; AI step order and landmark/recovery spans are not constrained to their step; the AI prompt delimiter could be closed by user text; decorative map icons could look like landmarks; recovery intro shown with the fallback text; a 44px report button; a cropped demo map on mobile. Fixes were started but interrupted. They are unverified and live on branch `wip/review-fixes`, not on main and not deployed.
+- **Stale screenshots.** `docs/submission/screenshots/home-*` show old copy; a fresh capture is pending.
+- **Repository is private** until the user makes it public.
 - Author notification on the third duplicate report is logged by the server; no email or push channel exists.
 - Dependencies were upgraded to `react-router` 7.18.7 and `zod` 4.6.7. `npm audit --omit=dev` reports 0 vulnerabilities. The full audit still reports 13 (6 moderate, 5 high, 2 critical), all in dev or build-time tools; see [SECURITY-AUDIT.md](docs/submission/SECURITY-AUDIT.md).
 

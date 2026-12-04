@@ -13,8 +13,8 @@ Everything below can be checked in the repository or in Kiro's local logs. Each 
 | Steering (6 files) | Executed (always-included files); 1 manual file is configured | `.kiro/steering/*.md`, code that follows them |
 | Hook: typecheck on save | Executed once, on purpose (see Hooks) | `.kiro/hooks/hook-runs.log` line written by the hook |
 | Hook: core property suite after a task | Configured | `.kiro/hooks/vitest-after-task.json`; no run observed |
-| Custom agents (4) | Configured | `.kiro/agents/*.md`; see "Custom agent runs" |
-| MCP servers (Playwright, Context7) | Configured only, and the workspace file could not be written by the agent | `docs/submission/mcp.workspace.json.example` |
+| Custom agents (4) | 2 executed as read-only reviews (`route-guardian`, `map-ux-inspector`); 2 configured, not run (`offline-sentinel`, `release-guardian`) | `.kiro/agents/*.md`; see "Custom agent runs". Fixes from the reviews are unverified on `wip/review-fixes` |
+| MCP servers (Playwright, Context7) | Configured only; not used for verification | `.kiro/settings/mcp.json` (committed) |
 | Kiro powers | Not installed, not used | `~/.kiro/powers` has no installed powers |
 | Kiro CLI, Kiro Web, Kiro Crew | Not used | Nothing in the repo or logs shows them |
 
@@ -26,7 +26,7 @@ Workspace `.kiro/`:
 - `steering/`: `product-vision.md`, `architecture.md`, `security.md`, `design-system.md`, `testing-standards.md` (all `inclusion: always`), and `release-verification.md` (`inclusion: manual`, added later)
 - `hooks/`: `typecheck-on-save.json`, `vitest-after-task.json`, `scripts/typecheck-changed.mjs`
 - `agents/`: `route-guardian.md`, `offline-sentinel.md`, `map-ux-inspector.md`, `release-guardian.md`
-- `settings/`: no `mcp.json` (see MCP)
+- `settings/`: `mcp.json` (committed; see MCP)
 
 User-level `~/.kiro/` (contents only, no values read from secret files): `argv.json`, `settings/` with only state files (`cli.json`, `feed_state.json`, `survey_state.json`, `approve_for_me_offer_state.json`), `powers/registries` (empty), `logs/`, `sessions/`, `identities/`. There is **no** user-level `settings/mcp.json`, **no** `agents/`, **no** `steering/`, and **no installed powers**.
 
@@ -129,15 +129,24 @@ Each prompt cites the steering files it enforces. Whether these files load and b
 
 ### Custom agent runs
 
-_(Results of invoking these agents are added here by the orchestrator. No run is claimed yet.)_
+Two of the four agents were run. Both are read-only reviewers.
+
+| Agent | Run | Findings |
+|---|---|---|
+| `route-guardian` | Read-only review of the code | 0 blockers, 6 should-fix, 6 notes. Main items: the server publish gate does not receive clarification questions; AI step order, landmark spans and recovery spans were not constrained to their step; the prompt delimiter could be closed by user text; decorative map icons could look like landmarks |
+| `map-ux-inspector` | Review of 6 of the 74 screenshots (not all) | 1 blocker: stale home screenshots still saying "It has no GPS" (the live code is already correct). Should-fix: recovery intro shown together with the fallback text, the 44 px report button, the cropped demo map on mobile, the empty geographic pane in screenshots, the "You are here" label, Hybrid captions and decorative icons |
+
+**Known limitation and remaining item:** fixes for these findings were started but interrupted. They are **unverified** and preserved on the branch `wip/review-fixes`. They are not on `main` and not deployed. Until that branch is verified and merged, the should-fix items above still apply to the deployed app.
+
+`offline-sentinel` and `release-guardian` are configured but were **not run**.
 
 ## MCP
 
-**Configured only.** The intended workspace file `.kiro/settings/mcp.json` could not be created by the agent because a Kiro permission rule blocks writes to `.kiro/settings/`. The proposed content is saved as `docs/submission/mcp.workspace.json.example`. To enable it, copy it to `.kiro/settings/mcp.json` (Command Palette: "Kiro: Open workspace MCP config (JSON)") and save; Kiro reconnects on save.
+**Configured only.** `.kiro/settings/mcp.json` is now committed with Playwright MCP and Context7. (The agent could not write that path itself because of a Kiro permission rule; an earlier copy of the content is in `docs/submission/mcp.workspace.json.example`.) It was not used for verification in this project, and no MCP-assisted workflow is claimed.
 
 It lists two trusted servers using the documented schema ([MCP configuration](https://kiro.dev/docs/mcp/configuration/)): Microsoft's Playwright MCP (`npx @playwright/mcp@latest`) and Upstash Context7 (`npx -y @upstash/context7-mcp`). No secrets, no env values, `autoApprove` limited to read-only tools (snapshot, screenshot, console and network reads; library lookup). No Cloudflare servers. Both are fetched by `npx` at first start, which needs network access.
 
-Never executed. No MCP tool call has been made in this project, and `~/.kiro/logs/*/mcp.log` shows no workspace server starting.
+Never executed. No MCP tool call has been recorded in this project, and `~/.kiro/logs/*/mcp.log` shows no workspace server starting.
 
 **Playwright library vs Playwright MCP.** The e2e suite in `tests/e2e/` uses the `@playwright/test` library through `npm run test:e2e`. That is ordinary test code and does not involve Kiro MCP. The Playwright MCP server would let the Kiro agent drive a browser during development. Only the library was used.
 
@@ -177,7 +186,7 @@ Commit is the first commit that contains the file; the git history does not say 
 ## What Kiro did not do
 
 - No Kiro CLI, Kiro Web or Kiro Crew runs are claimed.
-- No custom agent, MCP tool or power has produced a result in this project yet.
+- No MCP tool or power has produced a result in this project. Only two custom agents (`route-guardian`, `map-ux-inspector`) were run, as read-only reviews.
 - The `vitest-after-task` hook has never been observed running.
 - The clarify and review chat steps of the spec flow are not stored in the repo.
 - Time saved per task, and which defects Kiro would have missed, are not measured.

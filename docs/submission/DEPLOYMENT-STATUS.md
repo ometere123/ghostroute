@@ -65,9 +65,28 @@ Input: "From the junction by the Total filling station, go straight reach the ye
 
 ## Vercel (web)
 
-The one allowed attempt failed. `npx vercel whoami` (Vercel CLI 65.3.1) produced no response within 45 s and was killed. The timeout to api.vercel.com matches what the user reported. It was not retried, and nothing was deployed by CLI.
+**Live at https://ghostroute-kiro.vercel.app.** The user deployed it from the dashboard, from commit `9f83e1a`.
 
-`vercel.json` is ready: `framework: vite`, `installCommand: npm ci`, `buildCommand: npm run build --workspace @ghostroute/web`, `outputDirectory: apps/web/dist`, SPA rewrite, and this CSP:
+The Worker was last deployed as version `c0f07ba3-44c2-4c40-adb7-2688932f5918` (after the zod 4 upgrade). The production smoke test passed again (SMOKE OK). The "Current version ID" in the Worker table above is the earlier one.
+
+Earlier Vercel build failure and fix: the first Vercel build used Node 26, which tried to compile `better-sqlite3` (an API-only dependency) during `npm ci` and failed. Commit `9f83e1a` pins Node 22 (`.nvmrc`, `package.json`) and changes the install command in `vercel.json` to `npm ci --workspace @ghostroute/web --include-workspace-root`, so only the web workspace is installed. (The CLI attempt before that, `npx vercel whoami`, had timed out and nothing was deployed by CLI.)
+
+### Production verification (against the Vercel deployment)
+
+| Check | Result |
+|---|---|
+| `/` | 200 |
+| SPA deep link `/route/<id>` | 200 |
+| `/sw.js` | 200 |
+| `/manifest.webmanifest` | 200 |
+| CSP header | Served. Allows only `'self'`, `https://ghostroute-api.delealufejoel.workers.dev` and `https://tiles.openfreemap.org` |
+| Production JS bundle | Contains the Worker URL. Does not contain `OPENAI_API_KEY` |
+| CORS preflight (OPTIONS from the Vercel origin to Worker `/api/compile`) | 204, `Access-Control-Allow-Origin: https://ghostroute-kiro.vercel.app` |
+| CORS POST `/api/compile` from the Vercel origin | 200, same ACAO. `compiler=rules` (with `preferLocal`) |
+
+Known issue: the `home-*` screenshots in `docs/submission/screenshots/` are stale (old "It has no GPS" copy). The deployed home page has the corrected GPS copy. A fresh capture is pending.
+
+`vercel.json` (as originally prepared; the install command is now `npm ci --workspace @ghostroute/web --include-workspace-root`): `framework: vite`, `installCommand: npm ci`, `buildCommand: npm run build --workspace @ghostroute/web`, `outputDirectory: apps/web/dist`, SPA rewrite, and this CSP:
 
 ```
 default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://ghostroute-api.delealufejoel.workers.dev https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests

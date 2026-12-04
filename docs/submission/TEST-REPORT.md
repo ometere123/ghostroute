@@ -130,6 +130,22 @@ After upgrading to `react-router` 7.18.7 and `zod` 4.6.7: `npm audit --omit=dev`
 
 Results of the post-upgrade run, each seen in the terminal: core 138 passed (19 files); api 216 passed, 1 skipped (17 files passed, 1 skipped); worker 25 passed (2 files); web 373 passed (46 files); integration 13 passed (4 files); `npm run typecheck` clean; `npm run build` exit 0; `npm run check:secrets` no secrets in 22 files; `wrangler deploy --dry-run` exit 0; Playwright 30 passed, 1 skipped (screenshots test).
 
+## Production frontend verification (Vercel)
+
+Checked against https://ghostroute-kiro.vercel.app, deployed from commit `9f83e1a` (Node 22 pin and web-only install; the earlier build failed because Node 26 tried to compile `better-sqlite3`). Worker: version `c0f07ba3-44c2-4c40-adb7-2688932f5918` (after the zod 4 upgrade), production smoke test SMOKE OK.
+
+| Check | Result |
+|---|---|
+| `/`, SPA deep link `/route/<id>`, `/sw.js`, `/manifest.webmanifest` | all 200 |
+| CSP header | Served. Allows only `'self'`, `https://ghostroute-api.delealufejoel.workers.dev`, `https://tiles.openfreemap.org` |
+| Production JS bundle | Contains the Worker URL. Does not contain `OPENAI_API_KEY` |
+| CORS preflight (OPTIONS, Vercel origin to Worker `/api/compile`) | 204, `Access-Control-Allow-Origin: https://ghostroute-kiro.vercel.app` |
+| CORS POST `/api/compile` | 200, same ACAO, `compiler=rules` (with `preferLocal`) |
+
+Last full regression, recorded in TEST-RESULTS-RAW and SECURITY-AUDIT: core 138, api 216 + 1 live skipped, worker 25, web 373, integration 13, Playwright 30 + 1 screenshot-only skip, typecheck and build clean, 0 production vulnerabilities.
+
+Known issue: the `home-*` screenshots are stale (old "It has no GPS" copy). The deployed home page has the corrected copy.
+
 ## Not performed
 
 - **Physical field validation.** No one has followed a GhostRoute route on foot. No real route was used.
@@ -137,5 +153,5 @@ Results of the post-upgrade run, each seen in the terminal: core 138 passed (19 
 - **Real-network Geographic map rendering in a recorded run.** The captured `map-geographic` screenshot shows the map pane without tile imagery. Fallback to the Adventure map is covered by tests; successful tile rendering is not evidenced in these records.
 - **Web unit tests and Playwright after Workstream 9** are not recorded (see the table).
 - **Load testing, penetration testing, screen-reader testing with real assistive technology.** Only automated axe checks ran.
-- **Deployed web app (Vercel).** Not deployed, so no browser test against the production web URL exists.
-- **Bundle secret check (`npm run check:secrets`).** No recorded result.
+- **Browser tests against the production web URL.** The Vercel deployment was checked with HTTP requests and header inspection only (next section). No Playwright run against it.
+- **Review fixes on `wip/review-fixes`.** Unverified, not on main, not deployed.

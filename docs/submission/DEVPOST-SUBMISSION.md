@@ -1,6 +1,6 @@
 # Devpost submission draft: GhostRoute
 
-Draft text for the Kiroween 2026 submission form. Items marked **PENDING** are not available yet and must be filled in by the owner.
+Draft text for the Kiroween 2026 submission form. Items marked **PENDING** (the video) are not available yet and must be filled in by the owner.
 
 ## Project name
 
@@ -18,9 +18,9 @@ Turn "turn left at the blue gate" into a route you can follow offline, and fix i
 
 | Field | Value |
 |---|---|
-| Application URL | **PENDING.** Intended: https://ghostroute-kiro.vercel.app (Vercel dashboard deploy not done yet). |
+| Application URL | https://ghostroute-kiro.vercel.app (live on Vercel; production checks in DEPLOYMENT-STATUS.md) |
 | API (live) | https://ghostroute-api.delealufejoel.workers.dev (Cloudflare Worker; `GET /api/health` returns `db: ok`) |
-| Repository URL | https://github.com/ometere123/ghostroute. **Currently private.** It must be public with a detectable open-source license before submission. This is an outstanding owner action. |
+| Repository URL | https://github.com/ometere123/ghostroute. **Currently private.** It must be made public with a detectable open-source license before submission. This is an outstanding owner action. |
 | Video URL | **PENDING.** Must be public on YouTube and under 3 minutes. |
 | Testing instructions / credentials | No login. Open the app, choose Create, paste the synthetic sample directions from DEMO-SCRIPT.md. |
 
@@ -64,11 +64,11 @@ Writing the product's non-negotiables as steering documents and as properties ke
 
 ## What's next
 
-Field validation on real routes with real travelers, a real author-notification channel, upgrading the remaining dependency majors, and deploying the web app.
+Field validation on real routes with real travelers, a real author-notification channel, upgrading the remaining dependency majors, and verifying and merging the review fixes held on branch `wip/review-fixes`.
 
 ## Built with
 
-TypeScript, React, Vite, Tailwind CSS, Workbox, idb (IndexedDB), Zod, Express, better-sqlite3, Hono, Cloudflare Workers, Cloudflare D1, Vercel (pending), OpenAI API (optional), MapLibre GL JS, OpenFreeMap, Vitest, fast-check, Playwright, axe-core, Kiro.
+TypeScript, React, Vite, Tailwind CSS, Workbox, idb (IndexedDB), Zod, Express, better-sqlite3, Hono, Cloudflare Workers, Cloudflare D1, Vercel, OpenAI API (optional), MapLibre GL JS, OpenFreeMap, Vitest, fast-check, Playwright, axe-core, Kiro.
 
 ## Third-party services and data
 
@@ -79,10 +79,11 @@ OpenAI API (optional AI compile), OpenFreeMap tiles with OpenMapTiles and OpenSt
 See [KIRO-USAGE.md](KIRO-USAGE.md), which separates what ran from what is only configured.
 
 - **Executed:** spec-driven development in the Kiro IDE (29 requirements, 41 correctness properties, 62 tasks in 9 workstreams, grown additively from 19 requirements and 31 properties); spec task execution in 38 dependency waves with parallel subagents; 38 Kiro-recorded property-test results, all passed; six steering docs whose rules shaped code (token redaction, GPS never confirms, fixed recovery text, no traveler coordinates in requests); one observed run of the typecheck-on-save hook.
-- **Configured, not yet shown running:** the post-task property-suite hook, four custom agents (`route-guardian`, `offline-sentinel`, `map-ux-inspector`, `release-guardian`), and a proposed MCP config for Playwright and Context7.
-- **Not used:** Kiro powers, Kiro CLI, Kiro Web.
+- **Custom agents:** `route-guardian` and `map-ux-inspector` each ran a read-only review (route-guardian: 0 blockers, 6 should-fix, 6 notes; map-ux-inspector, on 6 of 74 screenshots: 1 blocker for stale home screenshots, plus should-fix items). Fixes were started but interrupted; they are unverified and sit on branch `wip/review-fixes`, not on main and not deployed. `offline-sentinel` and `release-guardian` are configured but were not run.
+- **Configured, not shown running:** the post-task property-suite hook, and MCP (`.kiro/settings/mcp.json` with Playwright MCP and Context7, committed; not used for verification, so no MCP-assisted workflow is claimed).
+- **Not used:** Kiro powers (none installed), Kiro CLI, Kiro Web.
 - The optional AI compiler in the product uses the OpenAI API at runtime. Kiro was used only to build the project.
 
 ## Honest limitations
 
-No physical field validation. GPS is simulated in tests. No road routing. AI is optional and budget-capped. The Geographic map depends on the public OpenFreeMap instance. The Vercel deployment is pending.
+No physical field validation. GPS is simulated in tests. No road routing. AI is optional and budget-capped. The Geographic map depends on the public OpenFreeMap instance. Review fixes on `wip/review-fixes` are unverified and not deployed. The `home-*` screenshots are stale. The repository is private until the owner publishes it.
