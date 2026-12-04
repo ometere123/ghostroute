@@ -74,10 +74,24 @@ function nearest<T extends { span: Span }>(items: readonly T[], span: Span): T |
   return best;
 }
 
-/** Locate `needle` at or after `from`, else anywhere. -1 if absent. */
-function locate(text: string, needle: string, from: number): number {
-  const i = text.indexOf(needle, from);
-  return i >= 0 ? i : text.indexOf(needle);
+/** Text between a step and an adjacent recovery clause may only be whitespace or punctuation. */
+const CLAUSE_GAP = /^[\s.,;:!?\-\u2013\u2014]*$/;
+
+const quoteOf = (s: string): string => {
+  const flat = s.replace(/\s+/g, " ").trim();
+  return `"${flat.length > 120 ? `${flat.slice(0, 120)}\u2026` : flat}"`;
+};
+
+/**
+ * Locate a recovery text for a step: inside the step span, else the first occurrence after the step
+ * separated from it only by whitespace or punctuation (the immediately adjacent clause).
+ */
+function locateRecovery(text: string, rec: string, step: Span): Span | null {
+  const inside = text.indexOf(rec, step.start);
+  if (inside >= 0 && inside + rec.length <= step.end) return { start: inside, end: inside + rec.length };
+  const after = text.indexOf(rec, step.end);
+  if (after >= 0 && CLAUSE_GAP.test(text.slice(step.end, after))) return { start: after, end: after + rec.length };
+  return null;
 }
 
 /** Returns null when the output is unusable (not an object with steps, or no valid step survives). */
@@ -93,13 +107,23 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
     instruction: string;
     recovery?: string;
     landmarks: { id: string; span: Span; description: string; confidence: "High" | "Medium" | "Low" }[];
+    recoverySpan?: Span;
   }
+  /** Steps the model returned out of order: dropped, and the author is asked about each. */
+  const outOfOrder: { afterStepId: string; excerpt: string; start: number }[] = [];
   const steps: Step[] = [];
   let cursor = 0;
   for (const item of top.data.steps) {
     const p = StepItem.safeParse(item);
     const src = p.success ? p.data.sourceText.trim() : "";
-    const start = src.length > 0 ? locate(text, src, cursor) : -1;
+    // Monotonic: a step must start at or after the end of the previous kept step.
+    const start = src.length > 0 ? text.indexOf(src, cursor) : -1;
+    if (p.success && src.length > 0 && start < 0 && steps.length > 0 && text.includes(src)) {
+      const prev = steps[steps.length - 1] as Step;
+      outOfOrder.push({ afterStepId: prev.id, excerpt: src, start: text.indexOf(src) });
+      dropped++;
+      continue;
+    }
     if (!p.success || start < 0 || steps.length >= MAX_CHECKPOINTS) {
       dropped++;
       continue;
@@ -113,12 +137,19 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
       landmarks: [],
     };
     const rec = p.data.recoverySourceText?.trim();
-    if (rec && text.includes(rec)) step.recovery = clip(rec, MAX_INSTRUCTION_LENGTH);
-    else if (rec) dropped++;
+    if (rec) {
+      const rs = locateRecovery(text, rec, step.span);
+      if (rs) {
+        step.recovery = clip(rec, MAX_INSTRUCTION_LENGTH);
+        step.recoverySpan = rs;
+      } else dropped++;
+    }
     for (const lm of p.data.landmarks ?? []) {
       const lp = LandmarkItem.safeParse(lm);
       const lsrc = lp.success ? lp.data.sourceText.trim() : "";
-      const ls = lsrc.length > 0 ? locate(text, lsrc, start) : -1;
+      // A landmark must lie inside its own step span.
+      const found = lsrc.length > 0 ? text.indexOf(lsrc, start) : -1;
+      const ls = found >= 0 && found + lsrc.length <= step.span.end ? found : -1;
       if (!lp.success || ls < 0 || step.landmarks.length >= MAX_CUES_PER_CHECKPOINT) {
         dropped++;
         continue;
@@ -133,6 +164,17 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
     steps.push(step);
   }
   if (steps.length === 0) return null;
+  // An adjacent recovery clause must not run into another step.
+  for (const s of steps) {
+    if (s.recoverySpan === undefined) continue;
+    const rs = s.recoverySpan;
+    const inside = rs.start >= s.span.start && rs.end <= s.span.end;
+    if (!inside && steps.some((o) => o !== s && overlap(o.span, rs) > 0)) {
+      delete s.recovery;
+      delete s.recoverySpan;
+      dropped++;
+    }
+  }
 
   const checkpoints: CheckpointCandidate[] = steps.map((s) => ({
     id: s.id,
@@ -204,6 +246,35 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
   }
   const aiQuestions = generateClarificationQuestions([...ambiguities.values()]);
 
+  // Questions the AI path adds on its own (not ambiguities from the compiler).
+  const extraQuestions: ClarificationQuestion[] = [];
+  for (const o of outOfOrder) {
+    extraQuestions.push({
+      id: deterministicUuid("ai-question", `order:${o.start}:${o.excerpt.length}`),
+      text: clip(
+        `The AI read this step out of order and left it out: ${quoteOf(o.excerpt)}. Please add it where it belongs, or confirm it is not needed.`,
+        MAX_INSTRUCTION_LENGTH,
+      ),
+      targetType: "CHECKPOINT",
+      targetId: o.afterStepId,
+      status: "UNRESOLVED",
+    });
+  }
+  for (const s of steps) {
+    if (s.recovery === undefined) continue;
+    extraQuestions.push({
+      id: deterministicUuid("ai-question", `recovery:${s.id}`),
+      text: clip(
+        `The AI picked this as recovery advice for travelers who cannot find the landmark: ${quoteOf(s.recovery)}. Is that what you meant it to be? Confirm it, or write your own.`,
+        MAX_INSTRUCTION_LENGTH,
+      ),
+      targetType: "CHECKPOINT",
+      targetId: s.id,
+      status: "UNRESOLVED",
+      ...(s.recovery.length <= MAX_DESCRIPTION_LENGTH ? { proposedAnswers: [s.recovery] } : {}),
+    });
+  }
+
   // ---- deterministic questions are never removed; re-target them onto AI items by text position
   const det = compile({ text });
   const detCp = new Map((det.sourceMap?.checkpoints ?? []).map((c) => [c.id, c.span]));
@@ -219,6 +290,6 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
     return { ...q, targetType: "CHECKPOINT", targetId: (cp as { id: string }).id, status: "UNRESOLVED" };
   });
 
-  const draft = assembleDraft(checkpoints, landmarks, [...detQuestions, ...aiQuestions]);
+  const draft = assembleDraft(checkpoints, landmarks, [...detQuestions, ...aiQuestions, ...extraQuestions]);
   return { draft, dropped };
 }

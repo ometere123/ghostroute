@@ -45,6 +45,8 @@ export interface CompileResult {
   source: CompilerSource;
   /** Present when the AI or the server could not be used. */
   fallbackReason?: FallbackReason;
+  /** AI items the server discarded (not verbatim, out of order or outside their step). */
+  aiDroppedItems?: number;
 }
 
 export const COMPILER_SOURCE_LABELS: Record<CompilerSource, string> = {
@@ -90,7 +92,9 @@ export async function compileWithFallback(text: string, opts: CompileOptions = {
   }
   try {
     const res = await compileDirections(text, opts);
-    if (res.compiler === 'ai') return { draft: res.draft, source: 'ai' };
+    if (res.compiler === 'ai') {
+      return { draft: res.draft, source: 'ai', ...(res.aiDroppedItems ? { aiDroppedItems: res.aiDroppedItems } : {}) };
+    }
     return {
       draft: res.draft,
       source: 'server',

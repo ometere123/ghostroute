@@ -676,7 +676,7 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - Build `apps/web` and grep `dist` to confirm the `OPENAI_API_KEY` value and name are absent
     - _Requirements: 24.8, 29.4_
 
-- [ ] 62. Checkpoint — Approved additions verified
+- [-] 62. Checkpoint — Approved additions verified
   - Ensure `vitest --run` and `playwright test` exit with code 0 and record real counts
   - Commit and push the workstream to the GitHub repository
   - Ask the user if questions arise.

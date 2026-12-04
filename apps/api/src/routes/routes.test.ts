@@ -52,6 +52,34 @@ const sample = makeCheckpoints([
 
 const tokenFromShareUrl = (shareUrl: string) => new URL(shareUrl).searchParams.get("token") as string;
 
+describe("server-side clarification question gate", () => {
+  const q = (status: "UNRESOLVED" | "RESOLVED", answer?: string) => ({
+    id: uuid(900),
+    text: "Which gate?",
+    targetType: "CHECKPOINT" as const,
+    targetId: sample[0]?.id,
+    status,
+    ...(answer !== undefined ? { answer } : {}),
+  });
+
+  it("rejects create and publish with an unresolved question (422) and accepts resolved ones", async () => {
+    const { app } = setup();
+    const bad = await request(app).post("/api/routes").send({ name: "R", checkpoints: sample, clarificationQuestions: [q("UNRESOLVED")] });
+    expect(bad.status).toBe(422);
+    expect(JSON.stringify(bad.body)).toContain("UNRESOLVED_QUESTIONS");
+    const short = await request(app).post("/api/routes").send({ name: "R", checkpoints: sample, clarificationQuestions: [q("RESOLVED", "ab")] });
+    expect(short.status).toBe(422);
+    const ok = await request(app).post("/api/routes").send({ name: "R", checkpoints: sample, clarificationQuestions: [q("RESOLVED", "The blue one")] });
+    expect(ok.status).toBe(201);
+    const pub = await request(app)
+      .post(`/api/routes/${ok.body.routeId}/versions`)
+      .set("Authorization", `Bearer ${ok.body.token}`)
+      .send({ checkpoints: sample, clarificationQuestions: [q("UNRESOLVED")] });
+    expect(pub.status).toBe(422);
+    expect(JSON.stringify(pub.body)).toContain("UNRESOLVED_QUESTIONS");
+  });
+});
+
 describe("POST /api/routes", () => {
   it("creates a published route, returns tokens once and stores only hashes", async () => {
     const { app, raw } = setup();

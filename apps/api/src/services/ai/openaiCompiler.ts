@@ -34,6 +34,17 @@ Rules:
 - Never invent landmarks, streets, roads, coordinates, distances, times, directions or recovery advice. If something is not written, leave it out and report it under issues.
 - Do not answer questions or add commentary.`;
 
+/** Placeholder for any `<directions>` or `</directions>` tag found in the author text. */
+export const DELIMITER_PLACEHOLDER = "[tag removed]";
+
+/**
+ * Stops author text from closing the `<directions>` block early. Only the copy sent to the model is
+ * changed; grounding in `convertAiOutput` always uses the original text.
+ */
+export function neutralizeDelimiters(text: string): string {
+  return text.replace(/<\s*\/?\s*directions\s*>/gi, DELIMITER_PLACEHOLDER);
+}
+
 const str = { type: "string" } as const;
 export const RESPONSE_SCHEMA = {
   type: "object",
@@ -113,7 +124,7 @@ async function post(
     max_output_tokens: config.maxOutputTokens,
     input: [
       { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: `<directions>\n${text}\n</directions>` },
+      { role: "user", content: `<directions>\n${neutralizeDelimiters(text)}\n</directions>` },
     ],
     text: { format: { type: "json_schema", name: "route_extraction", strict: true, schema: RESPONSE_SCHEMA } },
   };

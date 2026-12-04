@@ -55,7 +55,7 @@ describe('GpsAssistPanel', () => {
     expect(r.getByTestId('gps-state').textContent).toBe('GPS is working');
     expect(r.getByTestId('gps-accuracy').textContent).toContain('8 m');
     expect(r.getByTestId('gps-distance').textContent).toContain('straight-line');
-    expect(r.getByTestId('gps-hint').textContent).toContain('You may be close — look for the blue gate');
+    expect(r.getByTestId('gps-hint').textContent).toContain('You are very close. Look for the blue gate');
     expect(r.queryByRole('button')).toBeNull(); // the panel itself has no way to confirm
   });
 
@@ -103,7 +103,7 @@ describe('JourneyScreen GPS assist', () => {
     fireEvent.click(toggle);
     await waitFor(() => expect(fake.activeWatchers()).toBe(1));
     act(() => fake.emit({ lat: 6.5, lng: 3.35, accuracy: 5 }));
-    await r.findByText(/You may be close/);
+    await r.findByText(/You are very close/);
     // standing on the anchor does not advance the journey
     expect(r.getByTestId('progress-text').textContent).toBe('0 of 3 confirmed');
     expect(r.getByTestId('checkpoint-instruction').textContent).toBe('Instruction number 1');

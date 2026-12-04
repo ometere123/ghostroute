@@ -15,22 +15,23 @@ import {
   getRecoveryText,
   type Checkpoint,
   type CreateRouteRequest,
-} from '@ghostroute/core';
-import { useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
-import { AdventureMap } from '../../components/illustrated/AdventureMap';
-import { Button, Card, Input } from '../../components/ui';
-import { describeAnchor } from './AnchorEditor';
-import { createPublisher, type PublishOutcome, type PublishedState } from '../publish/publishRoute';
-import { saveAuthorCredential } from '../../store/authorCredentials';
-import { useDraft } from '../../store/draftStore';
-import { ensureDraftId, getCurrentDraftId, releaseDraftId } from '../../store/DraftAutosave';
-import { useOnlineStatus } from '../../hooks/useOnlineStatus';
-import { saveDraft, setDraftStatus } from '../../idb/drafts';
-import { enqueuePublication } from '../../idb/publishQueue';
-import { refreshSyncCounts, syncPublications } from '../../idb/syncManager';
+} from "@ghostroute/core";
+import { useRef, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router";
+import { AdventureMap } from "../../components/illustrated/AdventureMap";
+import { Button, Card, Input } from "../../components/ui";
+import { describeAnchor } from "./AnchorEditor";
+import { createPublisher, type PublishOutcome, type PublishedState } from "../publish/publishRoute";
+import { saveAuthorCredential } from "../../store/authorCredentials";
+import { useDraft } from "../../store/draftStore";
+import { ensureDraftId, getCurrentDraftId, releaseDraftId } from "../../store/DraftAutosave";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus";
+import { saveDraft, setDraftStatus } from "../../idb/drafts";
+import { enqueuePublication } from "../../idb/publishQueue";
+import { refreshSyncCounts, syncPublications } from "../../idb/syncManager";
 
-export const AUTHOR_PREVIEW_LABEL = 'Author preview — travelers only see one step at a time and confirm each';
+export const AUTHOR_PREVIEW_LABEL =
+  "Author preview — travelers only see one step at a time and confirm each";
 
 export function PreviewMode() {
   const { state, checkpoints, gate, setRouteName, reset } = useDraft();
@@ -41,7 +42,7 @@ export function PreviewMode() {
   const leaving = useRef(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [publishing, setPublishing] = useState(false);
-  const [failure, setFailure] = useState<Exclude<PublishOutcome, { kind: 'success' }> | null>(null);
+  const [failure, setFailure] = useState<Exclude<PublishOutcome, { kind: "success" }> | null>(null);
   const [queueError, setQueueError] = useState<string | null>(null);
   const online = useOnlineStatus();
 
@@ -52,15 +53,20 @@ export function PreviewMode() {
   const total = steps.length;
   const current = steps[Math.min(stepIndex, total - 1)];
   const routeName = state.routeName.trim();
+  const clarificationQuestions = state.draft.clarificationQuestions;
   const canPublish = gate.canPublish && routeName.length > 0;
 
   const onPublish = async () => {
     if (!canPublish || publishing) return;
     setPublishing(true);
     setFailure(null);
-    const req: CreateRouteRequest = { name: routeName, checkpoints: checkpoints as Checkpoint[] };
+    const req: CreateRouteRequest = {
+      name: routeName,
+      checkpoints: checkpoints as Checkpoint[],
+      clarificationQuestions,
+    };
     const outcome = await publisher.current.publish(req);
-    if (outcome.kind !== 'success') {
+    if (outcome.kind !== "success") {
       setFailure(outcome);
       setPublishing(false);
       return;
@@ -69,37 +75,56 @@ export function PreviewMode() {
     const createdAt = new Date().toISOString();
     let savedOnDevice = true;
     try {
-      await saveAuthorCredential({ routeId, authorToken: token, shareUrl, routeName, version, createdAt });
+      await saveAuthorCredential({
+        routeId,
+        authorToken: token,
+        shareUrl,
+        routeName,
+        version,
+        createdAt,
+      });
     } catch {
       savedOnDevice = false; // the success page tells the author to save the token by hand
     }
-    const published: PublishedState = { routeId, version, routeName, authorToken: token, shareUrl, createdAt, savedOnDevice };
+    const published: PublishedState = {
+      routeId,
+      version,
+      routeName,
+      authorToken: token,
+      shareUrl,
+      createdAt,
+      savedOnDevice,
+    };
     const draftId = getCurrentDraftId();
-    if (draftId) void setDraftStatus(draftId, 'published').catch(() => undefined);
+    if (draftId) void setDraftStatus(draftId, "published").catch(() => undefined);
     leaving.current = true;
-    navigate('/create/published', { state: published, replace: true });
+    navigate("/create/published", { state: published, replace: true });
     reset();
   };
 
   // Offline publishing: only a draft that passes the gate locally can be queued (Requirement 27.3).
-  const canQueue = canPublish && (!online || failure?.kind === 'offline');
+  const canQueue = canPublish && (!online || failure?.kind === "offline");
   const onQueue = async () => {
     if (!canQueue || publishing) return;
     setQueueError(null);
     try {
       const draftId = ensureDraftId();
-      const req: CreateRouteRequest = { name: routeName, checkpoints: checkpoints as Checkpoint[] };
-      await saveDraft(draftId, state, undefined, 'queued');
+      const req: CreateRouteRequest = {
+        name: routeName,
+        checkpoints: checkpoints as Checkpoint[],
+        clarificationQuestions,
+      };
+      await saveDraft(draftId, state, undefined, "queued");
       await enqueuePublication(draftId, req);
       await refreshSyncCounts();
       releaseDraftId();
       leaving.current = true;
       reset();
-      navigate('/create', { replace: true });
+      navigate("/create", { replace: true });
       // If the connection is actually fine (a one-off failure), this publishes right away.
       void syncPublications();
     } catch {
-      setQueueError('Could not save this to the queue on your device. Your draft is still here.');
+      setQueueError("Could not save this to the queue on your device. Your draft is still here.");
     }
   };
 
@@ -114,7 +139,7 @@ export function PreviewMode() {
         routeId="preview"
         checkpoints={steps}
         currentIndex={current ? current.index : 0}
-        routeName={routeName || 'Your route'}
+        routeName={routeName || "Your route"}
         className="mb-4 w-full"
       />
 
@@ -146,10 +171,17 @@ export function PreviewMode() {
             </p>
           </section>
           <div className="mt-4 flex gap-3">
-            <Button variant="secondary" disabled={current.index === 0} onClick={() => setStepIndex(current.index - 1)}>
+            <Button
+              variant="secondary"
+              disabled={current.index === 0}
+              onClick={() => setStepIndex(current.index - 1)}
+            >
               Previous
             </Button>
-            <Button disabled={current.index >= total - 1} onClick={() => setStepIndex(current.index + 1)}>
+            <Button
+              disabled={current.index >= total - 1}
+              onClick={() => setStepIndex(current.index + 1)}
+            >
               Next
             </Button>
           </div>
@@ -166,7 +198,7 @@ export function PreviewMode() {
               <button
                 type="button"
                 onClick={() => setStepIndex(s.index)}
-                aria-current={current && s.index === current.index ? 'step' : undefined}
+                aria-current={current && s.index === current.index ? "step" : undefined}
                 className="min-h-touch w-full rounded-md border-2 border-inkCharcoal bg-paper p-3 text-left text-inkCharcoal focus-visible:outline-none focus-visible:shadow-focus"
               >
                 <span className="font-bold">{s.index + 1}. </span>
@@ -189,7 +221,10 @@ export function PreviewMode() {
           autoComplete="off"
         />
         {!gate.canPublish ? (
-          <div role="alert" className="rounded-md border-2 border-coral-ink bg-paper p-3 text-inkCharcoal">
+          <div
+            role="alert"
+            className="rounded-md border-2 border-coral-ink bg-paper p-3 text-inkCharcoal"
+          >
             <p className="font-semibold">{gate.summary}</p>
             <Link to="/create/edit" className="font-semibold underline underline-offset-4">
               Back to editing
@@ -201,8 +236,8 @@ export function PreviewMode() {
 
         {canQueue ? (
           <p className="text-inkCharcoal" data-testid="queue-hint">
-            No connection to the GhostRoute server. You can keep this draft and publish it automatically when you are
-            back online. Nothing is shared until then.
+            No connection to the GhostRoute server. You can keep this draft and publish it
+            automatically when you are back online. Nothing is shared until then.
           </p>
         ) : null}
         {queueError ? (
@@ -213,23 +248,31 @@ export function PreviewMode() {
         ) : null}
 
         {failure ? (
-          <div role="alert" className="rounded-md border-2 border-coral-ink bg-paper p-3 text-inkCharcoal">
+          <div
+            role="alert"
+            className="rounded-md border-2 border-coral-ink bg-paper p-3 text-inkCharcoal"
+          >
             <p className="font-semibold">{failure.message}</p>
-            {failure.kind === 'blocked' && failure.details.length > 0 ? (
+            {failure.kind === "blocked" && failure.details.length > 0 ? (
               <ul className="mt-2 list-disc pl-6">
                 {failure.details.map((d, i) => (
                   <li key={i}>{d}</li>
                 ))}
               </ul>
             ) : null}
-            {failure.kind === 'already-published' && failure.routeId ? (
+            {failure.kind === "already-published" && failure.routeId ? (
               <p className="mt-2">Route id: {failure.routeId}</p>
             ) : null}
           </div>
         ) : null}
 
         <div className="flex flex-wrap gap-3">
-          <Button size="lg" disabled={!canPublish} loading={publishing} onClick={() => void onPublish()}>
+          <Button
+            size="lg"
+            disabled={!canPublish}
+            loading={publishing}
+            onClick={() => void onPublish()}
+          >
             Publish route
           </Button>
           {canQueue ? (

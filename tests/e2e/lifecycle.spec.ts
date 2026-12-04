@@ -191,7 +191,7 @@ test('author publishes, traveler follows offline and reports, author corrects, t
     await traveler.getByRole('dialog').getByRole('button', { name: 'Download and restart' }).click();
     await traveler.waitForURL(`**/route/${routeId}`);
     await expect(traveler.getByTestId('start-panel')).toBeVisible();
-    await expect(traveler.getByTestId('provenance')).toContainText('version 2');
+    await expect(traveler.getByTestId('provenance')).toContainText('Version 2');
     await traveler.getByRole('button', { name: 'Start' }).click();
     await confirmCheckpoints(traveler, 1);
     await expect(traveler.getByTestId('checkpoint-instruction')).toHaveText(CORRECTED_TEXT);

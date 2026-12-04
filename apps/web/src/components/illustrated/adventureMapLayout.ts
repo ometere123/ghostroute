@@ -6,7 +6,10 @@
 import type { LandmarkKind } from './IllustratedLandmark';
 
 export const MAP_WIDTH = 800;
+/** Narrow containers get a 2-column map so the whole route fits without sideways scrolling. */
+export const COMPACT_MAP_WIDTH = 400;
 const PER_ROW = 4;
+const COMPACT_PER_ROW = 2;
 const ROW_HEIGHT = 185;
 const TOP = 170;
 const BOTTOM = 135;
@@ -16,8 +19,11 @@ export interface Point {
   y: number;
 }
 
+/** Scenery only. Never a building or stall, so it cannot be mistaken for a checkpoint landmark. */
+export type DecorKind = Extract<LandmarkKind, 'tree' | 'pumpkin'> | 'pond';
+
 export interface DecorItem extends Point {
-  kind: LandmarkKind | 'pond';
+  kind: DecorKind;
   size: number;
 }
 
@@ -58,21 +64,23 @@ function dist(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-export function computeLayout(seed: string, count: number): MapLayout {
+export function computeLayout(seed: string, count: number, compact = false): MapLayout {
+  const MAP_W = compact ? COMPACT_MAP_WIDTH : MAP_WIDTH;
+  const PER = compact ? COMPACT_PER_ROW : PER_ROW;
   const n = Math.max(1, Math.floor(count));
   const rng = makeRng(seed);
-  const rows = Math.ceil(n / PER_ROW);
-  const cols = Math.min(n, PER_ROW);
+  const rows = Math.ceil(n / PER);
+  const cols = Math.min(n, PER);
   const height = TOP + (rows - 1) * ROW_HEIGHT + BOTTOM;
 
   const nodes: Point[] = [];
   for (let i = 0; i < n; i++) {
-    const row = Math.floor(i / PER_ROW);
-    const c = i % PER_ROW;
+    const row = Math.floor(i / PER);
+    const c = i % PER;
     const col = row % 2 === 0 ? c : cols - 1 - c;
-    const baseX = cols === 1 ? MAP_WIDTH / 2 : 100 + (col * 600) / (cols - 1);
+    const baseX = cols === 1 ? MAP_W / 2 : compact ? 90 + (col * 200) / (cols - 1) : 100 + (col * 600) / (cols - 1);
     nodes.push({
-      x: r1(baseX + (rng() - 0.5) * 50),
+      x: r1(baseX + (rng() - 0.5) * (compact ? 24 : 50)),
       y: r1(TOP + row * ROW_HEIGHT + (rng() - 0.5) * 36),
     });
   }
@@ -82,7 +90,7 @@ export function computeLayout(seed: string, count: number): MapLayout {
   for (let i = 0; i < n - 1; i++) {
     const p = nodes[i] as Point;
     const q = nodes[i + 1] as Point;
-    const sameRow = Math.floor(i / PER_ROW) === Math.floor((i + 1) / PER_ROW);
+    const sameRow = Math.floor(i / PER) === Math.floor((i + 1) / PER);
     let c1: Point;
     let c2: Point;
     if (sameRow) {
@@ -90,7 +98,7 @@ export function computeLayout(seed: string, count: number): MapLayout {
       c1 = { x: p.x + (q.x - p.x) * 0.4, y: p.y + w };
       c2 = { x: p.x + (q.x - p.x) * 0.6, y: q.y - w };
     } else {
-      const side = Math.floor(i / PER_ROW) % 2 === 0 ? 1 : -1;
+      const side = Math.floor(i / PER) % 2 === 0 ? 1 : -1;
       const bulge = 80 + rng() * 30;
       c1 = { x: p.x + side * bulge, y: p.y + (q.y - p.y) * 0.15 };
       c2 = { x: q.x + side * bulge, y: q.y - (q.y - p.y) * 0.15 };
@@ -115,15 +123,13 @@ export function computeLayout(seed: string, count: number): MapLayout {
   });
 
   const decor: DecorItem[] = [];
-  const kinds: Array<LandmarkKind | 'pond'> = [
-    'tree', 'tree', 'tree', 'building', 'kiosk', 'church', 'mosque', 'pumpkin', 'pond', 'tree',
-  ];
+  const kinds: DecorKind[] = ['tree', 'tree', 'tree', 'pumpkin', 'pond', 'tree'];
   const wanted = rows * 6 + 4;
   for (let attempt = 0; attempt < wanted * 12 && decor.length < wanted; attempt++) {
-    const cand: Point = { x: 30 + rng() * (MAP_WIDTH - 60), y: 30 + rng() * (height - 60) };
-    const kind = kinds[Math.floor(rng() * kinds.length)] as LandmarkKind | 'pond';
+    const cand: Point = { x: 30 + rng() * (MAP_W - 60), y: 30 + rng() * (height - 60) };
+    const kind = kinds[Math.floor(rng() * kinds.length)] as DecorKind;
     const size = kind === 'pond' ? 70 : 34 + Math.floor(rng() * 14);
-    if (cand.x > 680 && cand.y < 95) continue;
+    if (cand.x > MAP_W - 120 && cand.y < 95) continue;
     if (blockers.some((b) => dist(b, cand) < 62)) continue;
     if (decor.some((d) => dist(d, cand) < 52)) continue;
     decor.push({ x: r1(cand.x), y: r1(cand.y), kind, size });
@@ -132,12 +138,12 @@ export function computeLayout(seed: string, count: number): MapLayout {
   const grass: MapLayout['grass'] = [];
   for (let g = 0; g < rows * 3 + 2; g++) {
     grass.push({
-      x: r1(rng() * MAP_WIDTH),
+      x: r1(rng() * MAP_W),
       y: r1(rng() * height),
       rx: r1(60 + rng() * 80),
       ry: r1(24 + rng() * 30),
     });
   }
 
-  return { width: MAP_WIDTH, height, nodes, segments, decor, grass };
+  return { width: MAP_W, height, nodes, segments, decor, grass };
 }

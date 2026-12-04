@@ -72,6 +72,8 @@ export interface DraftState {
   draft: RouteDraft | null;
   source: CompilerSource | null;
   fallbackReason: FallbackReason | null;
+  /** Count of AI items the server dropped from this draft. Absent for other sources. */
+  aiDroppedItems?: number;
 }
 
 export const initialDraftState: DraftState = {
@@ -81,6 +83,12 @@ export const initialDraftState: DraftState = {
   source: null,
   fallbackReason: null,
 };
+
+function withoutAiDropped(state: DraftState): DraftState {
+  const { aiDroppedItems: _unused, ...rest } = state;
+  void _unused;
+  return rest;
+}
 
 export type CheckpointOp =
   | { type: 'ADD'; checkpoint: Checkpoint; atIndex?: number }
@@ -161,10 +169,11 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
       return { ...state, routeName: action.name.slice(0, MAX_NAME_LENGTH) };
     case 'SET_COMPILED':
       return {
-        ...state,
+        ...withoutAiDropped(state),
         draft: action.result.draft,
         source: action.result.source,
         fallbackReason: action.result.fallbackReason ?? null,
+        ...(action.result.aiDroppedItems ? { aiDroppedItems: action.result.aiDroppedItems } : {}),
       };
     case 'RESOLVE_QUESTION':
       return applyResolveQuestion(state, action.questionId, action.answer).state;
@@ -187,6 +196,7 @@ export interface SerializedDraft {
   draft: RouteDraft | null;
   source: CompilerSource | null;
   fallbackReason: FallbackReason | null;
+  aiDroppedItems?: number;
 }
 
 export function serializeDraftState(state: DraftState): SerializedDraft {
@@ -218,6 +228,7 @@ export function hydrateDraftState(raw: unknown): DraftState | null {
     draft,
     source: source as CompilerSource | null,
     fallbackReason: reason as FallbackReason | null,
+    ...(typeof r['aiDroppedItems'] === 'number' && r['aiDroppedItems'] > 0 ? { aiDroppedItems: r['aiDroppedItems'] } : {}),
   };
 }
 

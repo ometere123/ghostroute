@@ -1,5 +1,5 @@
 import type { Checkpoint } from '@ghostroute/core';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GhostShape } from './GhostCheckpoint';
 import { LANDMARK_KIND_LABELS, LandmarkShape, landmarkKindFromText } from './IllustratedLandmark';
 import { RouteMapNode, NODE_LABELS, type RouteMapNodeKind } from './RouteMapNode';
@@ -13,6 +13,9 @@ export type MapCheckpointStatus = 'pending' | 'confirmed' | 'current' | 'uncerta
 export type MapCheckpoint = Pick<Checkpoint, 'id'> & {
   landmarkCues: ReadonlyArray<{ description: string }>;
 };
+
+/** Below this container width the map switches to the 2-column compact layout. */
+const COMPACT_BELOW_PX = 480;
 
 export const MAP_CAPTION =
   'Schematic only: not to scale. It shows the order of checkpoints, not real streets or distances.';
@@ -103,7 +106,23 @@ export function AdventureMap({
   const visibleCount =
     hideFuture && currentIndex !== undefined ? Math.min(total, Math.max(0, currentIndex) + 1) : total;
   const items = checkpoints.slice(0, visibleCount);
-  const layout = computeLayout(routeId, Math.max(1, items.length));
+  // Narrow containers (phones) get a 2-column layout that fits the whole route without sideways scrolling.
+  const regionRef = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const region = regionRef.current;
+    if (!region) return undefined;
+    const measure = () => {
+      const w = region.clientWidth;
+      if (w > 0) setCompact(w < COMPACT_BELOW_PX);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(region);
+    return () => ro.disconnect();
+  }, []);
+  const layout = computeLayout(routeId, Math.max(1, items.length), compact);
   const states = items.map((_, i) => deriveStatus(i, statuses, currentIndex));
   const isTravelled = (i: number): boolean => states[i] === 'confirmed' || (currentIndex !== undefined && i < currentIndex);
   const segmentCount = Math.max(0, items.length - 1);
@@ -118,7 +137,6 @@ export function AdventureMap({
     prevTravelled.current = travelledCount;
   }, [travelledCount]);
   // On narrow screens the map scrolls sideways inside its own region. Keep the current checkpoint in view.
-  const regionRef = useRef<HTMLDivElement>(null);
   const focusIndex = currentIndex === undefined ? -1 : Math.min(Math.max(0, currentIndex), items.length - 1);
   useEffect(() => {
     const region = regionRef.current;
@@ -128,7 +146,7 @@ export function AdventureMap({
     const x = (node.x / layout.width) * svg.getBoundingClientRect().width;
     region.scrollLeft = Math.max(0, x - region.clientWidth / 2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusIndex, routeId]);
+  }, [focusIndex, routeId, compact]);
   const ghostCount = states.filter((s) => s === 'uncertain' || s === 'reported').length;
 
   const label =
@@ -158,7 +176,7 @@ export function AdventureMap({
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           preserveAspectRatio="xMidYMin meet"
           className="block h-auto w-full"
-          style={{ minWidth: 640 }}
+          style={compact ? undefined : { minWidth: 640 }}
           data-testid="adventure-map-svg"
         >
           <rect width={layout.width} height={layout.height} className="fill-warmCream" />
@@ -166,11 +184,12 @@ export function AdventureMap({
             <ellipse key={`g${i}`} cx={g.x} cy={g.y} rx={g.rx} ry={g.ry} className="fill-leafGreen" opacity={0.16} />
           ))}
 
+          <g aria-hidden="true" data-testid="map-decor">
           {layout.decor.map((d, i) => (
             <g
               key={`d${i}`}
               transform={`translate(${d.x - d.size / 2} ${d.y - d.size / 2}) scale(${d.size / 48})`}
-              opacity={0.92}
+              opacity={0.4}
             >
               {d.kind === 'pond' ? (
                 <g>
@@ -182,6 +201,7 @@ export function AdventureMap({
               )}
             </g>
           ))}
+          </g>
 
           <g fill="none" strokeLinecap="round">
             {layout.segments.slice(0, Math.max(0, items.length - 1)).map((d, i) => (
@@ -212,7 +232,7 @@ export function AdventureMap({
             })}
           </g>
 
-          <g transform="translate(732 10)">
+          <g transform={`translate(${layout.width - 68} 10)`}>
             <g transform="scale(0.8)" aria-hidden="true">
               <CompassRoseShape />
             </g>

@@ -53,7 +53,7 @@ describe('JourneyScreen', () => {
   it('shows one checkpoint at a time, persists each step, and resumes after a reload', async () => {
     await saveRoute(snapshot(), { serverCheckedAt: '2025-01-02T08:00:00.000Z' });
     const first = render(screen());
-    expect((await first.findByTestId('provenance')).textContent).toContain('version 1');
+    expect((await first.findByTestId('provenance')).textContent).toContain('Version 1');
     fireEvent.click(await first.findByRole('button', { name: 'Start' }));
 
     expect((await first.findByTestId('checkpoint-instruction')).textContent).toBe('Instruction number 1');
@@ -135,7 +135,7 @@ describe('JourneyScreen', () => {
     expect(stored?.snapshot.checkpoints).toHaveLength(3);
     const resumed = render(screen());
     expect((await resumed.findByTestId('checkpoint-instruction')).textContent).toBe('Instruction number 2');
-    expect(resumed.getByTestId('provenance').textContent).toContain('version 1');
+    expect(resumed.getByTestId('provenance').textContent).toContain('Version 1');
     expect((await getJourney(ROUTE_ID))?.routeVersion).toBe(1);
   });
 

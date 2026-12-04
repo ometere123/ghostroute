@@ -57,7 +57,9 @@ interface JourneyIdentity {
 
 function formatSavedAt(iso: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
+  return Number.isNaN(d.getTime())
+    ? iso
+    : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
 }
 
 export function JourneyScreen() {
@@ -321,7 +323,7 @@ export function JourneyScreen() {
 
   const provenance = (
     <p className="text-base text-inkCharcoal" data-testid="provenance">
-      {snapshot.name} · version {snapshot.version} · saved on this device at {formatSavedAt(saved.savedAt)}
+      Version {snapshot.version} · saved on this device {formatSavedAt(saved.savedAt)}
     </p>
   );
 
@@ -478,7 +480,7 @@ export function JourneyScreen() {
           ) : null}
 
           <div className="mt-4">
-            <Button variant="secondary" onClick={() => setReportOpen(true)}>
+            <Button variant="secondary" className="min-h-[44px]" onClick={() => setReportOpen(true)}>
               Report a problem
             </Button>
           </div>
