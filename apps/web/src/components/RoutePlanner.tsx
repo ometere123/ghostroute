@@ -20,7 +20,7 @@
 // Coordinates live in component state only. Nothing here stores or logs them.
 import { formatStraightLineDistance, haversineMeters } from '@ghostroute/core';
 import type { GeoPlaceCandidate, GeoRouteResponse } from '@ghostroute/core';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { geoFailureMessage, geoRoute, isUnavailableBody, type GeoClient, type GeoPoint } from '../api/geoClient';
 import type { GeoFix } from '../geo/geolocationService';
 import { LocationConsent } from './LocationConsent';
@@ -59,7 +59,18 @@ export type PlannerOutcome =
   | { kind: 'no-route'; mode: PlanMode }
   | { kind: 'failure'; code: string; message: string; mode: PlanMode };
 
+export interface PlannerPreview {
+  route: PlannedRoute;
+  mode: PlanMode;
+  origin: LatLng;
+  destination: LatLng;
+}
+
 export interface RoutePlannerProps {
+  /** Origin to start with (for example from "Plan a route from here"). Never read from the URL. */
+  initialOrigin?: PlannerPlace | null;
+  /** Called with the route for the current origin, destination and mode, or null when there is none. */
+  onPreviewRoute?(p: PlannerPreview | null): void;
   mapPin?: LatLng | null;
   onRequestMapPin?(): void;
   onPreview?(candidate: GeoPlaceCandidate): void;
@@ -145,6 +156,8 @@ function PinsConnector({ a, b }: { a: PlannerPlace; b: PlannerPlace }) {
 }
 
 export function RoutePlanner({
+  initialOrigin = null,
+  onPreviewRoute,
   mapPin = null,
   onRequestMapPin,
   onPreview,
@@ -154,16 +167,31 @@ export function RoutePlanner({
   search,
   offline,
 }: RoutePlannerProps) {
-  const [origin, setOrigin] = useState<PlannerPlace | null>(null);
+  const [origin, setOrigin] = useState<PlannerPlace | null>(initialOrigin);
   const [destination, setDestination] = useState<PlannerPlace | null>(null);
   const [editing, setEditing] = useState<Slot | null>(null);
   const [outcome, setOutcome] = useState<PlannerOutcome>({ kind: 'idle' });
-  const [consented, setConsented] = useState(false);
+  const [consented, setConsented] = useState(initialOrigin?.source === 'device');
+  // Sequence id + AbortController: any change of origin, destination or mode invalidates the request in flight.
+  const seq = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const invalidate = () => {
+    seq.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+  };
+  // The tuple (origin, destination, mode) a result was computed for. Convert only while it still matches.
+  const [resultKey, setResultKey] = useState<string | null>(null);
+  const keyOf = (o: PlannerPlace | null, d: PlannerPlace | null, mode: PlanMode) =>
+    o && d ? `${o.lat},${o.lng}|${d.lat},${d.lng}|${mode}` : null;
 
   // A new place makes any earlier answer wrong for the new pair.
   useEffect(() => {
+    invalidate();
     setOutcome({ kind: 'idle' });
+    setResultKey(null);
   }, [origin, destination]);
+  useEffect(() => () => invalidate(), []);
 
   const setPlace = (slot: Slot, p: PlannerPlace) => {
     if (slot === 'origin') setOrigin(p);
@@ -177,21 +205,33 @@ export function RoutePlanner({
 
   const request = async (mode: PlanMode) => {
     if (!origin || !destination) return;
+    invalidate();
+    const mine = seq.current;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const key = keyOf(origin, destination, mode);
+    setResultKey(null);
     setOutcome({ kind: 'loading', mode });
     const includesDevicePosition = origin.source === 'device' || destination.source === 'device';
-    const r = await route({
-      mode,
-      waypoints: [
-        { lat: origin.lat, lng: origin.lng },
-        { lat: destination.lat, lng: destination.lng },
-      ],
-      ...(includesDevicePosition ? { includesDevicePosition: true, consent: consented } : {}),
-    });
+    const r = await route(
+      {
+        mode,
+        waypoints: [
+          { lat: origin.lat, lng: origin.lng },
+          { lat: destination.lat, lng: destination.lng },
+        ],
+        ...(includesDevicePosition ? { includesDevicePosition: true, consent: consented } : {}),
+      },
+      controller.signal,
+    );
+    // A newer request, or a changed origin, destination or mode, made this answer stale: drop it.
+    if (mine !== seq.current || controller.signal.aborted) return;
     if (r.state === 'ok') {
       if (isUnavailableBody(r.data)) {
         setOutcome({ kind: 'failure', code: 'no-key', mode, message: geoFailureMessage('no-key') });
       } else if ('route' in r.data && r.data.route) {
         setOutcome({ kind: 'route', mode, route: r.data.route });
+        setResultKey(key);
       } else {
         setOutcome({ kind: 'no-route', mode });
       }
@@ -204,6 +244,22 @@ export function RoutePlanner({
 
   const both = origin && destination ? { origin, destination } : null;
   const maneuverCount = outcome.kind === 'route' ? outcome.route.legs.reduce((n, l) => n + l.steps.length, 0) : 0;
+  const routeIsCurrent = outcome.kind === 'route' && resultKey !== null && resultKey === keyOf(origin, destination, outcome.mode);
+  const loading = outcome.kind === 'loading';
+  const previewRoute = routeIsCurrent && outcome.kind === 'route' ? outcome.route : null;
+  const previewMode = outcome.kind === 'route' ? outcome.mode : null;
+  const onPreviewRef = useRef(onPreviewRoute);
+  onPreviewRef.current = onPreviewRoute;
+  useEffect(() => {
+    if (previewRoute && previewMode && origin && destination) {
+      onPreviewRef.current?.({
+        route: previewRoute,
+        mode: previewMode,
+        origin: { lat: origin.lat, lng: origin.lng },
+        destination: { lat: destination.lat, lng: destination.lng },
+      });
+    } else onPreviewRef.current?.(null);
+  }, [previewRoute, previewMode, origin, destination]);
   const showPins = outcome.kind === 'failure' && both !== null;
 
   const panel = (slot: Slot) => (
@@ -305,7 +361,7 @@ export function RoutePlanner({
         ) : null}
         {showPins && both ? <PinsConnector a={both.origin} b={both.destination} /> : null}
 
-        {outcome.kind === 'route' && both ? (
+        {outcome.kind === 'route' && both && routeIsCurrent ? (
           <Card tone="cream" data-testid="route-result">
             <Badge status="info">{outcome.mode === 'walk' ? 'Walking' : 'Driving'}</Badge>
             <p className="mb-1 mt-2 text-lg font-bold">
@@ -326,8 +382,11 @@ export function RoutePlanner({
             <Button
               size="lg"
               className="mt-3"
-              disabled={maneuverCount === 0}
-              onClick={() => onTurnIntoGhostRoute({ route: outcome.route, mode: outcome.mode })}
+              disabled={maneuverCount === 0 || loading || !routeIsCurrent}
+              onClick={() => {
+                if (!routeIsCurrent || loading) return;
+                onTurnIntoGhostRoute({ route: outcome.route, mode: outcome.mode });
+              }}
             >
               Turn into a GhostRoute
             </Button>

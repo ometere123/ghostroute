@@ -179,7 +179,7 @@ async function travelerWithRoutedPath(browser: Browser, baseURL: string): Promis
   return { ctx, page, route };
 }
 
-async function savedRoutedPath(page: Page): Promise<{ points: number; anchors: number } | null> {
+async function savedRoutedPath(page: Page): Promise<{ points: number; allAnchored: boolean } | null> {
   return page.evaluate(
     () =>
       new Promise((resolve) => {
@@ -190,7 +190,7 @@ async function savedRoutedPath(page: Page): Promise<{ points: number; anchors: n
           r.onsuccess = () => {
             db.close();
             const snap = r.result[0]?.snapshot;
-            resolve(snap?.routedPath ? { points: snap.routedPath.geometry.length, anchors: snap.checkpoints.filter((c: any) => c.anchor).length } : null);
+            resolve(snap?.routedPath ? { points: snap.routedPath.geometry.length, allAnchored: snap.checkpoints.length > 0 && snap.checkpoints.every((c: any) => c.anchor) } : null);
           };
         };
       }),
@@ -202,7 +202,7 @@ test.describe('Offline with a saved routedPath', () => {
     const t = await travelerWithRoutedPath(browser, baseOf(info));
     try {
       const { page } = t;
-      expect(await savedRoutedPath(page)).toEqual({ points: 2, anchors: 3 });
+      expect(await savedRoutedPath(page)).toEqual({ points: 2, allAnchored: true });
 
       await t.ctx.setOffline(true);
       await page.reload();
@@ -226,7 +226,7 @@ test.describe('Offline with a saved routedPath', () => {
       // Navigation still works with no network, and the saved path is still in the snapshot.
       await page.getByRole('button', { name: "I'm here" }).click();
       await expect(page.getByTestId('checkpoint-card').getByText('Checkpoint 2 of')).toBeVisible();
-      expect(await savedRoutedPath(page)).toEqual({ points: 2, anchors: 3 });
+      expect(await savedRoutedPath(page)).toEqual({ points: 2, allAnchored: true });
     } finally {
       await t.ctx.close();
     }
@@ -246,6 +246,7 @@ test.describe('Offline with a saved routedPath', () => {
       // Place search lives in the planner (/plan). Loaded cold while offline, it is served the shell.
       await page.goto('/plan');
       await expect(page.getByRole('heading', { level: 1, name: 'Plan a route' })).toBeVisible();
+      await page.getByRole('button', { name: 'Set origin' }).click();
       await expect(page.getByText('You are offline, so search is paused.').first()).toBeVisible();
     } finally {
       await t.ctx.close();

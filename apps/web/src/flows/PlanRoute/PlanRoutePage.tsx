@@ -5,12 +5,14 @@
 // Route_Editor (/create/edit). Landmark cues stay empty, so the Publish Gate blocks until the author adds them.
 // The provider path is handed over with `setRoutedPath` when the draft store has it; the path is the author's to keep.
 import type { RoutedPath } from '@ghostroute/core';
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { HomeMap } from '../../components/HomeMap';
 import type { LatLng } from '../../components/maps/types';
-import { RoutePlanner, type PlannedRoute, type PlanMode, type RoutePlannerProps } from '../../components/RoutePlanner';
+import { RoutePlanner, type PlannedRoute, type PlannerPreview, type PlanMode, type RoutePlannerProps } from '../../components/RoutePlanner';
 import { useDraft } from '../../store/draftStore';
+import { parsePlanOrigin } from './planOrigin';
+import { RoutePreviewMap } from './RoutePreviewMap';
 import { toGeoDraft } from './toGeoDraft';
 
 export const EDITOR_PATH = '/create/edit';
@@ -27,6 +29,10 @@ export interface PlanRoutePageProps {
 
 export function PlanRoutePage({ route, search, offline, now = () => new Date() }: PlanRoutePageProps = {}) {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Origin from "Plan a route from here" arrives in router state only. A reload has no state: empty origin.
+  const initialOrigin = useMemo(() => parsePlanOrigin(location.state), [location.state]);
+  const [preview, setPreview] = useState<PlannerPreview | null>(null);
   const draft: DraftWithPath = useDraft();
   const [pin, setPin] = useState<LatLng | null>(null);
   const [focus, setFocus] = useState<LatLng | null>(null);
@@ -56,7 +62,10 @@ export function PlanRoutePage({ route, search, offline, now = () => new Date() }
         </p>
       </header>
       <HomeMap pin={pin} onPinChange={setPin} focus={focus} onStartRealRoute={() => navigate('/create')} />
+      <RoutePreviewMap preview={preview} {...(offline !== undefined ? { offline } : {})} />
       <RoutePlanner
+        initialOrigin={initialOrigin}
+        onPreviewRoute={setPreview}
         mapPin={pin}
         onPreview={(c) => setFocus({ lat: c.lat, lng: c.lng })}
         onTurnIntoGhostRoute={turnInto}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { HomePage, INVALID_LINK_MESSAGE } from './HomePage';
 import { NO_RECENT_MESSAGE, type RecentRoute } from '../../components/SharedRoutePanel';
@@ -65,6 +65,31 @@ describe('HomePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
     expect(screen.getByTestId('location-consent').textContent).toContain('Geoapify');
     expect(screen.getAllByRole('button', { name: /Use my location/ })[0]!.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('"Plan a route from here" opens /plan with the point as origin in router state, not in the URL', () => {
+    function PlanSpy() {
+      const loc = useLocation();
+      return <p data-testid="plan-spy">{JSON.stringify({ url: `${loc.pathname}${loc.search}${loc.hash}`, state: loc.state })}</p>;
+    }
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<HomePage loadRecent={async () => []} />} />
+          <Route path="/plan" element={<PlanSpy />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
+    const form = screen.getByRole('form', { name: 'Type coordinates' });
+    fireEvent.change(within(form).getByLabelText('Latitude'), { target: { value: '6.5244' } });
+    fireEvent.change(within(form).getByLabelText('Longitude'), { target: { value: '3.3792' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Use these coordinates' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Plan a route from here' }));
+    const seen = JSON.parse(screen.getByTestId('plan-spy').textContent ?? '{}') as { url: string; state: { origin: Record<string, unknown> } };
+    expect(seen.url).toBe('/plan');
+    expect(seen.url).not.toMatch(/6\.5244|3\.3792/);
+    expect(seen.state.origin).toMatchObject({ lat: 6.5244, lng: 3.3792, source: 'manual' });
   });
 
   it('opens a valid pasted share link inside the app', async () => {

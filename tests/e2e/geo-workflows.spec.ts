@@ -56,7 +56,8 @@ async function addCuesAndName(page: Page, name: string): Promise<void> {
   for (let i = 0; i < n; i += 1) {
     const item = page.getByTestId(`checkpoint-item-${i}`);
     await item.getByRole('button', { name: 'Add a landmark cue' }).click();
-    await item.getByLabel('Landmark cue 1').fill(`Synthetic landmark ${i + 1}`);
+    // The "Remove: landmark cue 1 ..." button also matches a label search, so target the text box.
+    await item.getByRole('textbox', { name: /^Landmark cue/ }).first().fill(`Synthetic landmark ${i + 1}`);
   }
 }
 
@@ -141,6 +142,18 @@ test('Workflow A: plan, edit, publish, open the share link in a second context w
     await p2.getByTestId('route-map-panel').scrollIntoViewIfNeeded();
     await p2.locator('[data-view-option="geographic"]').click();
     const legend = p2.getByTestId('routed-legend');
+    // The saved line would preview future steps, so travelers see it only once every checkpoint is visible
+    // (the last one). Before that it must be absent. Advance only with "I'm here".
+    const of = /Checkpoint (\d+) of (\d+)/;
+    const progress = async () => of.exec(await p2.getByTestId('checkpoint-card').innerText())!.slice(1).map(Number) as [number, number];
+    let [at, total] = await progress();
+    expect(total).toBeGreaterThanOrEqual(2);
+    while (at < total) {
+      await expect(legend).toHaveCount(0);
+      await p2.getByRole('button', { name: "I'm here" }).click();
+      await expect(p2.getByTestId('checkpoint-card').getByText(`Checkpoint ${at + 1} of ${total}`)).toBeVisible();
+      [at, total] = await progress();
+    }
     await expect(legend, 'the real map must render (WebGL and the stub style) for the solid line legend').toBeVisible({ timeout: 30_000 });
     await expect(legend).toContainText(ROUTED_LABEL);
     expect(await legend.innerText()).not.toMatch(/verified/i);
@@ -229,11 +242,16 @@ test('Workflow B: Find on map lists candidates (none auto-picked), pick one, mar
   await r2.getByRole('button', { name: /^Confirm with pin/ }).click();
   const picker = r2.getByTestId('anchor-picker');
   await expect(picker).toBeVisible();
-  const summary = picker.getByText('Enter coordinates instead');
-  if (await summary.isVisible().catch(() => false)) await summary.click();
-  await picker.getByLabel('Latitude').fill('6.6');
-  await picker.getByLabel('Longitude').fill('3.35');
-  await picker.getByRole('button', { name: 'Set location' }).click();
+  // The picker may swap from the map (coordinates under a <details>) to its fallback form while loading, which
+  // remounts the form. Retry until the typed point is read back.
+  await expect(async () => {
+    const summary = picker.getByText('Enter coordinates instead');
+    if (await summary.isVisible().catch(() => false)) await summary.click();
+    await picker.getByLabel('Latitude').fill('6.6');
+    await picker.getByLabel('Longitude').fill('3.35');
+    await picker.getByRole('button', { name: 'Set location' }).click();
+    await expect(picker.getByTestId('anchor-readout')).toContainText('Lat 6.600000', { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   await r2.getByRole('button', { name: 'Use this pin' }).click();
   await expect(r2.getByTestId('landmark-status')).toHaveText('Confirmed by you with pin');
   expect(geo.calls.autocomplete.length).toBe(2);

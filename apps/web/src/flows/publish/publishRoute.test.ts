@@ -127,6 +127,32 @@ describe('createPublisher 409 handling', () => {
     await publisher.publish(req);
     expect(keys[0]).toBe(keys[1]);
   });
+
+  it('after a reload (a new publisher), resumes the pending attempt for the same body with the same key and hash', async () => {
+    const body = { name: 'Synthetic reload walk', checkpoints: [] } as never;
+    const sent: { key: string; hash: string }[] = [];
+    const lost = createPublisher({
+      createRoute: (r, key) => {
+        sent.push({ key, hash: (r as { authorTokenHash: string }).authorTokenHash });
+        return Promise.reject(new ApiError(500, 'INTERNAL_ERROR', 'response lost'));
+      },
+      newKey: () => 'key-reload-first-0001',
+    });
+    await lost.publish(body);
+    const resumed = createPublisher({
+      createRoute: (r, key) => {
+        sent.push({ key, hash: (r as { authorTokenHash: string }).authorTokenHash });
+        return Promise.reject(new ApiError(500, 'INTERNAL_ERROR', 'x'));
+      },
+      newKey: () => 'key-reload-second-0001',
+    });
+    await resumed.publish(body);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+    // A different body still gets a fresh key.
+    await resumed.publish({ name: 'Synthetic other walk', checkpoints: [] } as never);
+    expect(sent[2]?.key).toBe('key-reload-second-0001');
+  });
 });
 
 describe('createPublisher 422 handling', () => {

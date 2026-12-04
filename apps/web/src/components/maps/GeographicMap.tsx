@@ -27,6 +27,8 @@ export interface GeographicMapProps extends GeoModelInput {
   /** Tailwind height classes for the map canvas. */
   heightClass?: string;
   className?: string;
+  /** Legend wording for the routed line. Defaults to the saved-path label. */
+  routedLabel?: string;
 }
 
 const MARKER_CLASS: Record<RouteMapNodeKind, string> = {
@@ -80,10 +82,12 @@ export function GeographicMap({
   mode,
   selectedIndex,
   routedPath,
+  routedPreview,
   currentFix = null,
   onUnavailable,
   heightClass = 'h-72',
   className = '',
+  routedLabel = ROUTED_PATH_LABEL,
 }: GeographicMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -95,8 +99,8 @@ export function GeographicMap({
   const [ready, setReady] = useState(false);
 
   const model = useMemo(
-    () => buildGeoModel({ checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex, routedPath }),
-    [checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex, routedPath],
+    () => buildGeoModel({ checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex, routedPath, ...(routedPreview ? { routedPreview } : {}) }),
+    [checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex, routedPath, routedPreview],
   );
 
   // Create the map once.
@@ -214,12 +218,14 @@ export function GeographicMap({
 
     const points: LatLng[] = model.markers.map((m) => ({ lat: m.lat, lng: m.lng }));
     if (currentFix) points.push(currentFix);
+    // A previewed provider route is fitted whole, so a bend outside the two end markers stays in view.
+    if (routedPreview && model.routed) for (const [lng, lat] of model.routed.line) points.push({ lat, lng });
     const b = boundsOf(points);
     if (b) {
       if (points.length === 1) map.jumpTo({ center: b[0], zoom: 16 });
       else map.fitBounds(b, { padding: 48, maxZoom: 17, duration: 0 });
     }
-  }, [ready, model, currentFix]);
+  }, [ready, model, currentFix, routedPreview]);
 
   const hasConnectors = model.connectors.length > 0;
   const routed = model.routed;
@@ -254,7 +260,7 @@ export function GeographicMap({
             <svg width="28" height="6" aria-hidden="true" className="shrink-0">
               <line x1="0" y1="3" x2="28" y2="3" className="stroke-inkCharcoal" strokeWidth="5" />
             </svg>
-            <span>{ROUTED_PATH_LABEL}</span>
+            <span>{routedLabel}</span>
             <span data-testid="routed-stats">
               {formatDistance(routed.distanceM)}, {formatDuration(routed.durationS)} ({routed.mode === 'walk' ? 'walking' : 'driving'})
             </span>

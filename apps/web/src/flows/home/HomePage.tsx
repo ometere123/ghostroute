@@ -21,6 +21,7 @@ import { Badge, Card } from '../../components/ui';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { getAllRoutes } from '../../idb/routes';
 import { isRevoked } from '../saved/savedRouteModel';
+import type { PlanOriginState } from '../PlanRoute/planOrigin';
 import { shareUrlToPath, type ParsedShareUrl } from './shareUrl';
 
 export const INVALID_LINK_MESSAGE = MALFORMED_LINK_MESSAGE;
@@ -78,6 +79,9 @@ export function HomePage({ loadRecent = defaultLoadRecent }: HomePageProps = {})
   const [pin, setPin] = useState<LatLng | null>(null);
   const [focus, setFocus] = useState<LatLng | null>(null);
   const [located, setLocated] = useState(false);
+  // The point "Plan a route from here" hands to /plan as the origin, through router state (not the URL).
+  // A device position is stored here only from LocationConsent's consented-fix callback.
+  const [here, setHere] = useState<PlanOriginState['origin'] | null>(null);
   const [recent, setRecent] = useState<RecentRoute[]>([]);
   const [recentError, setRecentError] = useState(false);
 
@@ -120,7 +124,23 @@ export function HomePage({ loadRecent = defaultLoadRecent }: HomePageProps = {})
       </header>
 
       <section aria-label="Map" className="mb-6">
-        <HomeMap pin={pin} onPinChange={setPin} focus={focus} onStartRealRoute={() => navigate('/create')} />
+        <HomeMap
+          pin={pin}
+          onPinChange={setPin}
+          focus={focus}
+          onStartRealRoute={() => navigate('/create')}
+        />
+        {pin ? (
+          <p className="mb-0 mt-2" data-testid="pin-plan">
+            <Link
+              to="/plan"
+              state={{ origin: { lat: pin.lat, lng: pin.lng, source: 'map-pin' } } satisfies PlanOriginState}
+              className="font-semibold text-oceanBlue-ink underline"
+            >
+              Plan a route from the map pin
+            </Link>
+          </p>
+        ) : null}
       </section>
 
       <section aria-labelledby="actions-heading" className="mb-6">
@@ -184,19 +204,28 @@ export function HomePage({ loadRecent = defaultLoadRecent }: HomePageProps = {})
           <LocationConsent
             onConsentedFix={(fix) => {
               setFocus({ lat: fix.lat, lng: fix.lng });
+              setHere({ lat: fix.lat, lng: fix.lng, source: 'device' });
               setLocated(true);
             }}
             onManualPoint={(p) => {
               setFocus(p);
+              setHere({ lat: p.lat, lng: p.lng, source: 'manual' });
               setLocated(true);
             }}
-            onDecline={() => setLocated(false)}
+            onDecline={() => {
+              setLocated(false);
+              setHere((h) => (h?.source === 'device' ? null : h));
+            }}
           />
           {located ? (
             <Card tone="cream" role="status" data-testid="location-found">
               <Badge status="confirmed">Position set</Badge>
               <p className="mb-2 mt-2 text-base">{LOCATION_FOUND_MESSAGE}</p>
-              <Link to="/plan" className="font-semibold text-oceanBlue-ink underline">
+              <Link
+                to="/plan"
+                {...(here ? { state: { origin: here } satisfies PlanOriginState } : {})}
+                className="font-semibold text-oceanBlue-ink underline"
+              >
                 Plan a route from here
               </Link>
             </Card>

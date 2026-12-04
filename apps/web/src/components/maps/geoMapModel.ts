@@ -57,6 +57,8 @@ export function resolveRoutedPath(
 export interface GeoModelInput {
   /** Author-saved provider path. Drawn only when valid and not stale. */
   routedPath?: unknown;
+  /** A provider route shown as-is (planner preview, before it is saved). Wins over routedPath. */
+  routedPreview?: ShownRoutedPath;
   checkpoints: readonly Pick<Checkpoint, 'id' | 'anchor'>[];
   statuses: readonly RouteMapNodeStatus[];
   currentIndex: number;
@@ -119,7 +121,7 @@ export function buildGeoModel(input: GeoModelInput): GeoModel {
       selected: i === selected,
     });
   }
-  const routed = resolveRoutedPath(input.routedPath, input.checkpoints, count === total);
+  const routed = input.routedPreview ?? resolveRoutedPath(input.routedPath, input.checkpoints, count === total);
   const connectors: GeoModel['connectors'] = [];
   for (let k = 1; routed === null && k < markers.length; k += 1) {
     const a = markers[k - 1] as GeoMarker;

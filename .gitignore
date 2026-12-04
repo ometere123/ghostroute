@@ -18,3 +18,4 @@ coverage
 .vercel
 .dev.vars
 .playwright-mcp/
+test-results*/

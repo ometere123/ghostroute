@@ -17,7 +17,11 @@ export interface SearchDebouncer {
 export function createSearchDebouncer(
   run: (text: string) => void,
   delayMs = SEARCH_DEBOUNCE_MS,
-  timers: { set: typeof setTimeout; clear: typeof clearTimeout } = { set: setTimeout, clear: clearTimeout },
+  // Wrapped so the browser's setTimeout is never called with `this` set to this object ("Illegal invocation").
+  timers: { set: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>; clear: (h: ReturnType<typeof setTimeout>) => void } = {
+    set: (fn, ms) => setTimeout(fn, ms),
+    clear: (h) => clearTimeout(h),
+  },
 ): SearchDebouncer {
   let handle: ReturnType<typeof setTimeout> | null = null;
   const cancel = () => {

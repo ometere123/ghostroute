@@ -19,6 +19,7 @@ import {
   newIdempotencyKey,
 } from '../../api/client';
 import {
+  findPendingAuthorSecretByDigest,
   generateAuthorSecret,
   getPendingAuthorSecret,
   saveAuthorCredential,
@@ -65,6 +66,12 @@ export interface AuthorPublishDeps {
   now?: () => Date;
 }
 
+/** SHA-256 hex of the request body (without any hash field), used to find a pending attempt after a reload. */
+export function requestDigestOf(req: CreateRouteRequest): Promise<string> {
+  const { authorTokenHash: _ignored, ...rest } = req as CreateRouteRequest & { authorTokenHash?: string };
+  return sha256Hex(JSON.stringify(rest));
+}
+
 /**
  * Publishes with a client-held Author_Secret (Requirement 11).
  *   1. Reuse the stored secret for this Idempotency-Key, or generate one and persist it (pending) BEFORE sending.
@@ -94,6 +101,7 @@ export async function publishWithAuthorSecret(
         routeName: req.name,
         status: 'pending',
         createdAt: now().toISOString(),
+        requestDigest: await requestDigestOf(req),
       };
       await savePendingAuthorSecret(pending);
     }
@@ -186,7 +194,17 @@ export function createPublisher(deps: PublisherDeps = {}): Publisher {
 
   async function run(req: CreateRouteRequest): Promise<PublishOutcome> {
     const body = JSON.stringify(req);
-    if (!attempt || attempt.body !== body) attempt = { body, key: makeKey() };
+    if (!attempt || attempt.body !== body) {
+      // After a reload the in-memory attempt is gone. Resume a pending attempt for the same body (same key and
+      // secret), so a lost response never turns into a second route.
+      let key: string | undefined;
+      try {
+        key = (await findPendingAuthorSecretByDigest(await requestDigestOf(req)))?.idempotencyKey;
+      } catch {
+        key = undefined; // storage unreadable: publishWithAuthorSecret reports the storage error
+      }
+      attempt = { body, key: key ?? makeKey() };
+    }
     try {
       const result = await publishWithAuthorSecret(req, attempt.key, api);
       if (result.kind !== 'confirmed') return { kind: 'not-accessible', message: result.message };

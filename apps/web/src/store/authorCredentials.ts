@@ -48,6 +48,8 @@ export interface PendingAuthorSecret {
   status: 'pending' | 'confirmed';
   createdAt: string;
   routeId?: string;
+  /** SHA-256 hex of the request body this secret was made for, so a reload can resume the same attempt. */
+  requestDigest?: string;
 }
 
 interface CredentialsDB extends DBSchema {
@@ -173,7 +175,7 @@ function isPendingSecret(v: unknown): v is PendingAuthorSecret {
 export async function savePendingAuthorSecret(record: PendingAuthorSecret): Promise<void> {
   if (!isPendingSecret(record)) throw new Error('Cannot save an incomplete author secret.');
   const db = await getDb();
-  const { idempotencyKey, authorSecret, authorTokenHash, routeName, status, createdAt, routeId } = record;
+  const { idempotencyKey, authorSecret, authorTokenHash, routeName, status, createdAt, routeId, requestDigest } = record;
   await db.put(PENDING_SECRETS_STORE, {
     idempotencyKey,
     authorSecret,
@@ -182,7 +184,22 @@ export async function savePendingAuthorSecret(record: PendingAuthorSecret): Prom
     status,
     createdAt,
     ...(routeId ? { routeId } : {}),
+    ...(typeof requestDigest === 'string' && HASH_RE.test(requestDigest) ? { requestDigest } : {}),
   });
+}
+
+/**
+ * The newest still-pending secret made for exactly this request body, if any. Lets a publish that lost its response
+ * resume after a reload with the same Idempotency-Key and secret, so the server re-confirms instead of creating a
+ * second route.
+ */
+export async function findPendingAuthorSecretByDigest(requestDigest: string): Promise<PendingAuthorSecret | undefined> {
+  const db = await getDb();
+  const all: unknown[] = await db.getAll(PENDING_SECRETS_STORE);
+  return all
+    .filter(isPendingSecret)
+    .filter((r) => r.status === 'pending' && r.requestDigest === requestDigest)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
 }
 
 export async function getPendingAuthorSecret(idempotencyKey: string): Promise<PendingAuthorSecret | undefined> {
