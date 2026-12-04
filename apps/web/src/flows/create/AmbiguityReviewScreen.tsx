@@ -54,6 +54,13 @@ export function AmbiguityReviewScreen() {
         {checkpoints.length} checkpoint{checkpoints.length === 1 ? '' : 's'} found. Nothing is guessed for you: where
         your directions are unclear, you decide.
       </p>
+      {state.aiDroppedItems && state.aiDroppedItems > 0 ? (
+        <p className="mb-4 text-base text-inkCharcoal" data-testid="ai-dropped-note">
+          {state.aiDroppedItems} AI suggestion{state.aiDroppedItems === 1 ? ' was' : 's were'} left out because{' '}
+          {state.aiDroppedItems === 1 ? 'it' : 'they'} could not be matched to your own words. Check that every step you
+          expect is listed.
+        </p>
+      ) : null}
 
       <section aria-labelledby="original-heading" className="mb-6">
         <h2 id="original-heading" className="mb-2 text-xl font-bold text-inkCharcoal">

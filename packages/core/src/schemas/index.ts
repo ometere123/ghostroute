@@ -304,6 +304,8 @@ export const CompileResponseSchema = z.object({
   /** Additive. Absent in responses from older servers. */
   compiler: CompilerKindSchema.optional(),
   fallbackReason: AiFallbackReasonSchema.optional(),
+  /** Additive. Number of AI items discarded (not verbatim, out of order or outside their step). */
+  aiDroppedItems: z.number().int().min(0).optional(),
 });
 // GET /api/ai/status
 export const AiStatusResponseSchema = z.object({
@@ -312,10 +314,14 @@ export const AiStatusResponseSchema = z.object({
   model: z.string(),
 });
 
+/** Cap on questions a publish request may carry. */
+export const MAX_REQUEST_QUESTIONS = 200;
 // POST /api/routes
 export const CreateRouteRequestSchema = z.object({
   name: z.string().min(1).max(MAX_NAME_LENGTH),
   checkpoints: z.array(CheckpointSchema).min(2).max(MAX_CHECKPOINTS),
+  /** Optional. When present, the server runs the full publish gate: any unresolved question gives 422. */
+  clarificationQuestions: z.array(ClarificationQuestionSchema).max(MAX_REQUEST_QUESTIONS).optional(),
 });
 export const CreateRouteResponseSchema = z.object({
   routeId: IdSchema,
@@ -372,6 +378,8 @@ export const UpdateReportResponseSchema = z.object({ report: ReportSchema });
 // POST /api/routes/:routeId/versions
 export const PublishVersionRequestSchema = z.object({
   checkpoints: z.array(CheckpointSchema).min(2).max(MAX_CHECKPOINTS),
+  /** Optional. When present, the server runs the full publish gate: any unresolved question gives 422. */
+  clarificationQuestions: z.array(ClarificationQuestionSchema).max(MAX_REQUEST_QUESTIONS).optional(),
 });
 export const PublishVersionResponseSchema = z.object({
   version: VersionSchema,

@@ -22,6 +22,7 @@ import {
   RouteSnapshotSchema,
   evaluatePublishGate,
   type Checkpoint,
+  type ClarificationQuestion,
   type PublishGateResult,
   type Route,
 } from "@ghostroute/core";
@@ -99,11 +100,11 @@ export function buildRouteSnapshot(route: RouteRow, version: RouteVersionRow): R
 }
 
 /** Server-side publish gate on a checkpoint list. Returns a 422 result when it fails. */
-function checkGate(checkpoints: Checkpoint[]): HandlerResult | null {
+function checkGate(checkpoints: Checkpoint[], questions: ClarificationQuestion[] = []): HandlerResult | null {
   const gate: PublishGateResult = evaluatePublishGate({
     checkpoints,
     landmarks: [],
-    clarificationQuestions: [],
+    clarificationQuestions: questions,
   });
   if (gate.canPublish) return null;
   return errorResult(
@@ -159,7 +160,7 @@ export async function handleCreateRoute(
   const badKey = checkIdempotencyKey(input.idempotencyKey);
   if (badKey) return badKey;
 
-  const blocked = checkGate(parsed.data.checkpoints);
+  const blocked = checkGate(parsed.data.checkpoints, parsed.data.clarificationQuestions);
   if (blocked) return blocked;
 
   const scope = "CREATE";
@@ -295,7 +296,7 @@ export async function handlePublishRoute(
   const route = await getRoute(db, input.routeId);
   if (!route || route.status === "REVOKED") return forbidden();
 
-  const blocked = checkGate(parsed.data.checkpoints);
+  const blocked = checkGate(parsed.data.checkpoints, parsed.data.clarificationQuestions);
   if (blocked) return blocked;
 
   const scope = `PUBLISH:${input.routeId}`;

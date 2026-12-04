@@ -183,8 +183,18 @@ export function RouteMapPanel({
       {view === 'geographic' ? geographic('h-80 md:h-[28rem]') : null}
       {view === 'hybrid' ? (
         <div className="grid gap-3 md:grid-cols-[3fr_2fr]" data-testid="hybrid-layout">
-          <div className="min-w-0">{adventure}</div>
-          <div className="min-w-0">{geographic('h-56 md:h-full md:min-h-[18rem]')}</div>
+          <div className="min-w-0">
+            <p className="m-0 mb-1 text-sm font-bold text-inkCharcoal" data-testid="hybrid-caption-adventure">
+              Adventure map: checkpoint order only
+            </p>
+            {adventure}
+          </div>
+          <div className="min-w-0">
+            <p className="m-0 mb-1 text-sm font-bold text-inkCharcoal" data-testid="hybrid-caption-geographic">
+              Real map: straight-line view
+            </p>
+            {geographic('h-56 md:h-full md:min-h-[18rem]')}
+          </div>
         </div>
       ) : null}
     </section>

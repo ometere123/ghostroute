@@ -10,7 +10,7 @@ export type RouteMapNodeKind =
 export const NODE_LABELS: Record<RouteMapNodeKind, string> = {
   start: 'Start',
   checkpoint: 'Ahead',
-  current: 'You are here',
+  current: 'Current step',
   confirmed: 'Confirmed',
   uncertain: 'Uncertain',
   blocked: 'Blocked',

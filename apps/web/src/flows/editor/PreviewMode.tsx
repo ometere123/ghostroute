@@ -58,7 +58,11 @@ export function PreviewMode() {
     if (!canPublish || publishing) return;
     setPublishing(true);
     setFailure(null);
-    const req: CreateRouteRequest = { name: routeName, checkpoints: checkpoints as Checkpoint[] };
+    const req: CreateRouteRequest = {
+      name: routeName,
+      checkpoints: checkpoints as Checkpoint[],
+      clarificationQuestions: state.draft.clarificationQuestions,
+    };
     const outcome = await publisher.current.publish(req);
     if (outcome.kind !== 'success') {
       setFailure(outcome);
@@ -88,7 +92,11 @@ export function PreviewMode() {
     setQueueError(null);
     try {
       const draftId = ensureDraftId();
-      const req: CreateRouteRequest = { name: routeName, checkpoints: checkpoints as Checkpoint[] };
+      const req: CreateRouteRequest = {
+      name: routeName,
+      checkpoints: checkpoints as Checkpoint[],
+      clarificationQuestions: state.draft.clarificationQuestions,
+    };
       await saveDraft(draftId, state, undefined, 'queued');
       await enqueuePublication(draftId, req);
       await refreshSyncCounts();

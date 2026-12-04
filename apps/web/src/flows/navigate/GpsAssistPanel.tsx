@@ -50,6 +50,12 @@ const STATE_TONE: Record<GeoState, { bg: string; icon: ReactNode }> = {
   error: { bg: 'bg-ghostPurple-tint', icon: GHOST },
 };
 
+/** Cues are stored as written ("blue gate" or "the blue gate"); add "the" only when no article leads. */
+function withArticle(cue: string): string {
+  const t = cue.trim();
+  return /^(the|a|an|your|this|that)\s/i.test(t) ? t : `the ${t}`;
+}
+
 export interface GpsAssistPanelProps {
   navState: NavigationState;
   anchor: GeographicAnchor | undefined;
@@ -95,7 +101,7 @@ export function GpsAssistPanel({ navState, anchor, cueText, onFix }: GpsAssistPa
   const hint = verdict ? gpsAssist(navState, verdict) : null;
   const hintText =
     verdict?.kind === 'near'
-      ? `You may be close${cueText ? ` — look for ${cueText}` : ''}. Tap "I'm here" when you see it.`
+      ? `${verdict.distanceM !== null && verdict.distanceM < 10 ? 'You are very close' : 'You may be close'}.${cueText ? ` Look for ${withArticle(cueText)}.` : ''} Tap "I'm here" when you see it.`
       : (hint?.label ?? null);
 
   const tone = STATE_TONE[state];

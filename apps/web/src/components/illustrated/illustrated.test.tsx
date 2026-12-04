@@ -58,7 +58,7 @@ describe('RouteMapNode', () => {
   const kinds: Array<[RouteMapNodeKind, string]> = [
     ['start', 'Start'],
     ['checkpoint', 'Ahead'],
-    ['current', 'You are here'],
+    ['current', 'Current step'],
     ['confirmed', 'Confirmed'],
     ['uncertain', 'Uncertain'],
     ['blocked', 'Blocked'],

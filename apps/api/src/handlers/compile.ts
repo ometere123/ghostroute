@@ -5,6 +5,7 @@ import {
   RouteDraftSchema,
   compile,
   type CompileResponse,
+  type RouteDraft,
 } from "@ghostroute/core";
 import type { Database } from "../db/database";
 import { loadAiConfig, type AiConfig } from "../services/ai/config";
@@ -56,6 +57,17 @@ function resolve(ctx: CompileContext): Resolved {
 }
 
 /**
+ * Post-check on an AI draft: no anchors, every question UNRESOLVED, and every question the
+ * deterministic compiler raises is still present. Any violation means the AI draft is not used.
+ */
+export function aiDraftIsSafe(text: string, draft: RouteDraft): boolean {
+  if (draft.checkpoints.some((c) => c.anchor !== undefined)) return false;
+  if (draft.clarificationQuestions.some((q) => q.status !== "UNRESOLVED")) return false;
+  const have = new Set(draft.clarificationQuestions.map((q) => q.id));
+  return compile({ text }).draft.clarificationQuestions.every((q) => have.has(q.id));
+}
+
+/**
  * POST /api/compile. Pipeline: validate request, choose compiler, validate response.
  * No authorization (Requirement 18: compile is the one open endpoint).
  * AI is used only when configured, within budget and within the per-IP AI limit; any AI failure
@@ -90,8 +102,9 @@ export async function handleCompile(body: unknown, ctx: CompileContext = {}): Pr
         ipHash: ctx.ipHash ?? null,
         ...(ctx.fetchImpl ? { fetchImpl: ctx.fetchImpl } : {}),
       });
-      if (RouteDraftSchema.safeParse(ai.draft).success) result = { draft: ai.draft, compiler: "ai" };
-      else reason = "INVALID_OUTPUT";
+      if (RouteDraftSchema.safeParse(ai.draft).success && aiDraftIsSafe(text, ai.draft)) {
+        result = { draft: ai.draft, compiler: "ai", aiDroppedItems: ai.dropped };
+      } else reason = "INVALID_OUTPUT";
     } catch (e) {
       reason = e instanceof AiFailure ? e.reason : "UPSTREAM_ERROR";
     }

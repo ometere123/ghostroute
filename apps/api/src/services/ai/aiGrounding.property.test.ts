@@ -64,7 +64,16 @@ describe("Property 35: AI output cannot bypass the gate and is source-grounded",
             expect(text).toContain(c.instruction);
             if (c.recoveryInstructions !== undefined) expect(text).toContain(c.recoveryInstructions);
             expect("anchor" in c).toBe(false);
-            for (const cue of c.landmarkCues) expect(text).toContain(cue.description);
+            for (const cue of c.landmarkCues) {
+              expect(text).toContain(cue.description);
+              // A landmark must lie inside its own step.
+              expect(c.instruction).toContain(cue.description);
+            }
+            // Kept AI recovery text must be flagged for the author to confirm.
+            if (c.recoveryInstructions !== undefined) {
+              const rec = c.recoveryInstructions;
+              expect(draft.clarificationQuestions.some((q) => q.targetId === c.id && q.text.includes(rec.slice(0, 40)))).toBe(true);
+            }
           }
           for (const l of draft.landmarks) expect(text).toContain(l.description);
           // The AI can only add: every deterministic question is still present, all UNRESOLVED.
@@ -77,6 +86,25 @@ describe("Property 35: AI output cannot bypass the gate and is source-grounded",
           return true;
         },
       ),
+      { numRuns: 200 },
+    );
+  });
+
+  it("steps returned out of order never appear out of order, and every dropped step is counted", () => {
+    const sentences = ["Start at the blue gate", "turn left at the mango tree", "pass the white church", "stop at the bridge"];
+    const text = sentences.join(". ") + ".";
+    fc.assert(
+      fc.property(fc.array(fc.nat(sentences.length - 1), { minLength: 1, maxLength: 8 }), (picks) => {
+        const raw = { steps: picks.map((i) => ({ sourceText: sentences[i], landmarks: [], recoverySourceText: null })), issues: [] };
+        const r = convertAiOutput(text, raw);
+        if (r === null) return true;
+        const positions = r.draft.checkpoints.map((c) => text.indexOf(c.instruction));
+        for (let i = 1; i < positions.length; i++) expect(positions[i]).toBeGreaterThan(positions[i - 1] as number);
+        expect(r.dropped).toBe(picks.length - r.draft.checkpoints.length);
+        if (r.dropped > 0) expect(r.draft.clarificationQuestions.some((q) => q.text.includes("out of order"))).toBe(true);
+        expect(r.draft.clarificationQuestions.every((q) => q.status === "UNRESOLVED")).toBe(true);
+        return true;
+      }),
       { numRuns: 200 },
     );
   });
