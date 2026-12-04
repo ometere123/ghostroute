@@ -64,6 +64,20 @@ export function createGeoRouter(deps: GeoRouterDeps): Router {
       next(e);
     }
   });
+  router.post("/api/geo/autocomplete", deps.limiters.geo, async (req, res, next) => {
+    try {
+      send(await handleGeoAutocomplete(req.body, await geoDeps(req)), res);
+    } catch (err) {
+      next(err);
+    }
+  });
+  router.post("/api/geo/reverse", deps.limiters.geo, async (req, res, next) => {
+    try {
+      send(await handleGeoReverse(req.body, await geoDeps(req)), res);
+    } catch (err) {
+      next(err);
+    }
+  });
   router.post("/api/geo/route", deps.limiters.geo, async (req, res, next) => {
     try {
       send(await handleGeoRoute(req.body, await geoDeps(req)), res);

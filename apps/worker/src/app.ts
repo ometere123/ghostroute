@@ -212,6 +212,17 @@ export function createWorkerApp(options: WorkerAppOptions): WorkerApp {
     if (blocked) return blocked;
     return send(c, await handleGeoReverse(geoQueryToBody(geoQuery(c)), await geoDeps(c)), "GeoReverseResponseSchema");
   });
+  // The web client sends JSON bodies (POST); GET with query params is kept for parity and the smoke script.
+  app.post("/api/geo/autocomplete", async (c) => {
+    const blocked = await limited(c, "geo");
+    if (blocked) return blocked;
+    return send(c, await handleGeoAutocomplete(c.get("body"), await geoDeps(c)), "GeoAutocompleteResponseSchema");
+  });
+  app.post("/api/geo/reverse", async (c) => {
+    const blocked = await limited(c, "geo");
+    if (blocked) return blocked;
+    return send(c, await handleGeoReverse(c.get("body"), await geoDeps(c)), "GeoReverseResponseSchema");
+  });
   app.post("/api/geo/route", async (c) => {
     const blocked = await limited(c, "geo");
     if (blocked) return blocked;
