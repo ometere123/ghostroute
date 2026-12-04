@@ -114,7 +114,7 @@ export function createGeoapifyClient(options: GeoapifyClientOptions): GeoapifyCl
         throw new GeoapifyError(endpoint, 0);
       }
       // redirect:"manual" (Workers do not support "error"): any redirect is treated as a failure, never followed.
-      if (!res.ok || res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) throw new GeoapifyError(endpoint, res.status);
+      if (!res.ok || (res.status >= 300 && res.status < 400)) throw new GeoapifyError(endpoint, res.status);
       try {
         return await res.json();
       } catch {
