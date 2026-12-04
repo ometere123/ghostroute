@@ -108,12 +108,13 @@ export function createGeoapifyClient(options: GeoapifyClientOptions): GeoapifyCl
     try {
       let res: Response;
       try {
-        res = await fetchImpl(url.toString(), { method: "GET", signal: ctl.signal, redirect: "error" });
+        res = await fetchImpl(url.toString(), { method: "GET", signal: ctl.signal, redirect: "manual" });
       } catch {
         // Drop the original error: its message may include the URL (and the key).
         throw new GeoapifyError(endpoint, 0);
       }
-      if (!res.ok) throw new GeoapifyError(endpoint, res.status);
+      // redirect:"manual" (Workers do not support "error"): any redirect is treated as a failure, never followed.
+      if (!res.ok || res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) throw new GeoapifyError(endpoint, res.status);
       try {
         return await res.json();
       } catch {
