@@ -488,6 +488,7 @@ export function JourneyScreen() {
           <div className="mt-6">
             <RouteMapPanel
               routeId={snapshot.id}
+              routedPath={snapshot.routedPath ?? null}
               checkpoints={snapshot.checkpoints}
               statuses={statuses}
               currentIndex={index}

@@ -9,6 +9,7 @@ import { AdventureMap, type MapCheckpointStatus } from '../../components/illustr
 import { Button, Card, Dialog, Input } from '../../components/ui';
 import { useDraft } from '../../store/draftStore';
 import { ValidationGatePanel } from '../create/ValidationGatePanel';
+import { RoutedPathPanel } from './RoutedPathPanel';
 import {
   CheckpointItem,
   addCueButtonId,
@@ -115,6 +116,8 @@ export function CheckpointEditorScreen() {
         onChange={(e) => draft.setRouteName(e.target.value)}
         wrapperClassName="mb-6"
       />
+
+      <RoutedPathPanel />
 
       {notice ? (
         <p role="alert" className="mb-4 font-semibold text-coral-ink">

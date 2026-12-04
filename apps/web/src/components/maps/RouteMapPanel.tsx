@@ -2,7 +2,7 @@
 // Purely presentational. Every journey value comes from props; the only state
 // kept here is the chosen view (local state plus sessionStorage) and whether the
 // geographic map failed. Nothing here can change journey progress.
-import type { Checkpoint } from '@ghostroute/core';
+import type { Checkpoint, RoutedPath } from '@ghostroute/core';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { AdventureMap } from '../illustrated/AdventureMap';
@@ -23,6 +23,8 @@ export interface RouteMapPanelProps {
   currentFix?: { lat: number; lng: number; accuracyM: number } | null;
   selectedIndex?: number;
   mode?: 'author' | 'traveler';
+  /** Author-saved provider path. Drawn only when valid and not stale. */
+  routedPath?: RoutedPath | null;
 }
 
 export const FALLBACK_MESSAGES: Record<GeoUnavailableReason, string> = {
@@ -91,6 +93,7 @@ export function RouteMapPanel({
   currentFix = null,
   selectedIndex,
   mode = 'traveler',
+  routedPath = null,
 }: RouteMapPanelProps) {
   const online = useOnlineStatus();
   const [webgl] = useState(hasWebGL);
@@ -127,6 +130,7 @@ export function RouteMapPanel({
       hideFuture={hideFuture}
       mode={mode}
       selectedIndex={selectedIndex}
+      routedPath={routedPath}
       currentFix={currentFix}
       onUnavailable={onUnavailable}
       heightClass={heightClass}

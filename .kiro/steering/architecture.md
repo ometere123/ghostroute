@@ -17,7 +17,7 @@ npm workspaces with three top-level packages (Requirement 19.1), plus `apps/work
 ```
 apps/web/src/      components/ flows/ hooks/ idb/ service-worker/ store/
 apps/api/src/      db/ routes/ middleware/ services/
-packages/core/src/ compiler/ graph/ state-machine/ schemas/ types/ utils/
+packages/core/src/ compiler/ graph/ state-machine/ schemas/ types/ utils/ geo/ (provider.ts, routedPath.ts)
 tests/             fixtures/ (synthetic routes)  e2e/ (Playwright)
 .kiro/             specs/ steering/ hooks/
 docs/submission/
@@ -34,7 +34,7 @@ docs/submission/
 
 - Every shared shape is a Zod schema in `packages/core/src/schemas/`. Types come from `z.infer<typeof XSchema>` in `packages/core/src/types/`. Do not hand-write a parallel interface.
 - The API validates every request body with Zod before any business logic (422 with per-field errors) and every response body before sending (500 and a logged mismatch). Handler pipeline: validate request, authorize capability, run logic, validate response, send.
-- Error envelope: `{ error: { code, message, fields? } }`. Codes: `VALIDATION_ERROR` (422), `FORBIDDEN` (403), `NOT_FOUND` (404), `INTERNAL_ERROR` (500).
+- Error envelope: `{ error: { code, message, fields? } }`. Codes: `VALIDATION_ERROR` (422), `FORBIDDEN` (403), `NOT_FOUND` (404), `INTERNAL_ERROR` (500), `QUOTA_EXHAUSTED` (429, Geo_Proxy daily cap; distinct from `RATE_LIMITED`).
 - IndexedDB records read back from storage are parsed with the same schemas.
 
 ## Offline-first rules
@@ -65,6 +65,7 @@ Pure `transition(state, action)` in core with states `IDLE`, `ACTIVE`, `CHECKPOI
 ## Data
 
 - SQLite tables: `routes`, `route_versions`, `capability_tokens`, `reports`. Use parameterized statements only.
+- Geo-discovery adds `geo_usage`, `geo_usage_ip` and `geo_cache` (migration 5, mirrored in D1) and a nullable `idempotency_keys.author_token_hash`. The Geo_Proxy lives in `apps/api/src/handlers/geo.ts` and is exposed at `/api/geo/*` by both Express and `apps/worker`. `GEOAPIFY_API_KEY` is read server-side only. Cache keys never contain raw user coordinates.
 - Report dedup key: (route_id, route_version, checkpoint_index, report_type) within 48 hours. A match increments `occurrence_count`, and a third occurrence notifies the author once.
 
 ## Conventions

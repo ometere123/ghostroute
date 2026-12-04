@@ -29,7 +29,7 @@ export function createSecurityMiddleware(config: SecurityConfig = {}): RequestHa
     cors({
       origin: origin ?? false,
       methods: ["GET", "POST", "DELETE"],
-      allowedHeaders: ["Content-Type", "Authorization", "X-Capability-Token", "Idempotency-Key"],
+      allowedHeaders: ["Content-Type", "Authorization", "X-Capability-Token", "Idempotency-Key", "X-GhostRoute-Device"],
     }),
   );
   return handlers;

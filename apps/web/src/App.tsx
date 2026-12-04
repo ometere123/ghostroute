@@ -8,7 +8,9 @@ import { AmbiguityReviewScreen } from './flows/create/AmbiguityReviewScreen';
 import { TextInputScreen } from './flows/create/TextInputScreen';
 import { CheckpointEditorScreen } from './flows/editor/CheckpointEditorScreen';
 import { PreviewMode } from './flows/editor/PreviewMode';
+import { DemoPage } from './flows/home/DemoPage';
 import { HomePage } from './flows/home/HomePage';
+import { PlanRoutePage } from './flows/PlanRoute/PlanRoutePage';
 import { JourneyScreen } from './flows/navigate/JourneyScreen';
 import { PublishSuccessPage } from './flows/publish/PublishSuccessPage';
 import { QueuedPublishBanner } from './flows/publish/QueuedPublishBanner';
@@ -27,7 +29,7 @@ function Page({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
-/** One DraftProvider for every /create* screen, so the draft survives moving between them. */
+/** One DraftProvider for every /create* screen and /plan, so the draft survives moving between them. */
 function CreateLayout() {
   return (
     <DraftProvider>
@@ -46,12 +48,16 @@ export function App() {
       <QueuedPublishBanner />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/create" element={<CreateLayout />}>
-          <Route index element={<TextInputScreen />} />
-          <Route path="review" element={<AmbiguityReviewScreen />} />
-          <Route path="edit" element={<CheckpointEditorScreen />} />
-          <Route path="preview" element={<PreviewMode />} />
-          <Route path="published" element={<PublishSuccessPage />} />
+        <Route path="/demo" element={<DemoPage />} />
+        <Route element={<CreateLayout />}>
+          <Route path="/plan" element={<PlanRoutePage />} />
+          <Route path="/create">
+            <Route index element={<TextInputScreen />} />
+            <Route path="review" element={<AmbiguityReviewScreen />} />
+            <Route path="edit" element={<CheckpointEditorScreen />} />
+            <Route path="preview" element={<PreviewMode />} />
+            <Route path="published" element={<PublishSuccessPage />} />
+          </Route>
         </Route>
         <Route path="/route/:id" element={<JourneyScreen />} />
         <Route path="/saved" element={<SavedRoutesPage />} />
@@ -62,3 +68,4 @@ export function App() {
     </AppShell>
   );
 }
+

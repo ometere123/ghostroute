@@ -12,10 +12,11 @@ GhostRoute turns informal, landmark-based human directions ("turn left at the bl
 - An authoring tool where the author resolves every ambiguity before publishing.
 - An offline-first PWA for sequential, confirm-as-you-go navigation with author-written recovery instructions.
 - A community repair loop: travelers report missing, changed or blocked landmarks, and authors publish corrected versions.
+- A geo-discovery layer (author-side) with three workflows. A: plan a route between confirmed places and "Turn into a GhostRoute". B: look up landmark places during create and review, with explicit author acceptance. C: shared-route entry from the home map. A local-only, synthetic Demo_Journey lets a beginner try the flow without any network write.
 
 ## What GhostRoute is not
 
-- Not a generic map app. It has no geocoding, GPS routing or turn-by-turn from map data. Optional GPS hints and an optional MapLibre map exist (Requirements 21 to 23) but are supporting only; see boundaries 7 to 9.
+- Not a generic map app. It has no turn-by-turn navigation and never invents geography. Provider-supplied geocoding and routing from Geoapify, reached only through the Worker Geo_Proxy, are allowed when every result carries Provenance and Attribution (geo-discovery, Requirements 12 and 17). Optional GPS hints and an optional MapLibre map are supporting only; see boundaries 7 to 10.
 - Not a chatbot. There is no free-form conversational assistant that answers navigation questions.
 - Not a source of geography. The `RouteMap` component is a schematic of checkpoint order and status, not a geographic drawing.
 
@@ -30,6 +31,7 @@ GhostRoute turns informal, landmark-based human directions ("turn left at the bl
 7. **GPS and maps only assist (Requirements 21 to 23).** A Proximity_Verdict never advances a journey; only "I'm here" does. Every distance is labelled "straight-line, not walking distance". Traveler coordinates are never sent in a request body, URL or report. The compiler never sets a Geographic_Anchor. Map tiles are never prefetched or cached by the service worker, and the schematic Adventure_Map works offline from saved data.
 8. **AI only drafts, on the server, before publishing (Requirements 24 to 26).** An AI-proposed item survives only with a verbatim source span from the author's text. AI output goes through the same Publish Gate as the deterministic compiler. AI is never called during navigation. The key (`OPENAI_API_KEY`) never reaches the client bundle, logs, responses or repo, and spend is capped by the Usage_Ledger.
 9. **Deployment shape (Requirement 20).** Web on Vercel, API on Cloudflare Workers with D1, local dev and tests on Express and SQLite. Both API runtimes call the same handlers.
+10. **Provider geography is allowed only when labelled (geo-discovery, Requirements 12 and 17).** Geoapify geocoding and routing are reached only through the Worker; the key is backend-only. Provider data carries Provenance and Attribution. A routed path is labelled "Route path from Geoapify, saved by the route author", never as verified, and is shown only when non-stale; otherwise dashed connectors labelled "not roads" are used. Fabricating geography, distances, roads or routes is still forbidden. AI never supplies coordinates. GPS never confirms a checkpoint; only "I'm here" does. The Demo_Journey is local-only: it performs no network writes and touches no real saved routes, journeys or reports.
 
 ## Principles
 

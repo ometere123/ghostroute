@@ -31,6 +31,7 @@ import {
 } from '../../store/authorCredentials';
 import { CONFLICT_MESSAGE, FORBIDDEN_MESSAGE, OFFLINE_MESSAGE } from './authorModel';
 import { CorrectionEditor } from './CorrectionEditor';
+import { humanizePublishFields } from '../publish/publishIssues';
 import { ReportsPanel } from './ReportsPanel';
 
 export type AuthorApi = Pick<
@@ -268,7 +269,7 @@ export function AuthorRouteManager({ routeId, api = defaultApi, credentials = de
       if (e instanceof ApiError && e.status === 409) {
         setPublishError({ message: CONFLICT_MESSAGE, details: [], conflict: true });
       } else if (e instanceof ApiError && e.status === 422) {
-        setPublishError({ message: e.message, details: e.fields.map((f) => f.message), conflict: false });
+        setPublishError({ message: e.message, details: humanizePublishFields(e.fields), conflict: false });
       } else if (isNetworkError(e)) {
         setPublishError({
           message: `${e.kind === 'offline' ? 'You are offline.' : 'Could not reach the server.'} Publishing needs a connection. Your edits are kept.`,

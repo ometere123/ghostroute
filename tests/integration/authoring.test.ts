@@ -13,7 +13,7 @@ import {
   initialDraftState,
   type DraftState,
 } from '../../apps/web/src/store/draftStore';
-import { getAuthorCredential, saveAuthorCredential } from '../../apps/web/src/store/authorCredentials';
+import { getAuthorCredential, getPendingAuthorSecret, saveAuthorCredential } from '../../apps/web/src/store/authorCredentials';
 import { makeClient, rowCounts, routeBaseUrlFetch, startTestApi, type TestApi } from './harness';
 
 // Unseen, made-up directions. Several landmarks are vague or repeated, so the compiler must ask questions.
@@ -85,25 +85,23 @@ describe('authoring flow against the real API', () => {
         keys.push(key);
         return client.createRoute(req, key);
       },
+      getRoute: (id, token) => client.getRoute(id, token),
     });
     const before = rowCounts(api.raw)['routes'] as number;
     const outcome = await publisher.publish(toRequest(state));
     expect(outcome.kind).toBe('success');
     if (outcome.kind !== 'success') return;
-    const { routeId, token: authorToken, shareUrl, version } = outcome.response;
+    const { routeId, authorToken, shareUrl, version } = outcome.published;
     expect(version).toBe(1);
     expect(authorToken).toHaveLength(43);
     expect(rowCounts(api.raw)['routes']).toBe(before + 1);
 
-    // A retry with the same key and body creates no second route and discloses no tokens.
-    let replay: unknown;
-    try {
-      replay = await client.createRoute(toRequest(state), keys[0] as string);
-    } catch (e) {
-      replay = e;
-    }
-    expect(isApiError(replay) && replay.status === 409).toBe(true);
-    expect(JSON.stringify((replay as Error).message)).not.toContain(authorToken);
+    // A retry with the same key, body and author hash returns the same route (200) and discloses no tokens.
+    const stored = await getPendingAuthorSecret(keys[0] as string);
+    const replay = await client.createRoute({ ...toRequest(state), authorTokenHash: stored!.authorTokenHash }, keys[0] as string);
+    expect(replay.routeId).toBe(routeId);
+    expect(replay.token).toBeUndefined();
+    expect(replay.shareUrl).toBeUndefined();
     expect(rowCounts(api.raw)['routes']).toBe(before + 1);
 
     // Author credential kept on the device.
@@ -150,12 +148,14 @@ describe('authoring flow against the real API', () => {
       // Publishing needs the server: with it down the publisher reports offline and keeps the draft.
       const down = await createPublisher({
         createRoute: (req, key) => makeClient(dead.baseUrl).createRoute(req, key),
+        getRoute: (id, token) => makeClient(dead.baseUrl).getRoute(id, token),
       }).publish(toRequest(state));
       expect(down.kind).toBe('offline');
 
       // Against the live API the same draft publishes.
       const up = await createPublisher({
         createRoute: (req, key) => makeClient(api.baseUrl).createRoute(req, key),
+        getRoute: (id, token) => makeClient(api.baseUrl).getRoute(id, token),
       }).publish(toRequest(state));
       expect(up.kind).toBe('success');
     } finally {

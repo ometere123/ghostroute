@@ -2,6 +2,18 @@
 import type { z } from "zod";
 import type * as S from "../schemas/index";
 
+export type Provenance = z.infer<typeof S.ProvenanceSchema>;
+export type Coordinate = z.infer<typeof S.CoordinateSchema>;
+export type RoutedPath = z.infer<typeof S.RoutedPathSchema>;
+export type GeoStatusResponse = z.infer<typeof S.GeoStatusResponseSchema>;
+export type GeoUnavailableResponse = z.infer<typeof S.GeoUnavailableResponseSchema>;
+export type GeoPlaceCandidate = z.infer<typeof S.GeoPlaceCandidateSchema>;
+export type GeoAutocompleteRequest = z.infer<typeof S.GeoAutocompleteRequestSchema>;
+export type GeoAutocompleteResponse = z.infer<typeof S.GeoAutocompleteResponseSchema>;
+export type GeoReverseRequest = z.infer<typeof S.GeoReverseRequestSchema>;
+export type GeoReverseResponse = z.infer<typeof S.GeoReverseResponseSchema>;
+export type GeoRouteRequest = z.infer<typeof S.GeoRouteRequestSchema>;
+export type GeoRouteResponse = z.infer<typeof S.GeoRouteResponseSchema>;
 export type LandmarkCue = z.infer<typeof S.LandmarkCueSchema>;
 export type GeographicAnchor = z.infer<typeof S.GeographicAnchorSchema>;
 export type Checkpoint = z.infer<typeof S.CheckpointSchema>;

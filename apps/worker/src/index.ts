@@ -22,6 +22,12 @@ function buildApp(env: Env): WorkerApp {
     bodyLimitBytes: Number.isInteger(bodyLimit) && bodyLimit > 0 ? bodyLimit : DEFAULT_BODY_LIMIT_BYTES,
     now,
     aiEnv: Object.fromEntries(Object.entries(env).filter(([, v]) => typeof v === "string")) as Record<string, string>,
+    geoEnv: {
+      GEOAPIFY_API_KEY: env.GEOAPIFY_API_KEY,
+      GEO_DAILY_CAP: env.GEO_DAILY_CAP,
+      GEO_DAILY_CAP_PER_IP: env.GEO_DAILY_CAP_PER_IP,
+      GEO_DAILY_CAP_PER_DEVICE: env.GEO_DAILY_CAP_PER_DEVICE,
+    },
   });
 }
 

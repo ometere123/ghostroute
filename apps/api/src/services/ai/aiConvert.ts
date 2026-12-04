@@ -29,6 +29,15 @@ import { z } from "zod";
 
 export const AI_PROMPT_VERSION = "v1";
 
+/** Keys that carry a position. AI never supplies geography (Requirement 6.7). */
+const COORDINATE_KEYS = ["lat", "lng", "lon", "latitude", "longitude", "coordinates", "coords", "anchor", "location", "position", "geometry"];
+
+function hasCoordinates(item: unknown): boolean {
+  if (typeof item !== "object" || item === null) return false;
+  const rec = item as Record<string, unknown>;
+  return COORDINATE_KEYS.some((k) => k in rec);
+}
+
 const Confidence = z.enum(["High", "Medium", "Low"]);
 const IssueKind = z.enum(["ambiguity", "contradiction", "missing_info"]);
 
@@ -112,6 +121,8 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
   /** Steps the model returned out of order: dropped, and the author is asked about each. */
   const outOfOrder: { afterStepId: string; excerpt: string; start: number }[] = [];
   const steps: Step[] = [];
+  /** Steps whose AI output carried coordinates. Dropped, and the place stays unresolved. */
+  const coordSteps: string[] = [];
   let cursor = 0;
   for (const item of top.data.steps) {
     const p = StepItem.safeParse(item);
@@ -130,6 +141,8 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
     }
     cursor = start + src.length;
     const i = steps.length;
+    // Coordinates in the model output are discarded (zod strips them); the place is recorded as unresolved.
+    let coordsDropped = hasCoordinates(item);
     const step: Step = {
       id: deterministicUuid("ai-checkpoint", `${i}:${start}`),
       span: { start, end: start + src.length },
@@ -145,6 +158,7 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
       } else dropped++;
     }
     for (const lm of p.data.landmarks ?? []) {
+      if (hasCoordinates(lm)) coordsDropped = true;
       const lp = LandmarkItem.safeParse(lm);
       const lsrc = lp.success ? lp.data.sourceText.trim() : "";
       // A landmark must lie inside its own step span.
@@ -162,6 +176,7 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
       });
     }
     steps.push(step);
+    if (coordsDropped) coordSteps.push(step.id);
   }
   if (steps.length === 0) return null;
   // An adjacent recovery clause must not run into another step.
@@ -257,6 +272,16 @@ export function convertAiOutput(text: string, raw: unknown): ConvertResult | nul
       ),
       targetType: "CHECKPOINT",
       targetId: o.afterStepId,
+      status: "UNRESOLVED",
+    });
+  }
+  for (const id of coordSteps) {
+    dropped++;
+    extraQuestions.push({
+      id: deterministicUuid("ai-question", `coords:${id}`),
+      text: "The AI suggested a map position for this step. GhostRoute ignores it. Please confirm the place yourself.",
+      targetType: "CHECKPOINT",
+      targetId: id,
       status: "UNRESOLVED",
     });
   }

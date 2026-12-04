@@ -1,0 +1,23 @@
+{
+  "candidates": [
+    {
+      "label": "Synthetic Fixture Market, Ikeja, Lagos",
+      "placeType": "amenity",
+      "lat": 6.6018,
+      "lng": 3.3515
+    },
+    {
+      "label": "Synthetic Fixture Junction, Ikeja, Lagos",
+      "placeType": "street",
+      "lat": 6.6052,
+      "lng": 3.3481
+    },
+    {
+      "label": "Synthetic Fixture Gate, Ikeja, Lagos",
+      "placeType": "building",
+      "lat": 6.5981,
+      "lng": 3.3562
+    }
+  ],
+  "attribution": "Powered by Geoapify. Map data from OpenStreetMap contributors."
+}

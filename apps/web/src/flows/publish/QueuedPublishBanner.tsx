@@ -16,6 +16,7 @@ import { Badge, Button } from '../../components/ui';
 import { useSyncStatus } from '../../hooks/useSyncManager';
 import { acknowledgePublication } from '../../idb/syncManager';
 import { listPublications, type Publication } from '../../idb/publishQueue';
+import { humanizePublishMessages, isStaleRoutedPathText } from './publishIssues';
 import type { PublishedState } from './publishRoute';
 
 export function QueuedPublishBanner() {
@@ -115,8 +116,18 @@ export function QueuedPublishBanner() {
                       </p>
                       {p.issues && p.issues.length > 0 ? (
                         <ul className="mt-1 list-disc pl-6">
-                          {p.issues.map((m, i) => (
-                            <li key={i}>{m}</li>
+                          {humanizePublishMessages(p.issues).map((m, i) => (
+                            <li key={i}>
+                              {m}
+                              {isStaleRoutedPathText(m) ? (
+                                <>
+                                  {' '}
+                                  <button type="button" className="min-h-11 font-semibold underline" onClick={() => void fix(p)}>
+                                    Back to the editor
+                                  </button>
+                                </>
+                              ) : null}
+                            </li>
                           ))}
                         </ul>
                       ) : null}

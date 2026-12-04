@@ -11,6 +11,14 @@ import { Hono, type Context } from "hono";
 import type { ZodTypeAny } from "zod";
 import type { Database } from "../../api/src/db/database";
 import { handleAiStatus, handleCompile } from "../../api/src/handlers/compile";
+import {
+  geoQueryToBody,
+  handleGeoAutocomplete,
+  handleGeoReverse,
+  handleGeoRoute,
+  handleGeoStatus,
+  type GeoDeps,
+} from "../../api/src/handlers/geo";
 import { errorResult, toFieldErrors, type HandlerResult } from "../../api/src/handlers/http";
 import {
   handleCreateReport,
@@ -55,6 +63,10 @@ export interface WorkerAppOptions {
   notifyAuthor?: ReportDeps["notifyAuthor"];
   /** Env vars and secrets (strings only) for the AI compile path, e.g. OPENAI_API_KEY. */
   aiEnv?: Record<string, string | undefined> | undefined;
+  /** Env for the Geo_Proxy: GEOAPIFY_API_KEY (secret) and GEO_DAILY_CAP*. Never logged or returned. */
+  geoEnv?: Record<string, string | undefined> | undefined;
+  /** Injectable fetch for the Geoapify client (tests). */
+  geoFetch?: typeof fetch | undefined;
 }
 
 export interface WorkerApp {
@@ -170,6 +182,40 @@ export function createWorkerApp(options: WorkerAppOptions): WorkerApp {
     const ipHash = await hashToken(`ip\u0000${c.req.header("cf-connecting-ip") ?? "unknown"}`);
     const r = await handleCompile(c.get("body"), { db, env: options.aiEnv ?? {}, ipHash });
     return send(c, r, "CompileResponseSchema");
+  });
+
+  const geoDeps = async (c: Ctx): Promise<GeoDeps> => ({
+    db,
+    env: options.geoEnv ?? {},
+    now: now(),
+    ipHash: await hashToken(`ip\u0000${c.req.header("cf-connecting-ip") ?? "unknown"}`),
+    deviceId: c.req.header("x-ghostroute-device") ?? null,
+    logger,
+    ...(options.geoFetch ? { fetchImpl: options.geoFetch } : {}),
+  });
+  const geoQuery = (c: Ctx): Record<string, string | string[] | undefined> => {
+    const q: Record<string, string | string[] | undefined> = {};
+    for (const k of new Set(new URL(c.req.url).searchParams.keys())) {
+      const all = new URL(c.req.url).searchParams.getAll(k);
+      q[k] = all.length === 1 ? all[0] : all;
+    }
+    return q;
+  };
+  app.get("/api/geo/status", async (c) => send(c, await handleGeoStatus(await geoDeps(c)), "GeoStatusResponseSchema"));
+  app.get("/api/geo/autocomplete", async (c) => {
+    const blocked = await limited(c, "geo");
+    if (blocked) return blocked;
+    return send(c, await handleGeoAutocomplete(geoQueryToBody(geoQuery(c)), await geoDeps(c)), "GeoAutocompleteResponseSchema");
+  });
+  app.get("/api/geo/reverse", async (c) => {
+    const blocked = await limited(c, "geo");
+    if (blocked) return blocked;
+    return send(c, await handleGeoReverse(geoQueryToBody(geoQuery(c)), await geoDeps(c)), "GeoReverseResponseSchema");
+  });
+  app.post("/api/geo/route", async (c) => {
+    const blocked = await limited(c, "geo");
+    if (blocked) return blocked;
+    return send(c, await handleGeoRoute(c.get("body"), await geoDeps(c)), "GeoRouteResponseSchema");
   });
 
   app.get("/api/ai/status", async (c) => {
@@ -306,7 +352,9 @@ export function createWorkerApp(options: WorkerAppOptions): WorkerApp {
       const out = new Response(response.body, response);
       for (const [k, v] of securityHeaders(https)) out.headers.set(k, v);
       for (const [k, v] of corsHeaders(origin, isAllowedOrigin, preflight)) out.headers.append(k, v);
-      logger.info(`${request.method} ${redactString(url.pathname + url.search)} ${out.status}`);
+      // Geo queries carry search text and coordinates: log the path only.
+      const logged = url.pathname.startsWith("/api/geo/") ? url.pathname : url.pathname + url.search;
+      logger.info(`${request.method} ${redactString(logged)} ${out.status}`);
       return out;
     },
   };

@@ -21,9 +21,9 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { AdventureMap } from "../../components/illustrated/AdventureMap";
 import { Button, Card, Input } from "../../components/ui";
 import { describeAnchor } from "./AnchorEditor";
+import { isStaleRoutedPathText } from "../publish/publishIssues";
 import { createPublisher, type PublishOutcome, type PublishedState } from "../publish/publishRoute";
-import { saveAuthorCredential } from "../../store/authorCredentials";
-import { useDraft } from "../../store/draftStore";
+import { publishableRoutedPath, useDraft } from "../../store/draftStore";
 import { ensureDraftId, getCurrentDraftId, releaseDraftId } from "../../store/DraftAutosave";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { saveDraft, setDraftStatus } from "../../idb/drafts";
@@ -64,6 +64,8 @@ export function PreviewMode() {
       name: routeName,
       checkpoints: checkpoints as Checkpoint[],
       clarificationQuestions,
+      // Only a non-stale path is sent. The server rejects a stale one with 422 STALE_ROUTED_PATH.
+      ...(publishableRoutedPath(state) ? { routedPath: publishableRoutedPath(state)! } : {}),
     };
     const outcome = await publisher.current.publish(req);
     if (outcome.kind !== "success") {
@@ -71,26 +73,12 @@ export function PreviewMode() {
       setPublishing(false);
       return;
     }
-    const { routeId, version, token, shareUrl } = outcome.response;
-    const createdAt = new Date().toISOString();
-    let savedOnDevice = true;
-    try {
-      await saveAuthorCredential({
-        routeId,
-        authorToken: token,
-        shareUrl,
-        routeName,
-        version,
-        createdAt,
-      });
-    } catch {
-      savedOnDevice = false; // the success page tells the author to save the token by hand
-    }
+    const { routeId, version, authorToken, shareUrl, createdAt, savedOnDevice } = outcome.published;
     const published: PublishedState = {
       routeId,
       version,
       routeName,
-      authorToken: token,
+      authorToken,
       shareUrl,
       createdAt,
       savedOnDevice,
@@ -256,7 +244,17 @@ export function PreviewMode() {
             {failure.kind === "blocked" && failure.details.length > 0 ? (
               <ul className="mt-2 list-disc pl-6">
                 {failure.details.map((d, i) => (
-                  <li key={i}>{d}</li>
+                  <li key={i}>
+                    {d}
+                    {isStaleRoutedPathText(d) ? (
+                      <>
+                        {" "}
+                        <Link to="/create" className="font-semibold underline">
+                          Back to the editor
+                        </Link>
+                      </>
+                    ) : null}
+                  </li>
                 ))}
               </ul>
             ) : null}

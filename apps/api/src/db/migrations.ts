@@ -179,4 +179,43 @@ CREATE TABLE ai_cache (
 );
 `,
   },
+
+  {
+    id: 5,
+    name: "geo_discovery_quota_cache",
+    // Geo_Proxy quota counters (global, per hashed IP, per hashed device id), response cache, and the
+    // author-secret hash on idempotency keys. Additive only. ip_hash and device_hash are SHA-256
+    // hashes (or the fixed 'unknown' bucket), never raw values.
+    sql: `
+CREATE TABLE geo_usage (
+  day      TEXT NOT NULL,
+  endpoint TEXT NOT NULL,
+  count    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, endpoint)
+);
+
+CREATE TABLE geo_usage_ip (
+  day     TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  count   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, ip_hash)
+);
+
+CREATE TABLE geo_usage_device (
+  day         TEXT NOT NULL,
+  device_hash TEXT NOT NULL,
+  count       INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, device_hash)
+);
+
+CREATE TABLE geo_cache (
+  key           TEXT PRIMARY KEY,
+  expires_at    TEXT NOT NULL,
+  response_json TEXT NOT NULL
+);
+CREATE INDEX idx_geo_cache_expires ON geo_cache (expires_at);
+
+ALTER TABLE idempotency_keys ADD COLUMN author_token_hash TEXT;
+`,
+  },
 ];

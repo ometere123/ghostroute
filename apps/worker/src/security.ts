@@ -35,6 +35,7 @@ const ALLOWED_HEADERS = [
   "Idempotency-Key",
   "If-Match",
   "X-Route-Version",
+  "X-GhostRoute-Device",
 ].join(", ");
 /** Response headers a cross-origin page may read. */
 const EXPOSED_HEADERS = "ETag, Retry-After";

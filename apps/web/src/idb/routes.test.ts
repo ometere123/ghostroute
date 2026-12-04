@@ -136,3 +136,45 @@ describe('deleteRoute', () => {
     await expect(deleteRoute(uuid(42))).resolves.toBeUndefined();
   });
 });
+
+describe('routedPath in saved snapshots (Requirements 9.1, 9.5, 8.8)', () => {
+  const routedPath = {
+    mode: 'walk' as const,
+    distanceM: 120,
+    durationS: 90,
+    geometry: [
+      { lat: 6.5, lng: 3.3 },
+      { lat: 6.51, lng: 3.31 },
+    ],
+    computedFor: 'hash-1',
+    provider: 'geoapify' as const,
+    savedBy: 'author' as const,
+    attribution: 'Powered by Geoapify',
+    computedAt: T0,
+  };
+
+  it('stores and reads back routedPath with the snapshot', async () => {
+    await saveRoute(snapshot(1, 1, { routedPath }), { serverCheckedAt: T1 });
+    expect((await getRoute(uuid(1)))?.snapshot.routedPath).toEqual(routedPath);
+  });
+
+  it('still loads a stored record that has no routedPath', async () => {
+    await saveRoute(snapshot(1), { serverCheckedAt: T1 });
+    const got = await getRoute(uuid(1));
+    expect(got).toBeDefined();
+    expect(got?.snapshot.routedPath).toBeUndefined();
+  });
+
+  it('drops corrupted geometry and keeps the route', async () => {
+    await saveRoute(snapshot(1, 1, { routedPath }), { serverCheckedAt: T1 });
+    const db = await openGhostRouteDb();
+    const raw = (await db.get('savedRoutes', uuid(1))) as { snapshot: Record<string, unknown> };
+    raw.snapshot['routedPath'] = { ...routedPath, geometry: [{ lat: 999, lng: 0 }] };
+    await db.put('savedRoutes', raw as never);
+    const got = await getRoute(uuid(1));
+    expect(got).toBeDefined();
+    expect(got?.snapshot.routedPath).toBeUndefined();
+    expect(got?.snapshot.checkpoints).toHaveLength(2);
+    expect(await getAllRoutes()).toHaveLength(1);
+  });
+});

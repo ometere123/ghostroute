@@ -22,6 +22,7 @@ const BINDING_NAMES: Record<LimiterName, keyof Env> = {
   reports: "RL_REPORTS",
   compile: "RL_COMPILE",
   createRoute: "RL_CREATE_ROUTE",
+  geo: "RL_GEO",
 };
 
 /**
@@ -107,6 +108,7 @@ export function rateLimitConfigFromEnv(env: Partial<Env>): RateLimitConfig {
     reports: envLimit(env.RATE_LIMIT_REPORTS) ?? defaultRateLimits.reports,
     compile: envLimit(env.RATE_LIMIT_COMPILE) ?? defaultRateLimits.compile,
     createRoute: envLimit(env.RATE_LIMIT_CREATE_ROUTE) ?? defaultRateLimits.createRoute,
+    geo: envLimit(env.RATE_LIMIT_GEO) ?? defaultRateLimits.geo,
   };
 }
 

@@ -236,6 +236,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     getAiStatus: (opts?: RequestOptions): Promise<AiStatusResponse> =>
       call({ method: 'GET', path: '/api/ai/status', schema: AiStatusResponseSchema }, opts),
 
+    /** `req.authorTokenHash` (optional, SHA-256 hex of a client-held author secret) is sent in the body as is. */
     createRoute: (
       req: CreateRouteRequest,
       idempotencyKey: string,

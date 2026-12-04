@@ -8,6 +8,7 @@ export interface IdempotencyRow {
   status_code: number;
   response_body: string;
   created_at: string;
+  author_token_hash: string | null;
 }
 
 /**
@@ -29,16 +30,27 @@ export interface IdempotencyInput {
   statusCode: number;
   responseBody: string;
   now: string;
+  /** SHA-256 hex of a client-held author secret (hash only, never plaintext). */
+  authorTokenHash?: string | null;
 }
 
 /** Statement form for use inside a `db.batch` that also creates the route. */
 export function buildInsertIdempotencyStatement(db: Database, input: IdempotencyInput): BoundStatement {
   return db
     .prepare(
-      `INSERT INTO idempotency_keys (key, route_id, scope, request_hash, status_code, response_body, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO idempotency_keys (key, route_id, scope, request_hash, status_code, response_body, created_at, author_token_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(input.keyHash, input.routeId, input.scope, input.requestHash, input.statusCode, input.responseBody, input.now);
+    .bind(
+      input.keyHash,
+      input.routeId,
+      input.scope,
+      input.requestHash,
+      input.statusCode,
+      input.responseBody,
+      input.now,
+      input.authorTokenHash ?? null,
+    );
 }
 
 /**

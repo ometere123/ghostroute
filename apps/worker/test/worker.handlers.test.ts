@@ -51,7 +51,7 @@ afterEach(() => {
 
 function memoryLimiters(limit = 1_000_000): WorkerLimiters {
   const mk = () => createMemoryLimiter(limit, 60_000, () => NOW);
-  return { general: mk(), tokenBearing: mk(), reports: mk(), compile: mk(), createRoute: mk() };
+  return { general: mk(), tokenBearing: mk(), reports: mk(), compile: mk(), createRoute: mk(), geo: mk() };
 }
 
 interface AppOpts {
@@ -108,7 +108,7 @@ async function createRoute(app: WorkerApp, checkpoints: Checkpoint[] = V1) {
   const res = await call(app, "POST", "/api/routes", { body: { name: "Market road", checkpoints } });
   expect(res.status).toBe(201);
   const out = CreateRouteResponseSchema.parse(res.body);
-  return { routeId: out.routeId, author: out.token, recipient: tokenFromShareUrl(out.shareUrl), etag: res.headers.get("etag") };
+  return { routeId: out.routeId, author: out.token as string, recipient: tokenFromShareUrl(out.shareUrl as string), etag: res.headers.get("etag") };
 }
 
 describe("health", () => {
