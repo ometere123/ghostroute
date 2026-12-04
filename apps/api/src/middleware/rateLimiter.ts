@@ -11,6 +11,7 @@ export interface RateLimiters {
   reports: RateLimitRequestHandler;
   compile: RateLimitRequestHandler;
   createRoute: RateLimitRequestHandler;
+  geo: RateLimitRequestHandler;
 }
 
 function make(windowMs: number, limit: number): RateLimitRequestHandler {
@@ -34,5 +35,6 @@ export function createRateLimiters(config: Partial<RateLimitConfig> = {}): RateL
     reports: make(c.windowMs, c.reports),
     compile: make(c.windowMs, c.compile),
     createRoute: make(c.windowMs, c.createRoute),
+    geo: make(c.windowMs, c.geo),
   };
 }

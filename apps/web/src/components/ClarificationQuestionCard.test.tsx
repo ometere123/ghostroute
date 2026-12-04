@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DraftProvider, useDraft } from '../store/draftStore';
 import { BLOCKED_DRAFT, Q1, stateFor } from '../flows/create/gateFixtures';
-import { ClarificationQuestionCard } from './ClarificationQuestionCard';
+import { ClarificationQuestionCard, UNMAPPED_ANSWER } from './ClarificationQuestionCard';
 
 // Real store and real core resolveQuestion, no mocks.
 function Harness() {
@@ -29,6 +29,50 @@ const input = () => screen.getByLabelText('Your own answer') as HTMLInputElement
 const status = () => screen.getByTestId('status').textContent;
 
 afterEach(cleanup);
+
+describe('ClarificationQuestionCard place candidates (Requirements 6.4, 6.5)', () => {
+  const question = {
+    id: 'q-place',
+    text: 'Which kiosk did you mean?',
+    targetType: 'LANDMARK' as const,
+    targetId: 'c1',
+    status: 'UNRESOLVED' as const,
+  };
+  const candidates = [
+    { id: 'a', label: 'Kiosk A', detail: 'amenity' },
+    { id: 'b', label: 'Kiosk B' },
+  ];
+
+  it('lists candidates and resolves nothing until one is pressed', () => {
+    const calls: string[] = [];
+    render(
+      <ClarificationQuestionCard
+        question={question}
+        candidates={candidates}
+        allowUnmapped
+        onResolve={(_id, a) => (calls.push(a), { ok: true })}
+      />,
+    );
+    expect(screen.getAllByTestId('place-candidate')).toHaveLength(2);
+    expect(calls).toEqual([]);
+    fireEvent.click(screen.getByText('Kiosk B'));
+    expect(calls).toEqual(['Kiosk B']);
+  });
+
+  it('offers an unmapped choice that resolves with the fixed unmapped answer', () => {
+    const calls: string[] = [];
+    render(
+      <ClarificationQuestionCard
+        question={question}
+        candidates={candidates}
+        allowUnmapped
+        onResolve={(_id, a) => (calls.push(a), { ok: true })}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('place-unmapped'));
+    expect(calls).toEqual([UNMAPPED_ANSWER]);
+  });
+});
 
 describe('ClarificationQuestionCard resolution', () => {
   it('does not resolve with a free-text answer under 3 trimmed characters and shows an inline message', () => {

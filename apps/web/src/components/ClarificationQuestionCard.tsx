@@ -17,12 +17,28 @@ export interface ClarificationQuestionCardProps {
   /** The author's own words that triggered the question. Shown as text, never as HTML. */
   excerpts?: readonly string[];
   onResolve: (questionId: string, answer: string) => ResolveOutcome;
+  /**
+   * Place candidates from a lookup (Workflow B). Each is a button the author must press; none is
+   * pre-selected, so only an explicit click resolves the question.
+   */
+  candidates?: readonly PlaceChoice[];
+  /** Shows the "unmapped" choice. Resolves with UNMAPPED_ANSWER and never adds a coordinate. */
+  allowUnmapped?: boolean;
   className?: string;
 }
 
+export interface PlaceChoice {
+  id: string;
+  label: string;
+  /** Optional extra text such as the place type. */
+  detail?: string;
+}
+
+export const UNMAPPED_ANSWER = 'Not on the map';
+
 export const ANSWER_TOO_SHORT_MESSAGE = `Please write at least ${MIN_FREE_TEXT_ANSWER_LENGTH} characters, or pick one of the suggested answers.`;
 
-export function ClarificationQuestionCard({ question, excerpts = [], onResolve, className = '' }: ClarificationQuestionCardProps) {
+export function ClarificationQuestionCard({ question, excerpts = [], onResolve, candidates = [], allowUnmapped = false, className = '' }: ClarificationQuestionCardProps) {
   const uid = useId();
   const excerptId = `${uid}-excerpt`;
   const hintId = `${uid}-hint`;
@@ -134,6 +150,32 @@ export function ClarificationQuestionCard({ question, excerpts = [], onResolve, 
                   {p}
                 </button>
               ))}
+            </div>
+          ) : null}
+          {candidates.length > 0 || allowUnmapped ? (
+            <div role="group" aria-label="Place candidates" className="flex flex-col gap-2">
+              {candidates.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  data-testid="place-candidate"
+                  onClick={() => submit(c.label)}
+                  className="min-h-[44px] max-w-full break-words rounded-md border-2 border-inkCharcoal bg-warmCream px-4 py-2 text-left text-base font-semibold text-inkCharcoal hover:bg-sunshine focus-visible:outline-none focus-visible:shadow-focus"
+                >
+                  {c.label}
+                  {c.detail ? <span className="block text-sm font-normal">{c.detail}</span> : null}
+                </button>
+              ))}
+              {allowUnmapped ? (
+                <button
+                  type="button"
+                  data-testid="place-unmapped"
+                  onClick={() => submit(UNMAPPED_ANSWER)}
+                  className="min-h-[44px] max-w-full rounded-md border-2 border-dashed border-inkCharcoal bg-paper px-4 py-2 text-left text-base font-semibold text-inkCharcoal hover:bg-sunshine focus-visible:outline-none focus-visible:shadow-focus"
+                >
+                  None of these / unmapped
+                </button>
+              ) : null}
             </div>
           ) : null}
           <form onSubmit={handleFreeText} noValidate className="flex flex-col gap-2 sm:flex-row sm:items-end">

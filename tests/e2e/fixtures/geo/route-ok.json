@@ -1,0 +1,46 @@
+{
+  "route": {
+    "mode": "walk",
+    "distanceM": 640,
+    "durationS": 480,
+    "provider": "geoapify",
+    "attribution": "Powered by Geoapify. Map data from OpenStreetMap contributors.",
+    "computedAt": "2026-01-01T00:00:00.000Z",
+    "geometry": [
+      {
+        "lat": 6.6018,
+        "lng": 3.3515
+      },
+      {
+        "lat": 6.6035,
+        "lng": 3.3498
+      },
+      {
+        "lat": 6.6052,
+        "lng": 3.3481
+      }
+    ],
+    "legs": [
+      {
+        "steps": [
+          {
+            "instruction": "Head toward the synthetic junction.",
+            "provenance": "provider",
+            "coordinate": {
+              "lat": 6.6018,
+              "lng": 3.3515
+            }
+          },
+          {
+            "instruction": "Arrive at the destination.",
+            "provenance": "provider",
+            "coordinate": {
+              "lat": 6.6052,
+              "lng": 3.3481
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

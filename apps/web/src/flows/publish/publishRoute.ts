@@ -1,6 +1,7 @@
-// Publish helper (task 27). Wraps POST /api/routes with a retry-safe Idempotency-Key.
+// Publish helper (task 27, extended by geo-discovery task 3.2). Wraps POST /api/routes with a retry-safe
+// Idempotency-Key and a client-held Author_Secret.
 //
-//   const publisher = createPublisher({ createRoute, newKey });   // both default to the real ones
+//   const publisher = createPublisher({ createRoute, getRoute, newKey });   // all default to the real ones
 //   const outcome = await publisher.publish({ name, checkpoints });
 //
 // One Idempotency-Key is generated per publish attempt and reused for every retry of the same request
@@ -8,9 +9,24 @@
 // after a success. If the body changes (the author edited the draft), a new key is used, because the API
 // rejects a key that is reused with a different body.
 //
-// Outcomes never throw. Messages never contain tokens.
+// Outcomes never throw. Messages never contain tokens or secrets.
 import type { CreateRouteRequest, CreateRouteResponse } from '@ghostroute/core';
-import { createRoute as apiCreateRoute, isApiError, isNetworkError, newIdempotencyKey } from '../../api/client';
+import {
+  createRoute as apiCreateRoute,
+  getRoute as apiGetRoute,
+  isApiError,
+  isNetworkError,
+  newIdempotencyKey,
+} from '../../api/client';
+import {
+  generateAuthorSecret,
+  getPendingAuthorSecret,
+  saveAuthorCredential,
+  savePendingAuthorSecret,
+  sha256Hex,
+  type PendingAuthorSecret,
+} from '../../store/authorCredentials';
+import { humanizePublishFields } from './publishIssues';
 
 export const OFFLINE_PUBLISH_MESSAGE = "You're offline — publishing needs a connection. Your draft is kept.";
 export const UNREACHABLE_PUBLISH_MESSAGE =
@@ -18,18 +34,140 @@ export const UNREACHABLE_PUBLISH_MESSAGE =
 export const ALREADY_PUBLISHED_MESSAGE =
   'This route was already published by an earlier attempt, so no second copy was made. ' +
   'Its access tokens are shown only once and cannot be shown again.';
+export const NOT_ACCESSIBLE_MESSAGE =
+  'The route was created, but this device could not confirm that it can manage it, so it is not reported as published. Please try again.';
+export const STORAGE_FAILED_MESSAGE =
+  'Could not save the author key on this device, so nothing was sent. Your draft is kept. Please try again.';
+
+/** A verified publication. The author credential is the Author_Secret, or a server token from an older server. */
+export interface ConfirmedPublication {
+  routeId: string;
+  version: number;
+  authorToken: string;
+  /** Empty when the server returned none (hash-bound publish). */
+  shareUrl: string;
+  createdAt: string;
+  /** False when the credential could not be written to the device credential store. */
+  savedOnDevice: boolean;
+  /** True when an older server ignored the hash and minted its own token. */
+  serverToken: boolean;
+}
+
+export type AuthorPublishResult =
+  | ({ kind: 'confirmed' } & ConfirmedPublication)
+  | { kind: 'not-accessible'; message: string; routeId?: string }
+  /** The Author_Secret could not be stored, so no request was sent. */
+  | { kind: 'storage-error'; message: string };
+
+export interface AuthorPublishDeps {
+  createRoute: (req: CreateRouteRequest, key: string) => Promise<CreateRouteResponse>;
+  getRoute: (routeId: string, token: string) => Promise<unknown>;
+  now?: () => Date;
+}
+
+/**
+ * Publishes with a client-held Author_Secret (Requirement 11).
+ *   1. Reuse the stored secret for this Idempotency-Key, or generate one and persist it (pending) BEFORE sending.
+ *      If that write fails, nothing is sent.
+ *   2. Send the request with only the SHA-256 hash.
+ *   3. Verify by fetching the route with the secret as the author token. Only then mark it confirmed.
+ * A response with a server `token` and no hash echo (older server) uses that token instead.
+ * Network and API errors from the send, and network or 5xx errors while verifying, are thrown so the caller can
+ * retry with the same key. The same key and hash replay to the same route.
+ */
+export async function publishWithAuthorSecret(
+  req: CreateRouteRequest,
+  key: string,
+  deps: AuthorPublishDeps,
+): Promise<AuthorPublishResult> {
+  const now = deps.now ?? (() => new Date());
+  let pending: PendingAuthorSecret;
+  try {
+    const existing = await getPendingAuthorSecret(key);
+    if (existing) pending = existing;
+    else {
+      const authorSecret = generateAuthorSecret();
+      pending = {
+        idempotencyKey: key,
+        authorSecret,
+        authorTokenHash: await sha256Hex(authorSecret),
+        routeName: req.name,
+        status: 'pending',
+        createdAt: now().toISOString(),
+      };
+      await savePendingAuthorSecret(pending);
+    }
+  } catch {
+    return { kind: 'storage-error', message: STORAGE_FAILED_MESSAGE };
+  }
+
+  const res = await deps.createRoute({ ...req, authorTokenHash: pending.authorTokenHash }, key);
+
+  let authorToken: string;
+  let serverToken = false;
+  if (res.authorTokenHash !== undefined) {
+    // Re-derive the hash from the secret this device holds. The server's echo must match it.
+    if (res.authorTokenHash !== (await sha256Hex(pending.authorSecret))) {
+      return { kind: 'not-accessible', message: NOT_ACCESSIBLE_MESSAGE, routeId: res.routeId };
+    }
+    authorToken = pending.authorSecret;
+    try {
+      await deps.getRoute(res.routeId, authorToken);
+    } catch (e) {
+      if (isApiError(e) && (e.status === 403 || e.status === 404)) {
+        return { kind: 'not-accessible', message: NOT_ACCESSIBLE_MESSAGE, routeId: res.routeId };
+      }
+      throw e;
+    }
+  } else if (res.token) {
+    authorToken = res.token;
+    serverToken = true;
+  } else {
+    return { kind: 'not-accessible', message: NOT_ACCESSIBLE_MESSAGE, routeId: res.routeId };
+  }
+
+  const createdAt = now().toISOString();
+  const shareUrl = res.shareUrl ?? '';
+  let savedOnDevice = true;
+  try {
+    await saveAuthorCredential({
+      routeId: res.routeId,
+      authorToken,
+      shareUrl,
+      routeName: req.name,
+      version: res.version,
+      createdAt,
+    });
+    await savePendingAuthorSecret({ ...pending, status: 'confirmed', routeId: res.routeId });
+  } catch {
+    savedOnDevice = false; // the success page tells the author to save the key by hand
+  }
+  return {
+    kind: 'confirmed',
+    routeId: res.routeId,
+    version: res.version,
+    authorToken,
+    shareUrl,
+    createdAt,
+    savedOnDevice,
+    serverToken,
+  };
+}
 
 export type PublishOutcome =
-  | { kind: 'success'; response: CreateRouteResponse }
+  | { kind: 'success'; published: ConfirmedPublication }
   | { kind: 'offline'; message: string }
   /** 422: the server-side publish gate refused the route. `details` lists each blocking issue. */
   | { kind: 'blocked'; message: string; details: string[] }
   /** 409: the same attempt was already completed. `routeId` is set when the server named it. */
   | { kind: 'already-published'; message: string; routeId?: string }
+  /** The route exists but this device cannot manage it, or the author key could not be stored. Not a success. */
+  | { kind: 'not-accessible'; message: string }
   | { kind: 'error'; message: string };
 
 export interface PublisherDeps {
   createRoute?: (req: CreateRouteRequest, key: string) => Promise<CreateRouteResponse>;
+  getRoute?: (routeId: string, token: string) => Promise<unknown>;
   newKey?: () => string;
 }
 
@@ -38,7 +176,10 @@ export interface Publisher {
 }
 
 export function createPublisher(deps: PublisherDeps = {}): Publisher {
-  const create = deps.createRoute ?? ((req, key) => apiCreateRoute(req, key));
+  const api: AuthorPublishDeps = {
+    createRoute: deps.createRoute ?? ((req, key) => apiCreateRoute(req, key)),
+    getRoute: deps.getRoute ?? ((id, token) => apiGetRoute(id, token)),
+  };
   const makeKey = deps.newKey ?? newIdempotencyKey;
   let attempt: { body: string; key: string } | null = null;
   let inFlight: Promise<PublishOutcome> | null = null;
@@ -47,9 +188,10 @@ export function createPublisher(deps: PublisherDeps = {}): Publisher {
     const body = JSON.stringify(req);
     if (!attempt || attempt.body !== body) attempt = { body, key: makeKey() };
     try {
-      const response = await create(req, attempt.key);
+      const result = await publishWithAuthorSecret(req, attempt.key, api);
+      if (result.kind !== 'confirmed') return { kind: 'not-accessible', message: result.message };
       attempt = null;
-      return { kind: 'success', response };
+      return { kind: 'success', published: result };
     } catch (e) {
       if (isNetworkError(e)) {
         return {
@@ -66,7 +208,7 @@ export function createPublisher(deps: PublisherDeps = {}): Publisher {
           return { kind: 'already-published', message: ALREADY_PUBLISHED_MESSAGE, ...(routeId ? { routeId } : {}) };
         }
         if (e.status === 422) {
-          return { kind: 'blocked', message: e.message, details: e.fields.map((f) => f.message) };
+          return { kind: 'blocked', message: e.message, details: humanizePublishFields(e.fields) };
         }
         return { kind: 'error', message: e.message };
       }

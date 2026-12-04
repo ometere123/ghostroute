@@ -56,7 +56,8 @@ import {
   isApiError,
   isNetworkError,
 } from '../api/client';
-import { saveAuthorCredential } from '../store/authorCredentials';
+import { humanizePublishFields, humanizePublishMessages } from '../flows/publish/publishIssues';
+import { publishWithAuthorSecret } from '../flows/publish/publishRoute';
 import { guardStorage, openGhostRouteDb, StoredPendingReportSchema, type StoredPendingReport } from './db';
 import { setDraftStatus } from './drafts';
 import { listPublications, removePublication, updatePublication, type Publication } from './publishQueue';
@@ -520,9 +521,16 @@ const MAX_ISSUE_LENGTH = 300;
 
 async function replayOne(entry: Publication, deps: ResolvedDeps, total: PublicationSyncResult): Promise<'continue' | 'stop'> {
   const create = deps.api.createRoute ?? apiCreateRoute;
-  let res: CreateRouteResponse;
+  let confirmed: Awaited<ReturnType<typeof publishWithAuthorSecret>>;
   try {
-    res = await create(entry.payload, entry.idempotencyKey);
+    // The Author_Secret for this entry's Idempotency-Key is persisted before the request is sent, and reused on
+    // every replay (also after a reload), so the same key always carries the same hash. The route is then fetched
+    // back with the secret; only a verified route is reported as published.
+    confirmed = await publishWithAuthorSecret(entry.payload, entry.idempotencyKey, {
+      createRoute: create,
+      getRoute: (id, token) => deps.api.getRoute(id, token),
+      now: deps.now,
+    });
   } catch (e) {
     if (isNetworkError(e) && e.kind === 'offline') return 'stop';
     noteBackend(e);
@@ -544,7 +552,7 @@ async function replayOne(entry: Publication, deps: ResolvedDeps, total: Publicat
         total.alreadyCreated += 1;
         return 'continue';
       }
-      const issues = (e.fields.length > 0 ? e.fields.map((f) => f.message) : [e.message]).map((m) =>
+      const issues = (e.fields.length > 0 ? humanizePublishFields(e.fields) : humanizePublishMessages([e.message])).map((m) =>
         m.slice(0, MAX_ISSUE_LENGTH),
       );
       await updatePublication(entry.draftId, { status: e.status === 422 ? 'blocked' : 'rejected', issues });
@@ -555,36 +563,30 @@ async function replayOne(entry: Publication, deps: ResolvedDeps, total: Publicat
     // Network error, timeout, 5xx, 429 or an unreadable 2xx: keep it queued, stop to keep the order.
     return 'stop';
   }
-  setStatus({ backendReachable: true });
-  const createdAt = deps.now().toISOString();
-  try {
-    await saveAuthorCredential({
-      routeId: res.routeId,
-      authorToken: res.token,
-      shareUrl: res.shareUrl,
-      routeName: entry.payload.name,
-      version: res.version,
-      createdAt,
-    });
-  } catch {
-    /* the token stays on the queue entry until the author has seen it */
+  if (confirmed.kind === 'storage-error') return 'stop'; // nothing was sent; the entry stays queued
+  if (confirmed.kind === 'not-accessible') {
+    // Never report an inaccessible route as published.
+    await updatePublication(entry.draftId, { status: 'rejected', issues: [confirmed.message] });
+    await setDraftStatus(entry.draftId, 'editing');
+    total.blocked += 1;
+    return 'continue';
   }
+  setStatus({ backendReachable: true });
   await updatePublication(entry.draftId, {
     status: 'done',
     result: {
-      routeId: res.routeId,
-      version: res.version,
-      shareUrl: res.shareUrl,
+      routeId: confirmed.routeId,
+      version: confirmed.version,
+      shareUrl: confirmed.shareUrl,
       routeName: entry.payload.name,
-      createdAt,
-      authorToken: res.token,
+      createdAt: confirmed.createdAt,
+      authorToken: confirmed.authorToken,
     },
   });
   await setDraftStatus(entry.draftId, 'published');
   total.published += 1;
   return 'continue';
 }
-
 async function publicationPass(deps: ResolvedDeps): Promise<PublicationSyncResult> {
   const total: PublicationSyncResult = { published: 0, alreadyCreated: 0, blocked: 0, deferred: 0 };
   if (!deps.isOnline()) return total;

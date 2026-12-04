@@ -14,6 +14,8 @@ export interface RateLimitConfig {
   compile: number;
   /** POST /api/routes (unauthenticated, creates rows and tokens) */
   createRoute: number;
+  /** GET/POST /api/geo/* provider calls (autocomplete, reverse, route). Status is not limited here. */
+  geo: number;
 }
 
 export const defaultRateLimits: RateLimitConfig = {
@@ -23,12 +25,13 @@ export const defaultRateLimits: RateLimitConfig = {
   reports: 20,
   compile: 20,
   createRoute: 10,
+  geo: 30,
 };
 
 /** Names of the independent limiters. Every host uses these names and the limits above. */
 export type LimiterName = Exclude<keyof RateLimitConfig, "windowMs">;
 
-export const limiterNames: readonly LimiterName[] = ["general", "tokenBearing", "reports", "compile", "createRoute"];
+export const limiterNames: readonly LimiterName[] = ["general", "tokenBearing", "reports", "compile", "createRoute", "geo"];
 
 export interface RateLimitDecision {
   allowed: boolean;

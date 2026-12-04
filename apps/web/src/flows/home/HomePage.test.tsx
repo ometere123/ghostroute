@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { HomePage, INVALID_LINK_MESSAGE } from './HomePage';
+import { NO_RECENT_MESSAGE, type RecentRoute } from '../../components/SharedRoutePanel';
 import { parseShareUrl } from './shareUrl';
 
 afterEach(cleanup);
@@ -14,11 +15,11 @@ function Where() {
   return <p data-testid="where">{`${loc.pathname}${loc.search}`}</p>;
 }
 
-function renderHome() {
+function renderHome(loadRecent: () => Promise<RecentRoute[]> = async () => []) {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HomePage loadRecent={loadRecent} />} />
         <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
@@ -43,26 +44,56 @@ describe('parseShareUrl', () => {
 });
 
 describe('HomePage', () => {
-  it('links "Create a route" to /create and labels the demo as made up', () => {
+  it('puts the map first, then six working actions', () => {
     renderHome();
-    expect(screen.getByRole('link', { name: 'Create a route' }).getAttribute('href')).toBe('/create');
-    expect(screen.getByText(/Demo route: made up for illustration/)).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+    const map = document.querySelector('[data-testid="home-map"], [data-testid="home-map-fallback"]');
+    const actions = screen.getByRole('heading', { name: 'What would you like to do?' });
+    expect(map).toBeTruthy();
+    expect(map!.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })[0]!.textContent).toContain('Find your way');
+    expect(screen.getByRole('link', { name: /Where are you going\?/ }).getAttribute('href')).toBe('/plan');
+    expect(screen.getByRole('link', { name: /Convert written directions/ }).getAttribute('href')).toBe('/create');
+    expect(screen.getByRole('link', { name: /Try a demo/ }).getAttribute('href')).toBe('/demo');
+    expect(screen.getByRole('link', { name: /Saved routes/ }).getAttribute('href')).toBe('/saved');
+    expect(screen.getByRole('button', { name: /Use my location/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Open a shared route/ })).toBeTruthy();
   });
 
-  it('opens a valid pasted share link inside the app', () => {
+  it('opens the consent panel from "Use my location" and names the providers', () => {
     renderHome();
+    expect(screen.queryByTestId('location-consent')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
+    expect(screen.getByTestId('location-consent').textContent).toContain('Geoapify');
+    expect(screen.getAllByRole('button', { name: /Use my location/ })[0]!.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('opens a valid pasted share link inside the app', async () => {
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Open a shared route/ }));
     fireEvent.change(screen.getByLabelText('Share link'), { target: { value: `https://elsewhere.test/route/${ROUTE_ID}?token=${TOKEN}` } });
     fireEvent.click(screen.getByRole('button', { name: 'Open link' }));
-    expect(screen.getByTestId('where').textContent).toBe(`/route/${ROUTE_ID}?token=${TOKEN}`);
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(`/route/${ROUTE_ID}?token=${TOKEN}`));
   });
 
   it('shows an error for a link that is not a GhostRoute share link, without echoing it', () => {
     renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Open a shared route/ }));
     fireEvent.change(screen.getByLabelText('Share link'), { target: { value: 'https://example.test/nope' } });
     fireEvent.click(screen.getByRole('button', { name: 'Open link' }));
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain(INVALID_LINK_MESSAGE);
     expect(alert.textContent).not.toContain('example.test');
+  });
+
+  it('says why the saved list is empty, and opens a saved route from it', async () => {
+    const view = renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Open a shared route/ }));
+    expect((await screen.findByTestId('no-recent')).textContent).toBe(NO_RECENT_MESSAGE);
+    view.unmount();
+
+    renderHome(async () => [{ routeId: ROUTE_ID, name: 'Market walk', version: 2 }]);
+    fireEvent.click(screen.getByRole('button', { name: /Open a shared route/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Market walk/ }));
+    expect(screen.getByTestId('where').textContent).toBe(`/route/${ROUTE_ID}`);
   });
 });

@@ -1,0 +1,1 @@
+Synthetic Geo_Proxy responses for Playwright mocks. Generated places and coordinates are invented (Ikeja, Lagos area). No real key, no real people. Shapes follow Geo*ResponseSchema in @ghostroute/core.

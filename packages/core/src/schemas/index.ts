@@ -1,6 +1,7 @@
 // Zod schemas: the single source of truth for every shared shape (Requirements 19.2-19.4).
 // Pure declarations only. No I/O.
 import { z } from "zod";
+import { MAX_GEOMETRY_POINTS } from "../geo/provider";
 
 // ---------------------------------------------------------------------------
 // Limits (cap field lengths at the schema boundary)
@@ -32,9 +33,16 @@ export const CapabilityTokenStringSchema = z
 // ---------------------------------------------------------------------------
 // Route graph
 // ---------------------------------------------------------------------------
+/**
+ * Where a geographic fact came from (geo-discovery). Optional everywhere it is used, so data saved
+ * before this field existed still parses. `unresolved` and `ai-extracted` never count as confirmed.
+ */
+export const ProvenanceSchema = z.enum(["provider", "user-confirmed", "ai-extracted", "unresolved"]);
+
 export const LandmarkCueSchema = z.object({
   id: IdSchema,
   description: z.string().min(1).max(MAX_DESCRIPTION_LENGTH),
+  provenance: ProvenanceSchema.optional(),
 });
 
 /** Largest accepted anchor accuracy radius in metres. */
@@ -50,7 +58,36 @@ export const GeographicAnchorSchema = z.object({
   lng: z.number().min(-180).max(180),
   accuracyM: z.number().positive().max(MAX_ANCHOR_ACCURACY_M),
   capturedAt: IsoDateTimeSchema,
-  source: z.enum(["device", "manual", "map-pin"]),
+  source: z.enum(["device", "manual", "map-pin", "provider"]),
+  provenance: ProvenanceSchema.optional(),
+});
+
+export const CoordinateSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+
+/**
+ * Route geometry a route author saved from the geo provider (geo-discovery).
+ *
+ * Provenance wording: this is author-saved provider data. The server checks only its shape, the
+ * point cap and staleness against the submitted anchors. It is not signed and not verified by
+ * GhostRoute or by the provider. UI must say "Route path from Geoapify, saved by the route
+ * author" and never "verified" or "Geoapify-verified".
+ */
+export const RoutedPathSchema = z.object({
+  mode: z.enum(["walk", "drive"]),
+  distanceM: z.number().nonnegative(),
+  durationS: z.number().nonnegative(),
+  geometry: z.array(CoordinateSchema).min(2).max(MAX_GEOMETRY_POINTS),
+  /** Hash of the anchored checkpoint coordinates and order this geometry was computed for. */
+  computedFor: z.string().min(1).max(128),
+  /** The data came from this provider. */
+  provider: z.literal("geoapify"),
+  /** Who saved it into the route. Always the route author, never the server or the provider. */
+  savedBy: z.literal("author"),
+  attribution: z.string().min(1).max(200),
+  computedAt: IsoDateTimeSchema,
 });
 
 export const CheckpointSchema = z.object({
@@ -71,6 +108,8 @@ export const RouteSchema = z.object({
   status: RouteStatusSchema,
   createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
+  /** Additive. Absent on routes saved before geo-discovery. */
+  routedPath: RoutedPathSchema.optional(),
 });
 
 /** A route snapshot as returned to a traveler (full route graph plus metadata). */
@@ -267,6 +306,8 @@ export const ApiErrorCodeSchema = z.enum([
   "CONFLICT",
   "RATE_LIMITED",
   "INTERNAL_ERROR",
+  /** Additive. HTTP 429 when the daily geo provider quota is spent. Distinct from RATE_LIMITED. */
+  "QUOTA_EXHAUSTED",
 ]);
 
 export const ApiErrorSchema = z.object({
@@ -322,12 +363,20 @@ export const CreateRouteRequestSchema = z.object({
   checkpoints: z.array(CheckpointSchema).min(2).max(MAX_CHECKPOINTS),
   /** Optional. When present, the server runs the full publish gate: any unresolved question gives 422. */
   clarificationQuestions: z.array(ClarificationQuestionSchema).max(MAX_REQUEST_QUESTIONS).optional(),
+  /** Additive. SHA-256 hex of a client-held author secret. Old clients never send it. */
+  authorTokenHash: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+  /** Additive. Author-saved provider geometry. Absent for routes without a routed path. */
+  routedPath: RoutedPathSchema.optional(),
 });
 export const CreateRouteResponseSchema = z.object({
   routeId: IdSchema,
   version: VersionSchema,
-  token: CapabilityTokenStringSchema,
-  shareUrl: z.string().url(),
+  /** Optional in the schema only. Servers still return it to clients that sent no authorTokenHash. */
+  token: CapabilityTokenStringSchema.optional(),
+  /** Optional in the schema only, see `token`. */
+  shareUrl: z.string().url().optional(),
+  /** Echo of the stored hash. Present only when the request carried authorTokenHash. */
+  authorTokenHash: z.string().regex(/^[0-9a-f]{64}$/).optional(),
 });
 
 // GET /api/routes/:shareToken
@@ -380,9 +429,82 @@ export const PublishVersionRequestSchema = z.object({
   checkpoints: z.array(CheckpointSchema).min(2).max(MAX_CHECKPOINTS),
   /** Optional. When present, the server runs the full publish gate: any unresolved question gives 422. */
   clarificationQuestions: z.array(ClarificationQuestionSchema).max(MAX_REQUEST_QUESTIONS).optional(),
+  /** Additive. Author-saved provider geometry. */
+  routedPath: RoutedPathSchema.optional(),
 });
 export const PublishVersionResponseSchema = z.object({
   version: VersionSchema,
   token: CapabilityTokenStringSchema,
   shareUrl: z.string().url(),
 });
+
+// ---------------------------------------------------------------------------
+// Geo_Proxy (geo-discovery). Quota exhaustion is NOT a body here: it is an error envelope,
+// HTTP 429 with code QUOTA_EXHAUSTED. Only a missing key is a 200 "unavailable" body.
+// ---------------------------------------------------------------------------
+export const GeoStatusResponseSchema = z.object({
+  available: z.boolean(),
+  reason: z.enum(["NO_KEY", "QUOTA_EXHAUSTED"]).optional(),
+});
+/** HTTP 200 from autocomplete, reverse and route when GEOAPIFY_API_KEY is not configured. */
+export const GeoUnavailableResponseSchema = z.object({
+  available: z.literal(false),
+  reason: z.literal("NO_KEY"),
+});
+
+export const GeoPlaceCandidateSchema = z.object({
+  label: z.string(),
+  placeType: z.string(),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+
+export const GeoAutocompleteRequestSchema = z.object({
+  text: z.string().min(3).max(200),
+  lat: z.number().min(-90).max(90).optional(),
+  lon: z.number().min(-180).max(180).optional(),
+  countrycode: z.string().regex(/^[a-z]{2}$/).optional(),
+  /** True when lat/lon is a consented device position. Such a request is never cached. */
+  consented: z.boolean().optional(),
+});
+export const GeoAutocompleteResponseSchema = z.union([
+  z.object({ candidates: z.array(GeoPlaceCandidateSchema).max(20), attribution: z.string() }),
+  GeoUnavailableResponseSchema,
+]);
+
+export const GeoReverseRequestSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  /** True for a consented device-position lookup. Reverse lookups are never cached either way. */
+  consented: z.boolean().optional(),
+});
+export const GeoReverseResponseSchema = z.union([
+  z.object({ candidate: GeoPlaceCandidateSchema.nullable(), attribution: z.string() }),
+  GeoUnavailableResponseSchema,
+]);
+
+export const GeoRouteRequestSchema = z.object({
+  mode: z.enum(["walk", "drive"]),
+  waypoints: z.array(CoordinateSchema).min(2).max(10),
+  /** True when any waypoint is a consented device position. Such a request is never cached. */
+  consented: z.boolean().optional(),
+});
+/**
+ * `computedFor` and `savedBy` are left out: the server does not know the editor's checkpoints and
+ * does not save the path for anyone. The web layer adds both when the author keeps the path.
+ */
+export const GeoRouteStepSchema = z.object({
+  instruction: z.string().min(1).max(500),
+  provenance: z.literal("provider"),
+  /** A point from the provider geometry at the step's from_index. Absent when the provider gave none. */
+  coordinate: CoordinateSchema.optional(),
+});
+export const GeoRouteLegSchema = z.object({ steps: z.array(GeoRouteStepSchema).max(500) });
+export const GeoRouteResponseSchema = z.union([
+  z.object({
+    route: RoutedPathSchema.omit({ computedFor: true, savedBy: true })
+      .extend({ legs: z.array(GeoRouteLegSchema).max(10) })
+      .nullable(),
+  }),
+  GeoUnavailableResponseSchema,
+]);

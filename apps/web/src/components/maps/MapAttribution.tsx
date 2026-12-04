@@ -6,7 +6,7 @@ import { MAP_ATTRIBUTION } from './loadMapLibre';
 export const MAP_FRAME_CLASS =
   'w-full overflow-hidden rounded-2xl border-[3px] border-inkCharcoal bg-oceanBlue-tint shadow-sticker';
 
-export function MapAttribution({ className = '' }: { className?: string }) {
+export function MapAttribution({ className = '', geoapify = false }: { className?: string; geoapify?: boolean }) {
   return (
     <p
       className={`inline-block max-w-full break-words rounded-full border-2 border-inkCharcoal bg-paper px-3 py-1 text-sm leading-snug text-inkCharcoal ${className}`}
@@ -21,6 +21,14 @@ export function MapAttribution({ className = '' }: { className?: string }) {
           </a>
         </span>
       ))}
+      {geoapify ? (
+        <span data-testid="geoapify-attribution">
+          {' · '}
+          <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-oceanBlue-ink underline underline-offset-2">
+            Powered by Geoapify
+          </a>
+        </span>
+      ) : null}
     </p>
   );
 }

@@ -62,9 +62,7 @@ describe('Property 40: Queued publication is idempotent', () => {
           let mode: 'ok' | 'crash-before' | 'crash-after' = 'ok';
           const flaky: SyncApi = {
             createReport: async () => ({}),
-            getRoute: async () => {
-              throw new NetworkError('unreachable', 'x');
-            },
+            getRoute: (id, token) => client.getRoute(id, token),
             async createRoute(req, key) {
               if (mode === 'crash-before') throw new NetworkError('unreachable', 'lost before sending');
               const res = await client.createRoute(req, key);

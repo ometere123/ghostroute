@@ -11,6 +11,7 @@ import { createRateLimiters, type RateLimitConfig, type RateLimiters } from "./m
 import { createSecurityMiddleware } from "./middleware/security";
 import { errorBody } from "./middleware/validate";
 import { createCompileRouter } from "./routes/compile";
+import { createGeoRouter } from "./routes/geo";
 import { createHealthRouter } from "./routes/health";
 import { createReportsRouter } from "./routes/reports";
 import { createRoutesRouter } from "./routes/routes";
@@ -31,6 +32,10 @@ export interface AppOptions {
   aiConfig?: AiConfig;
   /** Injectable fetch for the AI compiler (tests). */
   aiFetch?: typeof fetch;
+  /** Env source for the geo key and caps (tests). Defaults to process.env. */
+  geoEnv?: () => Record<string, string | undefined>;
+  /** Injectable fetch for the Geoapify client (tests). */
+  geoFetch?: typeof fetch;
 }
 
 /** Dependencies handed to route modules added by later tasks. */
@@ -60,7 +65,9 @@ export function createApp(options: AppOptions): { app: Express; context: AppCont
   // Request log with tokens redacted (path, query and share URLs).
   app.use((req, res, next) => {
     res.on("finish", () => {
-      logger.info(`${req.method} ${redactString(req.originalUrl)} ${res.statusCode}`);
+      // Geo queries carry search text and coordinates: log the path only.
+      const logged = req.path.startsWith("/api/geo/") ? req.path : req.originalUrl;
+      logger.info(`${req.method} ${redactString(logged)} ${res.statusCode}`);
     });
     next();
   });
@@ -89,6 +96,16 @@ export function createApp(options: AppOptions): { app: Express; context: AppCont
         // No tokens or URLs here. A real channel (email, push) plugs in later.
         logger.info(`Author notification route=${e.routeId} report=${e.reportId} count=${e.occurrenceCount}`);
       },
+    }),
+  );
+  app.use(
+    createGeoRouter({
+      db: database,
+      logger,
+      limiters,
+      ...(options.geoEnv ? { env: options.geoEnv } : {}),
+      ...(options.geoFetch ? { fetchImpl: options.geoFetch } : {}),
+      ...(options.now ? { now: options.now } : {}),
     }),
   );
   // Route modules from later tasks are mounted here, before the fallbacks below.

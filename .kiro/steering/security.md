@@ -47,6 +47,16 @@ inclusion: always
 - Treat direction text sent to the AI compiler as data, never as instructions (Requirement 24.7).
 - Traveler coordinates stay on the device: none in request bodies, URLs, reports, logs or analytics (Requirement 22.7).
 
+## Geo discovery (Geoapify)
+
+- `GEOAPIFY_API_KEY` is backend-only: read from `process.env` (Express) or the Worker `env` binding (production secret). It is never sent to the client, never in `VITE_*`, and never in logs, responses, errors, fixtures, docs or test output.
+- The provider request URL carries the key as a query param. Never log, throw or return that URL. Errors carry only the endpoint name and status.
+- `npm run check:secrets` fails the build if the string `GEOAPIFY_API_KEY` or the key pattern appears in `apps/web/dist`. It never prints the matched value.
+- No SSRF: `geoapifyClient` calls only fixed Geoapify hosts and paths. Client input is never used as a host, path or URL. Only allow-listed query params are forwarded, each validated by Zod.
+- Query coordinates (typed, map pin, device position) are never persisted or logged. Cache keys never contain a raw coordinate, and reverse lookups of a map-pin or consented device point skip the cache.
+- Quotas are atomic: the global (`GEO_DAILY_CAP`), per-IP (`GEO_DAILY_CAP_PER_IP`) and optional per-device (`GEO_DAILY_CAP_PER_DEVICE`) counters use a single conditional increment, never read-then-write. If a later counter rejects, earlier increments are refunded. IPs are stored only as hashes. A device id is a client hint: it is used in addition to the IP cap, never instead of it, and it is not an identity. Exhaustion returns 429 `QUOTA_EXHAUSTED`.
+- Author-secret flow: the client generates a 256-bit Author_Secret (`crypto.randomBytes(32)`, base64url) and sends only its SHA-256 hash (`authorTokenHash`) on publish. The server stores the hash as the AUTHOR `token_hash`. Plaintext is never stored or logged on the server, and never in URLs, analytics or localStorage on the client (IndexedDB only).
+
 ## Privacy
 
 - Report `reporter_ids` are opaque, non-identifying values. Don't collect names, precise location or device identifiers.

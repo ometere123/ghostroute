@@ -44,16 +44,32 @@ export interface ServerStatus {
 
 const isoDate = ReportSchema.shape.createdAt;
 
+/**
+ * Parses a stored record. If only the optional `routedPath` is corrupted, the geometry is dropped and the
+ * route still loads (the map falls back to connectors). Any other failure reads as absent.
+ */
+function parseSaved(raw: unknown): SavedRoute | null {
+  const first = SavedRouteSchema.safeParse(raw);
+  if (first.success) return first.data;
+  if (typeof raw !== 'object' || raw === null) return null;
+  const snap = (raw as Record<string, unknown>)['snapshot'];
+  if (typeof snap !== 'object' || snap === null || !('routedPath' in snap)) return null;
+  const { routedPath: _dropped, ...rest } = snap as Record<string, unknown>;
+  const retry = SavedRouteSchema.safeParse({ ...(raw as Record<string, unknown>), snapshot: rest });
+  return retry.success ? retry.data : null;
+}
+
 function parseRecord(raw: unknown): SavedRouteRecord | null {
-  const base = SavedRouteSchema.safeParse(raw);
-  if (!base.success) return null;
+  const base = { success: true as const, data: parseSaved(raw) };
+  if (base.data === null) return null;
   const extra = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
   const serverVersion = extra['serverVersion'];
   const serverRevoked = extra['serverRevoked'];
   const serverCheckedAt = isoDate.safeParse(extra['serverCheckedAt']);
+  const data = base.data;
   return {
-    ...base.data,
-    routeId: base.data.snapshot.id,
+    ...data,
+    routeId: data.snapshot.id,
     ...(typeof serverVersion === 'number' && Number.isInteger(serverVersion) && serverVersion >= 1
       ? { serverVersion }
       : {}),

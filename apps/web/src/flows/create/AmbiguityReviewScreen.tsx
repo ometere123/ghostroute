@@ -9,6 +9,7 @@ import { ClarificationQuestionCard } from '../../components/ClarificationQuestio
 import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
 import { Button } from '../../components/ui';
 import { useDraft } from '../../store/draftStore';
+import { GeoContextPanel } from '../GeoContext/GeoContext';
 import { CompilerSourceBadge } from './CompilerSourceBadge';
 import { excerptsForQuestion, highlightSegments } from './excerpts';
 import { ValidationGatePanel } from './ValidationGatePanel';
@@ -117,6 +118,8 @@ export function AmbiguityReviewScreen() {
           </p>
         ) : null}
       </section>
+
+      {checkpoints.length > 0 ? <GeoContextPanel /> : null}
 
       <ValidationGatePanel gate={gate} onSelectIssue={handleSelectIssue} className="mb-6" />
 

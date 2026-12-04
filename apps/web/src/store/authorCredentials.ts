@@ -18,7 +18,8 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 export const CREDENTIALS_DB_NAME = 'ghostroute-credentials';
 export const CREDENTIALS_STORE = 'authorTokens';
-const DB_VERSION = 1;
+export const PENDING_SECRETS_STORE = 'pendingAuthorSecrets';
+const DB_VERSION = 2;
 
 export interface AuthorCredential {
   routeId: string;
@@ -32,10 +33,31 @@ export interface AuthorCredential {
   createdAt: string;
 }
 
+/**
+ * An Author_Secret that was generated for a publish attempt (task 3.2, Requirement 11). Written BEFORE the request is
+ * sent, keyed by the attempt's Idempotency-Key, so a lost response or a reload can resume with the same secret.
+ * pending until the route was fetched back with the secret; then confirmed.
+ */
+export interface PendingAuthorSecret {
+  idempotencyKey: string;
+  /** 43-character base64url, 256 bits. Plaintext, IndexedDB only. */
+  authorSecret: string;
+  /** SHA-256 hex of authorSecret, the only part sent to the server. */
+  authorTokenHash: string;
+  routeName: string;
+  status: 'pending' | 'confirmed';
+  createdAt: string;
+  routeId?: string;
+}
+
 interface CredentialsDB extends DBSchema {
   authorTokens: {
     key: string;
     value: AuthorCredential;
+  };
+  pendingAuthorSecrets: {
+    key: string;
+    value: PendingAuthorSecret;
   };
 }
 
@@ -47,6 +69,12 @@ function getDb(): Promise<IDBPDatabase<CredentialsDB>> {
       upgrade(db) {
         if (!db.objectStoreNames.contains(CREDENTIALS_STORE)) {
           db.createObjectStore(CREDENTIALS_STORE, { keyPath: 'routeId' });
+        }
+        if (!db.objectStoreNames.contains(PENDING_SECRETS_STORE)) {
+          db.createObjectStore(PENDING_SECRETS_STORE, { keyPath: 'idempotencyKey' });
+        }
+        if (!db.objectStoreNames.contains(PENDING_SECRETS_STORE)) {
+          db.createObjectStore(PENDING_SECRETS_STORE, { keyPath: 'idempotencyKey' });
         }
       },
     }).catch((e: unknown) => {
@@ -103,4 +131,67 @@ export async function listAuthorCredentials(): Promise<AuthorCredential[]> {
 export async function deleteAuthorCredential(routeId: string): Promise<void> {
   const db = await getDb();
   await db.delete(CREDENTIALS_STORE, routeId);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Author_Secret (task 3.2). The secret is the AUTHOR capability token: 32 random bytes as base64url.
+
+const SECRET_RE = /^[A-Za-z0-9_-]{43}$/;
+const HASH_RE = /^[0-9a-f]{64}$/;
+
+/** 256 bits of randomness as 43 base64url characters. */
+export function generateAuthorSecret(): string {
+  const bytes = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(bytes);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** SHA-256 of the UTF-8 text as lowercase hex. */
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function isPendingSecret(v: unknown): v is PendingAuthorSecret {
+  if (typeof v !== 'object' || v === null) return false;
+  const r = v as Record<string, unknown>;
+  return (
+    typeof r['idempotencyKey'] === 'string' &&
+    typeof r['authorSecret'] === 'string' &&
+    SECRET_RE.test(r['authorSecret']) &&
+    typeof r['authorTokenHash'] === 'string' &&
+    HASH_RE.test(r['authorTokenHash']) &&
+    typeof r['routeName'] === 'string' &&
+    (r['status'] === 'pending' || r['status'] === 'confirmed') &&
+    typeof r['createdAt'] === 'string'
+  );
+}
+
+/** Writes the record and waits for the transaction to commit. Throws if storage fails. */
+export async function savePendingAuthorSecret(record: PendingAuthorSecret): Promise<void> {
+  if (!isPendingSecret(record)) throw new Error('Cannot save an incomplete author secret.');
+  const db = await getDb();
+  const { idempotencyKey, authorSecret, authorTokenHash, routeName, status, createdAt, routeId } = record;
+  await db.put(PENDING_SECRETS_STORE, {
+    idempotencyKey,
+    authorSecret,
+    authorTokenHash,
+    routeName,
+    status,
+    createdAt,
+    ...(routeId ? { routeId } : {}),
+  });
+}
+
+export async function getPendingAuthorSecret(idempotencyKey: string): Promise<PendingAuthorSecret | undefined> {
+  const db = await getDb();
+  const value: unknown = await db.get(PENDING_SECRETS_STORE, idempotencyKey);
+  return isPendingSecret(value) ? value : undefined;
+}
+
+export async function deletePendingAuthorSecret(idempotencyKey: string): Promise<void> {
+  const db = await getDb();
+  await db.delete(PENDING_SECRETS_STORE, idempotencyKey);
 }

@@ -5,7 +5,16 @@ import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { tokens } from '../../tokens';
 import { NODE_LABELS, type RouteMapNodeKind } from '../illustrated/RouteMapNode';
-import { CONNECTOR_LEGEND, accuracyRing, boundsOf, buildGeoModel, type GeoModelInput } from './geoMapModel';
+import {
+  CONNECTOR_LEGEND,
+  ROUTED_PATH_LABEL,
+  accuracyRing,
+  boundsOf,
+  buildGeoModel,
+  formatDistance,
+  formatDuration,
+  type GeoModelInput,
+} from './geoMapModel';
 import { MAP_STYLE_URL, loadMapLibre, type MapLibreModule } from './loadMapLibre';
 import { MAP_FRAME_CLASS, MapAttribution } from './MapAttribution';
 import type { GeoUnavailableReason, LatLng, PositionFixView } from './types';
@@ -32,6 +41,7 @@ const MARKER_CLASS: Record<RouteMapNodeKind, string> = {
 
 const CONNECTOR_SOURCE = 'gr-connectors';
 const ACCURACY_SOURCE = 'gr-accuracy';
+const ROUTED_SOURCE = 'gr-routed';
 
 function markerElement(index: number, kind: RouteMapNodeKind, selected: boolean): HTMLElement {
   const el = document.createElement('div');
@@ -69,6 +79,7 @@ export function GeographicMap({
   hideFuture,
   mode,
   selectedIndex,
+  routedPath,
   currentFix = null,
   onUnavailable,
   heightClass = 'h-72',
@@ -84,8 +95,8 @@ export function GeographicMap({
   const [ready, setReady] = useState(false);
 
   const model = useMemo(
-    () => buildGeoModel({ checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex }),
-    [checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex],
+    () => buildGeoModel({ checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex, routedPath }),
+    [checkpoints, statuses, currentIndex, hideFuture, mode, selectedIndex, routedPath],
   );
 
   // Create the map once.
@@ -154,6 +165,12 @@ export function GeographicMap({
       type: 'FeatureCollection',
       features: model.connectors.map((c) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c } })),
     };
+    const routedLine: LineFeatures = {
+      type: 'FeatureCollection',
+      features: model.routed
+        ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: model.routed.line } }]
+        : [],
+    };
     const circle: PolyFeatures = {
       type: 'FeatureCollection',
       features: currentFix
@@ -169,6 +186,18 @@ export function GeographicMap({
         type: 'line',
         source: CONNECTOR_SOURCE,
         paint: { 'line-color': tokens.color.inkCharcoal, 'line-width': 3, 'line-dasharray': [2, 2] },
+      });
+    }
+    const routedSrc = map.getSource(ROUTED_SOURCE) as GeoJSONSource | undefined;
+    if (routedSrc) routedSrc.setData(routedLine);
+    else {
+      map.addSource(ROUTED_SOURCE, { type: 'geojson', data: routedLine });
+      map.addLayer({
+        id: ROUTED_SOURCE,
+        type: 'line',
+        source: ROUTED_SOURCE,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': tokens.color.oceanBlue, 'line-width': 5 },
       });
     }
     const circleSrc = map.getSource(ACCURACY_SOURCE) as GeoJSONSource | undefined;
@@ -193,6 +222,7 @@ export function GeographicMap({
   }, [ready, model, currentFix]);
 
   const hasConnectors = model.connectors.length > 0;
+  const routed = model.routed;
   const plotted = model.markers.length;
 
   return (
@@ -216,7 +246,21 @@ export function GeographicMap({
             <span>{CONNECTOR_LEGEND}</span>
           </p>
         ) : null}
-        <MapAttribution />
+        {routed ? (
+          <p
+            className="m-0 inline-flex flex-wrap items-center gap-2 rounded-full border-2 border-inkCharcoal bg-oceanBlue-tint px-3 py-1"
+            data-testid="routed-legend"
+          >
+            <svg width="28" height="6" aria-hidden="true" className="shrink-0">
+              <line x1="0" y1="3" x2="28" y2="3" className="stroke-inkCharcoal" strokeWidth="5" />
+            </svg>
+            <span>{ROUTED_PATH_LABEL}</span>
+            <span data-testid="routed-stats">
+              {formatDistance(routed.distanceM)}, {formatDuration(routed.durationS)} ({routed.mode === 'walk' ? 'walking' : 'driving'})
+            </span>
+          </p>
+        ) : null}
+        <MapAttribution geoapify={routed !== null} />
       </figcaption>
     </figure>
   );

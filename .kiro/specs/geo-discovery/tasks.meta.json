@@ -1,0 +1,820 @@
+{
+  "pbtResults": {
+    "10.2 Write property test for no network writes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796406672337
+    },
+    "6.6 Write property test and unit tests for SearchBox selection": {
+      "status": "passed",
+      "lastRunTimestamp": 1796407464141
+    },
+    "7.2 Write property test for draft conversion": {
+      "status": "passed",
+      "lastRunTimestamp": 1796407464411
+    },
+    "3.3 Write property test for author-secret replay": {
+      "status": "passed",
+      "lastRunTimestamp": 1796407876753
+    },
+    "2.5 Write property test for position-bound queries never cached": {
+      "status": "passed",
+      "lastRunTimestamp": 1796407955404
+    },
+    "4.3 Write property test for the stale routed path gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1796408873339
+    }
+  },
+  "executionHistory": {
+    "1.1 Add `geo/provider.ts` and schema extensions": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601189
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405622625
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406057026
+      }
+    ],
+    "1.2 Add `geo/routedPath.ts`": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601338
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406092105
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406852216
+      }
+    ],
+    "1.3 Write property test for coordinate conversion": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601425
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406852500
+      }
+    ],
+    "1.4 Write property test for normalization": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601560
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406852759
+      }
+    ],
+    "1.5 Write property test for staleness": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601721
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406853247
+      }
+    ],
+    "2.1 Add migration 5": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601790
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406092362
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406854260
+      }
+    ],
+    "2.2 Add quota, cache and provider client services": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601918
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406858881
+      }
+    ],
+    "2.3 Add handlers and wire Express and Worker": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405601991
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406937466
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408344184
+      }
+    ],
+    "2.4 Write property test for the quota counter under concurrency": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602057
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408344450
+      }
+    ],
+    "2.5 Write property test for position-bound queries never cached": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602125
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408344638
+      }
+    ],
+    "3.1 Server: accept and recover `authorTokenHash`": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602210
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406938415
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408345170
+      }
+    ],
+    "3.2 Web: generate, persist and verify the Author_Secret": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602285
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406938918
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408345383
+      }
+    ],
+    "3.3 Write property test for author-secret replay": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602366
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408345969
+      }
+    ],
+    "4.1 Extend create and publish handlers": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602430
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409871738
+      }
+    ],
+    "4.2 Discard AI-supplied coordinates": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602495
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408448796
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409871480
+      }
+    ],
+    "4.3 Write property test for the stale routed path gate": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602563
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409871919
+      }
+    ],
+    "5.1 Update product vision and architecture steering": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602646
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405622912
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406057271
+      }
+    ],
+    "5.2 Update security steering and `.env.example`": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602712
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405623045
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406057460
+      }
+    ],
+    "6.1 Geo client and debounce": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405602945
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406092535
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406859633
+      }
+    ],
+    "6.2 HomeMap component": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603047
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406860709
+      }
+    ],
+    "6.3 SearchBox component": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603144
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406939918
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408346483
+      }
+    ],
+    "6.4 LocationConsent and SharedRoutePanel": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603224
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406861270
+      }
+    ],
+    "6.5 HomePage with the six-action panel": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603327
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408448953
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409880207
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410556143
+      }
+    ],
+    "6.6 Write property test and unit tests for SearchBox selection": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603443
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408347506
+      }
+    ],
+    "7.1 Pure Geo_Draft conversion": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603536
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406942952
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408348697
+      }
+    ],
+    "7.2 Write property test for draft conversion": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603653
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408349053
+      }
+    ],
+    "7.3 RoutePlanner and PlanRoute screens": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603745
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408449194
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409945345
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410556535
+      }
+    ],
+    "8.1 Extend ClarificationQuestionCard": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603840
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406862036
+      }
+    ],
+    "8.2 GeoContext panel and per-landmark \"Find on map\"": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405603925
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408449344
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409872617
+      }
+    ],
+    "9.1 GeographicMap routed-path line": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604026
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406943233
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408349950
+      }
+    ],
+    "9.2 Route_Editor stale detection and recalculate": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604133
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408449874
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409874646
+      }
+    ],
+    "9.3 Persist and parse `routedPath` in saved snapshots": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604238
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406092707
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406862805
+      }
+    ],
+    "10.1 DemoJourney and sandbox store": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604335
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405623178
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406057905
+      }
+    ],
+    "10.2 Write property test for no network writes": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604427
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406863503
+      }
+    ],
+    "11.1 Wire routes and deep links": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604658
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410558836
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796411074438
+      }
+    ],
+    "11.2 Extend attribution and `check:secrets`": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604812
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406092935
+      },
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406864586
+      }
+    ],
+    "12. Checkpoint A - feature complete, commit and push": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405604945
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796411074874
+      }
+    ],
+    "13.1 Mock helper and fixtures": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605076
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409877744
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410556966
+      }
+    ],
+    "13.2 Specs for Workflows A and B and publish": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605226
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796411075061
+      }
+    ],
+    "13.3 Specs for demo, offline, deep link and 320 px": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605390
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796411075243
+      }
+    ],
+    "14.1 Remote migrations and Worker deploy": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605521
+      }
+    ],
+    "14.2 Vercel deploy": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605613
+      }
+    ],
+    "15.1 Write `geo-smoke.mjs`": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605677
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409876863
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410557813
+      }
+    ],
+    "15.2 Run the live smoke": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605762
+      }
+    ],
+    "15.3 Playwright MCP verification of the 12 steps on production": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605877
+      }
+    ],
+    "16.1 Write README, ARCHITECTURE, KIRO-USAGE, DEVPOST, DEMO-SCRIPT": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405605979
+      }
+    ],
+    "16.2 Write RELEASE-CHECKLIST and TEST-REPORT": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405606100
+      }
+    ],
+    "17. Final checkpoint - verify, commit and push": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796405606193
+      }
+    ],
+    "5. Steering and .env.example updates (cross-document items for user review)": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406057670
+      }
+    ],
+    "1. Core geo provider normalization, provenance and routedPath schemas, staleness": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406853401
+      }
+    ],
+    "10. Demo journey": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796406864055
+      }
+    ],
+    "2. Migration 5 and Geo_Proxy handlers with quota, cache, rate limit and Worker wiring": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408344796
+      }
+    ],
+    "2.6 Write unit and integration tests for geo handlers and Worker wiring": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408344976
+      }
+    ],
+    "3. Author-secret publish recovery (server and web)": [
+      {
+        "executionId": "0e260ac7-a5bd-418f-bbbf-488c5182867e",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796408346131
+      }
+    ],
+    "4. Server gate for STALE_ROUTED_PATH and the unresolved / ai-extracted clarification check": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409872102
+      }
+    ],
+    "4.4 Write unit tests for the gate": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409872264
+      }
+    ],
+    "8. Web: Workflow B place lookup in the create and review flow": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409872778
+      }
+    ],
+    "8.3 Write unit tests for the lookup flow": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409873606
+      }
+    ],
+    "9. Routed-path rendering, stale badge and recalculate in the maps": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409874909
+      }
+    ],
+    "9.4 Write unit tests for map and editor behavior": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409875219
+      }
+    ],
+    "11.3 Write tests for routing and the secrets script": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796409882066
+      },
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410558362
+      }
+    ],
+    "6. Web: map-first home, action panel, SearchBox, location consent, shared-route panel": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410556387
+      }
+    ],
+    "7. Web: RoutePlanner and \"Turn into a GhostRoute\" (Workflow A)": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410556651
+      }
+    ],
+    "7.4 Write unit tests for RoutePlanner": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796410556798
+      }
+    ],
+    "11. Router wiring, attribution and secrets check": [
+      {
+        "executionId": "6a238b81-84d1-4068-b5ca-d2f0233d6324",
+        "chatSessionId": "sess_47870072-9ff3-47e4-983a-37b6f63d8a5f",
+        "timestamp": 1796411074695
+      }
+    ]
+  }
+}

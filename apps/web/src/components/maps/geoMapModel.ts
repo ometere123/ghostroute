@@ -1,12 +1,62 @@
 // Pure helpers for the geographic map. Nothing here invents geography: every
 // point comes from an author-set anchor or the device's own position fix.
-import type { Checkpoint } from '@ghostroute/core';
+import { RoutedPathSchema, isRoutedPathStale, type Checkpoint } from '@ghostroute/core';
 import type { RouteMapNodeKind } from '../illustrated/RouteMapNode';
 import type { LatLng, MapMode, PositionFixView, RouteMapNodeStatus } from './types';
 
 export const CONNECTOR_LEGEND = 'Dashed lines are straight lines between points, not roads or walking paths';
 
+/** Exact provenance wording for a saved provider path. Never "verified" or "official". */
+export const ROUTED_PATH_LABEL = 'Route path from Geoapify, saved by the route author';
+
+/** Shown path: stored provider values only. */
+export interface ShownRoutedPath {
+  /** [lng, lat] pairs. */
+  line: Array<[number, number]>;
+  distanceM: number;
+  durationS: number;
+  mode: 'walk' | 'drive';
+}
+
+export function formatDistance(m: number): string {
+  return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`;
+}
+
+export function formatDuration(s: number): string {
+  const mins = Math.round(s / 60);
+  if (mins < 1) return 'under 1 min';
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const r = mins % 60;
+  return r === 0 ? `${h} h` : `${h} h ${r} min`;
+}
+
+/**
+ * Returns the routed path to draw, or null when it is missing, corrupted or stale. Null means the
+ * dashed straight connectors are shown. Travelers who must not see future checkpoints get null
+ * unless every checkpoint is visible, so the line never previews unvisited steps.
+ */
+export function resolveRoutedPath(
+  routedPath: unknown,
+  checkpoints: readonly Pick<Checkpoint, 'anchor'>[],
+  visible: boolean,
+): ShownRoutedPath | null {
+  if (!visible || routedPath == null) return null;
+  const parsed = RoutedPathSchema.safeParse(routedPath);
+  if (!parsed.success) return null;
+  const rp = parsed.data;
+  if (isRoutedPathStale(rp.computedFor, checkpoints.map((c) => c.anchor))) return null;
+  return {
+    line: rp.geometry.map((g): [number, number] => [g.lng, g.lat]),
+    distanceM: rp.distanceM,
+    durationS: rp.durationS,
+    mode: rp.mode,
+  };
+}
+
 export interface GeoModelInput {
+  /** Author-saved provider path. Drawn only when valid and not stale. */
+  routedPath?: unknown;
   checkpoints: readonly Pick<Checkpoint, 'id' | 'anchor'>[];
   statuses: readonly RouteMapNodeStatus[];
   currentIndex: number;
@@ -25,6 +75,8 @@ export interface GeoModel {
   markers: GeoMarker[];
   /** [lng, lat] pairs for each straight connector between consecutive anchored markers. */
   connectors: Array<[[number, number], [number, number]]>;
+  /** Non-null only for a valid, non-stale routed path. Then connectors is empty (one branch). */
+  routed: ShownRoutedPath | null;
 }
 
 /** Number of checkpoints a viewer may see: travelers with hideFuture see only up to the current one. */
@@ -67,8 +119,9 @@ export function buildGeoModel(input: GeoModelInput): GeoModel {
       selected: i === selected,
     });
   }
+  const routed = resolveRoutedPath(input.routedPath, input.checkpoints, count === total);
   const connectors: GeoModel['connectors'] = [];
-  for (let k = 1; k < markers.length; k += 1) {
+  for (let k = 1; routed === null && k < markers.length; k += 1) {
     const a = markers[k - 1] as GeoMarker;
     const b = markers[k] as GeoMarker;
     connectors.push([
@@ -76,7 +129,7 @@ export function buildGeoModel(input: GeoModelInput): GeoModel {
       [b.lng, b.lat],
     ]);
   }
-  return { markers, connectors };
+  return { markers, connectors, routed };
 }
 
 /** [[west, south], [east, north]] around the markers and the fix, or null when there is nothing to show. */
