@@ -8,7 +8,7 @@ Recorded 2026-12-03 from real command output. Nothing in this file is estimated.
 |---|---|
 | Worker | `ghostroute-api` |
 | URL | https://ghostroute-api.delealufejoel.workers.dev (from `wrangler deploy` output) |
-| Current version ID | `47d01cb7-0e04-441a-8559-560a3c9e7344` (the first deploy was `50690080-d579-4b69-9c56-a23c61aedebc`) |
+| Current version ID | `0d96c6f3-87c0-4e61-a9a7-9b49c0b2abda` (the first deploy was `50690080-d579-4b69-9c56-a23c61aedebc`) |
 | Wrangler | 4.170.0 |
 | Plan | Free tier. Nothing purchased or upgraded. |
 | Bindings | `DB` (D1 `ghostroute-db`), rate limits `RL_GENERAL` 300/60 s, `RL_TOKEN_BEARING` 30/60 s, `RL_REPORTS` 20/60 s, `RL_COMPILE` 20/60 s, `RL_CREATE_ROUTE` 10/60 s |
@@ -65,9 +65,9 @@ Input: "From the junction by the Total filling station, go straight reach the ye
 
 ## Vercel (web)
 
-**Live at https://ghostroute-kiro.vercel.app.** The user deployed it from the dashboard, from commit `9f83e1a`.
+**Live at https://ghostroute-kiro.vercel.app.** It was first deployed from the dashboard (commit `9f83e1a`) and is now auto-deployed from `main` via Vercel Git. The new build is live: the journey header shows "Version 1 · saved on this device 4 Dec 2026, 08:30".
 
-The Worker was last deployed as version `c0f07ba3-44c2-4c40-adb7-2688932f5918` (after the zod 4 upgrade). The production smoke test passed again (SMOKE OK). The "Current version ID" in the Worker table above is the earlier one.
+The Worker's current version is `0d96c6f3-87c0-4e61-a9a7-9b49c0b2abda` (main HEAD 39066fc). The production smoke test after the redeploy: SMOKE OK. Live OpenAI check: `compiler=ai`, all 4 landmarks verbatim ("Total filling station", "yellow church", "big mango tree", "blue gate"), a repeat call served from cache with `compiler=ai`, `/api/ai/status` `available=true`, model `gpt-4o-mini`.
 
 Earlier Vercel build failure and fix: the first Vercel build used Node 26, which tried to compile `better-sqlite3` (an API-only dependency) during `npm ci` and failed. Commit `9f83e1a` pins Node 22 (`.nvmrc`, `package.json`) and changes the install command in `vercel.json` to `npm ci --workspace @ghostroute/web --include-workspace-root`, so only the web workspace is installed. (The CLI attempt before that, `npx vercel whoami`, had timed out and nothing was deployed by CLI.)
 
@@ -84,7 +84,7 @@ Earlier Vercel build failure and fix: the first Vercel build used Node 26, which
 | CORS preflight (OPTIONS from the Vercel origin to Worker `/api/compile`) | 204, `Access-Control-Allow-Origin: https://ghostroute-kiro.vercel.app` |
 | CORS POST `/api/compile` from the Vercel origin | 200, same ACAO. `compiler=rules` (with `preferLocal`) |
 
-Known issue: the `home-*` screenshots in `docs/submission/screenshots/` are stale (old "It has no GPS" copy). The deployed home page has the corrected GPS copy. A fresh capture is pending.
+All screenshots in `docs/submission/screenshots/`, including `home-*`, were refreshed at 39066fc. Playwright MCP captured `prod-mcp-hybrid-1280.png` and `prod-mcp-geographic-1280.png` against the live site (details in [KIRO-USAGE.md](KIRO-USAGE.md)).
 
 `vercel.json` (as originally prepared; the install command is now `npm ci --workspace @ghostroute/web --include-workspace-root`): `framework: vite`, `installCommand: npm ci`, `buildCommand: npm run build --workspace @ghostroute/web`, `outputDirectory: apps/web/dist`, SPA rewrite, and this CSP:
 

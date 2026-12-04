@@ -5,7 +5,7 @@ Current state (from [DEPLOYMENT-STATUS.md](DEPLOYMENT-STATUS.md), recorded 3 Dec
 | Part | State |
 |---|---|
 | Cloudflare Worker `ghostroute-api` | **Live** at https://ghostroute-api.delealufejoel.workers.dev. D1 database `ghostroute-db` has all 5 migrations applied. `OPENAI_API_KEY` is set as a secret. Free tier, nothing purchased |
-| Vercel web app | **Live** at https://ghostroute-kiro.vercel.app, deployed from the dashboard at commit `9f83e1a`. Verification table in [DEPLOYMENT-STATUS.md](DEPLOYMENT-STATUS.md). Worker last deployed as version `c0f07ba3-44c2-4c40-adb7-2688932f5918` |
+| Vercel web app | **Live** at https://ghostroute-kiro.vercel.app, first deployed from the dashboard at commit `9f83e1a`, now auto-deployed from `main` via Vercel Git (main HEAD 39066fc). Verification table in [DEPLOYMENT-STATUS.md](DEPLOYMENT-STATUS.md). Worker current version `0d96c6f3-87c0-4e61-a9a7-9b49c0b2abda`, D1 `ghostroute-db` |
 
 Vercel build note: an earlier build failed because Node 26 tried to compile `better-sqlite3` during install. Commit `9f83e1a` pins Node 22 and sets the install command to `npm ci --workspace @ghostroute/web --include-workspace-root` (web workspace only). `vercel.json` carries that command, so do not override it in the UI.
 

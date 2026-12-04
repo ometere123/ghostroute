@@ -12,9 +12,9 @@ Everything below can be checked in the repository or in Kiro's local logs. Each 
 | Property-based test statuses recorded by Kiro | Executed | 38 `pbtResults`, all `passed` in `tasks.meta.json` |
 | Steering (6 files) | Executed (always-included files); 1 manual file is configured | `.kiro/steering/*.md`, code that follows them |
 | Hook: typecheck on save | Executed once, on purpose (see Hooks) | `.kiro/hooks/hook-runs.log` line written by the hook |
-| Hook: core property suite after a task | Configured | `.kiro/hooks/vitest-after-task.json`; no run observed |
-| Custom agents (4) | 2 executed as read-only reviews (`route-guardian`, `map-ux-inspector`); 2 configured, not run (`offline-sentinel`, `release-guardian`) | `.kiro/agents/*.md`; see "Custom agent runs". Fixes from the reviews are unverified on `wip/review-fixes` |
-| MCP servers (Playwright, Context7) | Configured only; not used for verification | `.kiro/settings/mcp.json` (committed) |
+| Hook: core property suite after a task | Configured; no evidence of running (the PostTaskExec hook) | `.kiro/hooks/vitest-after-task.json`; no run observed |
+| Custom agents (4) | 3 executed (`route-guardian`, `map-ux-inspector`, `release-guardian`); `offline-sentinel` configured but not exposed as an invokable agent in this session, so not run | `.kiro/agents/*.md`; see "Custom agent runs". Review fixes are merged to main in 39066fc, verified and deployed |
+| MCP servers | Playwright MCP: executed (live-site session, see "MCP-assisted verification"). Context7: configured, tools not loaded in this session, not used | `.kiro/settings/mcp.json` (committed) |
 | Kiro powers | Not installed, not used | `~/.kiro/powers` has no installed powers |
 | Kiro CLI, Kiro Web, Kiro Crew | Not used | Nothing in the repo or logs shows them |
 
@@ -129,26 +129,42 @@ Each prompt cites the steering files it enforces. Whether these files load and b
 
 ### Custom agent runs
 
-Two of the four agents were run. Both are read-only reviewers.
+Three of the four agents were run. `route-guardian` and `map-ux-inspector` are read-only reviewers. `release-guardian` runs the release verification steps.
 
 | Agent | Run | Findings |
 |---|---|---|
 | `route-guardian` | Read-only review of the code | 0 blockers, 6 should-fix, 6 notes. Main items: the server publish gate does not receive clarification questions; AI step order, landmark spans and recovery spans were not constrained to their step; the prompt delimiter could be closed by user text; decorative map icons could look like landmarks |
 | `map-ux-inspector` | Review of 6 of the 74 screenshots (not all) | 1 blocker: stale home screenshots still saying "It has no GPS" (the live code is already correct). Should-fix: recovery intro shown together with the fallback text, the 44 px report button, the cropped demo map on mobile, the empty geographic pane in screenshots, the "You are here" label, Hybrid captions and decorative icons |
 
-**Known limitation and remaining item:** fixes for these findings were started but interrupted. They are **unverified** and preserved on the branch `wip/review-fixes`. They are not on `main` and not deployed. Until that branch is verified and merged, the should-fix items above still apply to the deployed app.
+**Status:** the review fixes are merged to `main` (HEAD 39066fc), verified and deployed. Branch `wip/review-fixes` is superseded and contains nothing extra.
 
-`offline-sentinel` and `release-guardian` are configured but were **not run**.
+`offline-sentinel` is configured in `.kiro/agents` but is not exposed as an invokable agent in this Kiro session, so it was **not run**.
 
-## MCP
+## MCP-assisted verification (executed)
 
-**Configured only.** `.kiro/settings/mcp.json` is now committed with Playwright MCP and Context7. (The agent could not write that path itself because of a Kiro permission rule; an earlier copy of the content is in `docs/submission/mcp.workspace.json.example`.) It was not used for verification in this project, and no MCP-assisted workflow is claimed.
+Playwright MCP (Microsoft `@playwright/mcp`, configured in `.kiro/settings/mcp.json`) was used to drive a browser against the **live site**, https://ghostroute-kiro.vercel.app, with the synthetic route "Synthetic demo walk (test data)". Findings:
+
+- The share-link token was stripped from the address bar.
+- Hybrid is the default view for an anchored route.
+- Only visited checkpoints were shown (no future preview).
+- Progress stayed "1 of 3 confirmed" across the view switch.
+- 0 console errors. 7 warnings, all from the OpenFreeMap style (shield filters, missing "gate" sprite), none from GhostRoute code.
+
+| | |
+|---|---|
+| ![Hybrid view on the live site](screenshots/prod-mcp-hybrid-1280.png) **Hybrid:** real OpenFreeMap tiles plus the schematic map | ![Geographic view on the live site](screenshots/prod-mcp-geographic-1280.png) **Geographic:** real tiles, a dashed straight connector between anchored checkpoints 1 and 2, the legend "Dashed lines are straight lines between points, not roads or walking paths", and attribution |
+
+**Playwright library vs Playwright MCP.** The e2e suite in `tests/e2e/` uses the `@playwright/test` library through `npm run test:e2e`. That is ordinary test code and does not involve Kiro MCP. Playwright MCP is what the Kiro agent used for the live session above.
+
+**Context7 MCP** is configured in the same file, but its tools were not loaded in this session, so it was **not used**. Powers: none installed, none used.
+
+## MCP configuration
+
+`.kiro/settings/mcp.json` is committed with Playwright MCP and Context7. (The agent could not write that path itself because of a Kiro permission rule; an earlier copy of the content is in `docs/submission/mcp.workspace.json.example`.)
 
 It lists two trusted servers using the documented schema ([MCP configuration](https://kiro.dev/docs/mcp/configuration/)): Microsoft's Playwright MCP (`npx @playwright/mcp@latest`) and Upstash Context7 (`npx -y @upstash/context7-mcp`). No secrets, no env values, `autoApprove` limited to read-only tools (snapshot, screenshot, console and network reads; library lookup). No Cloudflare servers. Both are fetched by `npx` at first start, which needs network access.
 
-Never executed. No MCP tool call has been recorded in this project, and `~/.kiro/logs/*/mcp.log` shows no workspace server starting.
 
-**Playwright library vs Playwright MCP.** The e2e suite in `tests/e2e/` uses the `@playwright/test` library through `npm run test:e2e`. That is ordinary test code and does not involve Kiro MCP. The Playwright MCP server would let the Kiro agent drive a browser during development. Only the library was used.
 
 ## Powers
 
@@ -186,7 +202,7 @@ Commit is the first commit that contains the file; the git history does not say 
 ## What Kiro did not do
 
 - No Kiro CLI, Kiro Web or Kiro Crew runs are claimed.
-- No MCP tool or power has produced a result in this project. Only two custom agents (`route-guardian`, `map-ux-inspector`) were run, as read-only reviews.
+- No power has produced a result in this project, and Context7 MCP was not used. The custom agents run were oute-guardian, map-ux-inspector and elease-guardian; offline-sentinel was not run.
 - The `vitest-after-task` hook has never been observed running.
 - The clarify and review chat steps of the spec flow are not stored in the repo.
 - Time saved per task, and which defects Kiro would have missed, are not measured.

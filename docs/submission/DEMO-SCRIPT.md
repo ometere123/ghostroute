@@ -2,7 +2,7 @@
 
 The official rules say the video should be less than 3 minutes, show the project working on its target device, be public on YouTube, and not contain third-party trademarks or copyrighted music without permission. Judges need not watch past 3 minutes. See RELEASE-CHECKLIST.md.
 
-**Not yet recorded.** The video URL is pending. Record against the live app, https://ghostroute-kiro.vercel.app (or `npm run dev` on localhost). Do not use the `home-*` screenshots as B-roll: they are stale (old "It has no GPS" copy).
+**Not yet recorded.** The video URL is pending. Record against the live app, https://ghostroute-kiro.vercel.app (or `npm run dev` on localhost). The `home-*` screenshots were refreshed at 39066fc and show the current GPS copy.
 
 ## Synthetic sample route (label on screen: "Synthetic example route")
 
@@ -48,7 +48,7 @@ Total 2:50. Keep a 10 second margin; cut the map switch or the restart first if 
 
 - Do not say the app was tested on a real route, or on a real phone's GPS.
 - Do not show or read any token. The author link and recipient link contain secrets; blur them or use a throwaway route and revoke it afterwards.
-- Do not mention fixes from the two reviews as shipped: they are unverified on branch `wip/review-fixes`.
+- The review fixes (route-guardian, map-ux-inspector) are merged to main in 39066fc, verified and deployed, so they may be mentioned as shipped.
 - Do not say "AI" over a shot whose badge says rules.
 
 ## Pre-flight check

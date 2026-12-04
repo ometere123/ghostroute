@@ -35,20 +35,28 @@ Invention boundaries (from `.kiro/steering/product-vision.md`): the system never
 
 ## Screenshots
 
-All captured by the Playwright spec `tests/e2e/visual-geo.spec.ts` (run with `E2E_SCREENSHOTS=1`) against synthetic data. Two things to know: the "AI-assisted" badge in the AI screenshot comes from a mocked `/api/ai/status` and a relabelled `compiler: "ai"` response in that spec, not from a live OpenAI call (the live check is recorded in [TEST-REPORT.md](docs/submission/TEST-REPORT.md)); and the Geographic capture below shows the map pane without tile imagery, so it does not demonstrate the rendered OpenFreeMap view.
+All captured by the Playwright spec `tests/e2e/visual-geo.spec.ts` (run with `E2E_SCREENSHOTS=1`) against synthetic data. Two things to know: the "AI-assisted" badge in the AI screenshot comes from a mocked `/api/ai/status` and a relabelled `compiler: "ai"` response in that spec, not from a live OpenAI call (the live check is recorded in [TEST-REPORT.md](docs/submission/TEST-REPORT.md)); and the Geographic capture below shows the map pane without tile imagery. The rendered OpenFreeMap view is shown in the production evidence section.
 
 | | |
 |---|---|
 | ![Create](docs/submission/screenshots/create-1440.png) **Create: paste directions** | |
 | ![AI-assisted review with a clarification question](docs/submission/screenshots/ai-compile-1440.png) **Review: AI-assisted badge, one unresolved question, publish blocked** | ![Review](docs/submission/screenshots/review-1440.png) **Review (rules compiler)** |
 | ![Checkpoint editor with GPS anchor](docs/submission/screenshots/anchor-editor-1440.png) **Editor with an anchor** | ![Adventure map](docs/submission/screenshots/map-adventure-1440.png) **Adventure map** |
-| ![Hybrid map](docs/submission/screenshots/map-hybrid-1440.png) **Hybrid map** | ![Geographic map pane](docs/submission/screenshots/map-geographic-1440.png) **Geographic view (no tile imagery in this capture)** |
+| ![Hybrid map](docs/submission/screenshots/map-hybrid-1440.png) **Hybrid map** | ![Geographic map pane](docs/submission/screenshots/map-geographic-1440.png) **Geographic view (real OpenFreeMap tiles)** |
 | ![GPS assist](docs/submission/screenshots/gps-assist-1440.png) **GPS assist (hint only)** | ![Uncertain landmark](docs/submission/screenshots/journey-uncertain-1440.png) **"I can't find it": author recovery only** |
 | ![Report](docs/submission/screenshots/journey-report-1440.png) **Report a landmark** | ![Journey complete](docs/submission/screenshots/journey-complete-1440.png) **Journey complete** |
 | ![Saved routes](docs/submission/screenshots/saved-1440.png) **Saved routes** | ![Author route manager](docs/submission/screenshots/author-route-1440.png) **Author route manager** |
 | ![Queued drafts](docs/submission/screenshots/drafts-queued-1440.png) **Draft waiting to publish (offline)** | |
 
-390 px (mobile) versions of every capture sit next to these files, named `*-390.png`. The `home-*` screenshots are stale (they show the old "It has no GPS" copy; the deployed home page has the corrected GPS copy), so they are not embedded here. A fresh capture is pending.
+390 px (mobile) versions of every capture sit next to these files, named `*-390.png`. All screenshots in `docs/submission/screenshots/`, including the `home-*` captures (current GPS copy), were refreshed at commit 39066fc.
+
+### Production evidence (Playwright MCP, live site)
+
+Captured with Playwright MCP (Microsoft `@playwright/mcp`, configured in `.kiro/settings/mcp.json`) against https://ghostroute-kiro.vercel.app, using the synthetic route "Synthetic demo walk (test data)". These are separate from the Playwright library e2e suite. Details in [KIRO-USAGE.md](docs/submission/KIRO-USAGE.md).
+
+| | |
+|---|---|
+| ![Hybrid view on the live site: real OpenFreeMap tiles plus the schematic map](docs/submission/screenshots/prod-mcp-hybrid-1280.png) **Hybrid (live): OpenFreeMap tiles plus the schematic map** | ![Geographic view on the live site: real tiles, dashed straight connector, legend and attribution](docs/submission/screenshots/prod-mcp-geographic-1280.png) **Geographic (live): dashed lines are straight lines between points, not roads or walking paths** |
 
 ## Architecture
 
@@ -111,8 +119,8 @@ See [docs/submission/TEST-REPORT.md](docs/submission/TEST-REPORT.md) for the rec
 
 | Part | Where | Status |
 |---|---|---|
-| API | Cloudflare Worker + D1, https://ghostroute-api.delealufejoel.workers.dev | **Live.** A 22-check production smoke test passed against it (see TEST-REPORT). |
-| Web | Vercel, https://ghostroute-kiro.vercel.app | **Live.** Deployed from commit 9f83e1a. Production checks (routes, service worker, manifest, CSP, CORS to the Worker) are in [DEPLOYMENT-STATUS.md](docs/submission/DEPLOYMENT-STATUS.md). |
+| API | Cloudflare Worker + D1, https://ghostroute-api.delealufejoel.workers.dev | **Live.** Current version `0d96c6f3-87c0-4e61-a9a7-9b49c0b2abda`, D1 `ghostroute-db`. Production smoke after the latest redeploy: SMOKE OK (see TEST-REPORT). |
+| Web | Vercel, https://ghostroute-kiro.vercel.app | **Live.** Auto-deployed from `main` via Vercel Git (main HEAD 39066fc). Production checks (routes, service worker, manifest, CSP, CORS to the Worker) are in [DEPLOYMENT-STATUS.md](docs/submission/DEPLOYMENT-STATUS.md). |
 
 **Live app:** https://ghostroute-kiro.vercel.app. **API:** https://ghostroute-api.delealufejoel.workers.dev.
 
@@ -120,7 +128,7 @@ Steps are in [docs/submission/DEPLOYMENT.md](docs/submission/DEPLOYMENT.md). Sub
 
 ## How Kiro was used
 
-Spec-driven development (requirements, design with 41 correctness properties, a 62-task plan), five steering documents, two hooks, and parallel spec-task execution. See [docs/submission/KIRO-USAGE.md](docs/submission/KIRO-USAGE.md). The `.kiro/` directory is committed.
+Spec-driven development (requirements, design with 41 correctness properties, a 62-task plan), five steering documents, two hooks, three executed custom-agent reviews, Playwright MCP for a live-site verification session, and parallel spec-task execution. See [docs/submission/KIRO-USAGE.md](docs/submission/KIRO-USAGE.md). The `.kiro/` directory is committed.
 
 ## Category: Frankenstein
 
@@ -132,9 +140,8 @@ GhostRoute stitches together parts that do not normally belong in one app: a nat
 - **GPS is simulated in tests** (Playwright geolocation override and unit tests). Real device GPS behavior was not tested.
 - **No road routing.** Distances are straight-line only, and map connectors are not roads.
 - **AI is optional and budget-capped.** Output depends on the model, and the app falls back to the rules compiler on any AI failure.
-- **OpenFreeMap public instance.** The Geographic map depends on a public tile service with no guarantee from this project. Tiles are online only. The captured Geographic screenshot shows no tile imagery.
-- **Review fixes not merged.** Two read-only reviews (`route-guardian`, `map-ux-inspector`) found should-fix items, for example: the server publish gate does not receive clarification questions; AI step order and landmark/recovery spans are not constrained to their step; the AI prompt delimiter could be closed by user text; decorative map icons could look like landmarks; recovery intro shown with the fallback text; a 44px report button; a cropped demo map on mobile. Fixes were started but interrupted. They are unverified and live on branch `wip/review-fixes`, not on main and not deployed.
-- **Stale screenshots.** `docs/submission/screenshots/home-*` show old copy; a fresh capture is pending.
+- **OpenFreeMap public instance.** The Geographic map depends on a public tile service with no guarantee from this project. Tiles are online only. Real tile rendering is shown in the Geographic screenshot and the production MCP screenshots above.
+- **Review fixes merged.** The findings of the `route-guardian` and `map-ux-inspector` reviews were fixed on `main` in commit 39066fc, verified and deployed. Branch `wip/review-fixes` is superseded and contains nothing extra.
 - **Repository is private** until the user makes it public.
 - Author notification on the third duplicate report is logged by the server; no email or push channel exists.
 - Dependencies were upgraded to `react-router` 7.18.7 and `zod` 4.6.7. `npm audit --omit=dev` reports 0 vulnerabilities. The full audit still reports 13 (6 moderate, 5 high, 2 critical), all in dev or build-time tools; see [SECURITY-AUDIT.md](docs/submission/SECURITY-AUDIT.md).

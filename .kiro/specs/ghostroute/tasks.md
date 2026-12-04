@@ -565,7 +565,7 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - Atomic reserve, settle and release in D1 and SQLite; daily cap, total budget (default 4 USD), env-configured pricing, per-IP rate limit, text-hash cache
     - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.6, 26.7_
 
-  - [ ]* 53.2 Write property test for budget ledger
+  - [x]* 53.2 Write property test for budget ledger
     - **Property 36: Budget ledger never overspends**
     - **Validates: Requirements 26.2, 26.3, 26.4**
 
@@ -661,14 +661,14 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - Use design-system tokens, AA contrast, icon plus label for status, 44 px targets, reduced-motion support
     - _Requirements: 28.1, 28.4_
 
-- [ ] 60. Checkpoint — Frontend additions complete
+- [x] 60. Checkpoint — Frontend additions complete
   - Ensure `vitest --run` passes for `apps/web` and `packages/core`
   - Ensure `npx tsc --noEmit` is clean in all packages
   - Commit and push the workstream to the GitHub repository
   - Ask the user if questions arise.
 
-- [ ] 61. Verify the additions end to end
-  - [ ] 61.1 Write Playwright tests
+- [x] 61. Verify the additions end to end
+  - [x] 61.1 Write Playwright tests
     - GPS granted, denied, unavailable and inaccurate using geolocation and permissions; map switch keeps progress; map load failure fallback; offline Adventure_Map; offline draft creation and queued publication; 320 px viewport
     - _Requirements: 23.3, 23.7, 27.2, 27.3, 29.1, 29.6_
 
@@ -676,7 +676,7 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - Build `apps/web` and grep `dist` to confirm the `OPENAI_API_KEY` value and name are absent
     - _Requirements: 24.8, 29.4_
 
-- [-] 62. Checkpoint — Approved additions verified
+- [x] 62. Checkpoint — Approved additions verified
   - Ensure `vitest --run` and `playwright test` exit with code 0 and record real counts
   - Commit and push the workstream to the GitHub repository
   - Ask the user if questions arise.

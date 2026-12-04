@@ -64,7 +64,7 @@ Writing the product's non-negotiables as steering documents and as properties ke
 
 ## What's next
 
-Field validation on real routes with real travelers, a real author-notification channel, upgrading the remaining dependency majors, and verifying and merging the review fixes held on branch `wip/review-fixes`.
+Field validation on real routes with real travelers, a real author-notification channel, upgrading the remaining dependency majors.
 
 ## Built with
 
@@ -79,11 +79,12 @@ OpenAI API (optional AI compile), OpenFreeMap tiles with OpenMapTiles and OpenSt
 See [KIRO-USAGE.md](KIRO-USAGE.md), which separates what ran from what is only configured.
 
 - **Executed:** spec-driven development in the Kiro IDE (29 requirements, 41 correctness properties, 62 tasks in 9 workstreams, grown additively from 19 requirements and 31 properties); spec task execution in 38 dependency waves with parallel subagents; 38 Kiro-recorded property-test results, all passed; six steering docs whose rules shaped code (token redaction, GPS never confirms, fixed recovery text, no traveler coordinates in requests); one observed run of the typecheck-on-save hook.
-- **Custom agents:** `route-guardian` and `map-ux-inspector` each ran a read-only review (route-guardian: 0 blockers, 6 should-fix, 6 notes; map-ux-inspector, on 6 of 74 screenshots: 1 blocker for stale home screenshots, plus should-fix items). Fixes were started but interrupted; they are unverified and sit on branch `wip/review-fixes`, not on main and not deployed. `offline-sentinel` and `release-guardian` are configured but were not run.
-- **Configured, not shown running:** the post-task property-suite hook, and MCP (`.kiro/settings/mcp.json` with Playwright MCP and Context7, committed; not used for verification, so no MCP-assisted workflow is claimed).
+- **Custom agents:** three were run. `route-guardian` (0 blockers, 6 should-fix, 6 notes) and `map-ux-inspector` (1 blocker for stale screenshots, plus should-fix items) found issues that were fixed on main in commit 39066fc. `release-guardian` ran the final release review: typecheck, `check:secrets` and `npm audit --omit=dev` exit 0, core 138 passed; it found a `.gitignore` gap (`.playwright-mcp/`, now fixed) and stale doc lines (now fixed). `offline-sentinel` is configured but is not exposed as an invokable agent in this Kiro session, so it was not run.
+- **Playwright MCP:** used for a live-site verification session (see KIRO-USAGE.md), separate from the Playwright library e2e suite. Context7 MCP is configured but was not used. No powers are installed.
+- **Configured, not shown running:** the post-task property-suite hook (no evidence it ran) and Context7 MCP (`.kiro/settings/mcp.json`; its tools were not loaded in this session).
 - **Not used:** Kiro powers (none installed), Kiro CLI, Kiro Web.
 - The optional AI compiler in the product uses the OpenAI API at runtime. Kiro was used only to build the project.
 
 ## Honest limitations
 
-No physical field validation. GPS is simulated in tests. No road routing. AI is optional and budget-capped. The Geographic map depends on the public OpenFreeMap instance. Review fixes on `wip/review-fixes` are unverified and not deployed. The `home-*` screenshots are stale. The repository is private until the owner publishes it.
+No physical field validation. GPS is simulated in tests. No road routing. AI is optional and budget-capped. The Geographic map depends on the public OpenFreeMap instance. The repository is private until the owner publishes it.

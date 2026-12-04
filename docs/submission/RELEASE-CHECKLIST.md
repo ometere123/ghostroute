@@ -15,7 +15,7 @@ Status legend: **Done** (verifiable in the repo or records), **Draft** (text rea
 | 1 | Working software application built using Kiro (IDE, CLI, Web and/or Crew). "Insufficient use of Kiro will result in disqualification" | Done | `.kiro/` specs, steering, hooks. See KIRO-USAGE.md |
 | 2 | Enter one category: Resurrection, **Frankenstein**, Skeleton Crew or Costume Contest. Frankenstein is "stitch together a chimera of technologies into one app" | Draft | Frankenstein chosen. Select it in the form. Justification is in DEVPOST-SUBMISSION.md |
 | 3 | New project: created after the Submission Period start (Oct 30, 2026). Disclose any other pre-existing code | Done | First commit `25d2f7d` is dated 2026-12-03 12:06 (+01:00). No pre-existing project code is known. Standard frameworks and libraries only. Owner to confirm nothing was copied from an earlier project |
-| 4 | URL to a functional application. Judges may test. Project must be free to access, with no restriction, until the Judging Period ends (Jan 29, 2027) | Done | Application URL: https://ghostroute-kiro.vercel.app (live, deployed from commit 9f83e1a; checks in DEPLOYMENT-STATUS.md). API: https://ghostroute-api.delealufejoel.workers.dev. Keep both deployments up and free through Jan 29, 2027 |
+| 4 | URL to a functional application. Judges may test. Project must be free to access, with no restriction, until the Judging Period ends (Jan 29, 2027) | Done | Application URL: https://ghostroute-kiro.vercel.app (live, auto-deployed from `main` via Vercel Git, main HEAD 39066fc; checks in DEPLOYMENT-STATUS.md). API: https://ghostroute-api.delealufejoel.workers.dev. Keep both deployments up and free through Jan 29, 2027 |
 | 5 | Text description of features and functionality | Draft | DEVPOST-SUBMISSION.md |
 | 6 | Demo video: **less than 3 minutes**, shows the project working on its device, **uploaded and public on YouTube**, no third-party trademarks or copyrighted music without permission | **OWNER ACTION** | Script (target 2:50) is in DEMO-SCRIPT.md. Video is not recorded. Record, keep under 3:00, upload as Public, add the link |
 | 7 | **Public** URL of a **GitHub** repository (not GitLab or Bitbucket) | **OWNER ACTION** | Repo is https://github.com/ometere123/ghostroute and is currently **private**. The owner said to keep it private until they authorize. It must be made public before submitting. Not changed by this work |
@@ -23,13 +23,13 @@ Status legend: **Done** (verifiable in the repo or records), **Draft** (text rea
 | 9 | Repo must be **open source with a license file**, detectable and visible in the repo's About section | Open | `LICENSE` (MIT) is tracked. Its copyright line reads "Copyright (c) 2025 GhostRoute contributors"; owner to confirm that is the intended notice. After making the repo public, check GitHub shows "MIT license" in About. Not verifiable while private |
 | 10 | `/.kiro` directory at the repo root, **not** in `.gitignore` | Done | `.gitignore` has no `.kiro` entry. `git ls-files .kiro` lists 12 tracked files. Latest edits to `.kiro/specs/ghostroute/tasks.md` and `tasks.meta.json` were uncommitted when this was written, so commit and push them |
 | 11 | Identify category and any bonus category | **OWNER ACTION** | Category: Frankenstein. Bonus categories are optional (rows 17 to 20) |
-| 12 | Write-up on how Kiro was used (IDE/CLI/Web/Crew, custom agents, hooks, spec-driven, steering, MCP, PBT, powers) | Draft | KIRO-USAGE.md. It states plainly what ran: 2 custom agent reviews, MCP configured but unused, no powers |
+| 12 | Write-up on how Kiro was used (IDE/CLI/Web/Crew, custom agents, hooks, spec-driven, steering, MCP, PBT, powers) | Draft | KIRO-USAGE.md. It states plainly what ran: 3 custom agent runs (`route-guardian`, `map-ux-inspector`, `release-guardian`), a Playwright MCP session on the live site, no Context7, no powers, `offline-sentinel` not run |
 | 13 | Submission materials in English | Done | All docs are in English |
 | 14 | Third-party integrations: entrant must be authorized under each tool's terms | Open | OpenAI API (own key), OpenFreeMap with OpenMapTiles and OpenStreetMap attribution (shown in the app), Cloudflare, Vercel. Owner to confirm terms are met, in particular use of the public OpenFreeMap instance |
 | 15 | Original work, no IP violations; synthetic data only | Done | All fixtures and screenshots are synthetic. Owner to confirm ownership and that the screenshots and video contain no third-party marks |
 | 16 | Eligibility: age of majority, team of at most 3, one appointed Representative, region restrictions on the owner's residence, Kiro regional restrictions | **OWNER ACTION** | Owner confirms eligibility under section 3 and section 4 of the rules |
-| 17 | Optional: Social Blitz bonus. Post starting with `#KiroweenHackathon26` during the Submission Period, link in the form | Open (optional) | Not done |
-| 18 | Optional: Bonus Blog. Public blog post about Kiro and the build, mentioning Kiroween 2026, published during the Submission Period | Open (optional) | Not done |
+| 17 | Optional: Social Blitz bonus. Post starting with `#KiroweenHackathon26` during the Submission Period, link in the form | Open (optional) | Draft in [SOCIAL-BLITZ.md](SOCIAL-BLITZ.md). Not posted |
+| 18 | Optional: Bonus Blog. Public blog post about Kiro and the build, mentioning Kiroween 2026, published during the Submission Period | Open (optional) | Draft in [SOCIAL-BLITZ.md](SOCIAL-BLITZ.md). Not posted |
 | 19 | Optional: Best Student, Best Startup, Ghost of Kiroween Past, Kiro Crew | Not claimed | No evidence in the repo to support these |
 | 20 | Kiro credits: request by Dec 1, 2026 12:00 pm PT, redeem by Dec 4 | Not tracked | Informational only. Nothing in the repo shows whether credits were requested |
 
@@ -50,31 +50,31 @@ Stage One is pass/fail on theme fit and "reasonably applies the required tools".
 | Item | Status |
 |---|---|
 | Typecheck clean in all packages | Clean in the last full regression (TEST-REPORT.md) |
-| Tests pass | Last full regression: core 138, api 216 + 1 live skipped, worker 25, web 373, integration 13, Playwright 30 + 1 screenshot-only skip. See TEST-REPORT.md |
+| Tests pass | Full regression at 39066fc: core 138, api 228 + 1 live skipped, worker 25, web 373, integration 13. Playwright (final run): 33 passed, 1 screenshot-only skip, 0 failed. See TEST-REPORT.md |
 | Production build of web and worker | Build clean in the last full regression |
 | Bundle secret scan | Recorded in TEST-REPORT.md (no secrets in 22 files). The production bundle was also checked for `OPENAI_API_KEY`: not present |
-| Worker deployed and healthy | Done (22 of 22 smoke checks) |
+| Worker deployed and healthy | Done. Version `0d96c6f3-87c0-4e61-a9a7-9b49c0b2abda`, D1 `ghostroute-db`. Production smoke after the redeploy: SMOKE OK. Live OpenAI check passed (`compiler=ai`, 4 verbatim landmarks, cache hit, `/api/ai/status` available) |
 | Web deployed | Done: https://ghostroute-kiro.vercel.app, production checks in DEPLOYMENT-STATUS.md |
 | `WEB_ORIGIN` and `ALLOWED_ORIGINS` match the final Vercel domain | Set to `https://ghostroute-kiro.vercel.app`. The deployed domain matches, and CORS from that origin to the Worker was verified |
-| Dependency audit | Done. `npm audit --omit=dev`: 0 vulnerabilities after `react-router` 7.18.7 and `zod` 4.6.7. Full audit: 13 dev or build-time findings (6 moderate, 5 high, 2 critical). History scan: 0 matches. See [SECURITY-AUDIT.md](SECURITY-AUDIT.md). Worker redeployed as version `c0f07ba3-44c2-4c40-adb7-2688932f5918` after the upgrade |
+| Dependency audit | Done. `npm audit --omit=dev`: 0 vulnerabilities after `react-router` 7.18.7 and `zod` 4.6.7. Full audit: 13 dev or build-time findings (6 moderate, 5 high, 2 critical). History scan: 0 matches. See [SECURITY-AUDIT.md](SECURITY-AUDIT.md). Worker later redeployed as version `0d96c6f3-87c0-4e61-a9a7-9b49c0b2abda` |
 | Secrets not in the repo | `.env*` and `.dev.vars` are git-ignored. `git ls-files` shows only `.env.example`. `OPENAI_API_KEY` is a Worker secret |
-| Commit and push to the private repo | Latest main commit is d26bee0. Review fixes are on `wip/review-fixes`, not on main |
+| Commit and push to the private repo | main HEAD is 39066fc, with the review fixes merged, verified and deployed. Branch `wip/review-fixes` is superseded and contains nothing extra |
 | Make repo public | **OWNER ACTION**, only when the owner authorizes (repo is private) |
 | Cap AI exposure before going public | The Worker is public and can spend the 4 USD total budget. A per-IP limit, daily cap (0.5 USD) and total budget are set. Set a provider-side limit on the OpenAI key too, since the ledger sees only this app's calls |
 
 ## Owner action list (in order)
 
-1. Make the GitHub repository public (it is private; latest main commit d26bee0). Confirm the About section shows the MIT license and that `.kiro/` is visible.
-2. Confirm the `LICENSE` copyright line.
-3. Record the demo video (under 3:00) and upload it to YouTube as Public.
+1. Make the GitHub repository public (required by the rules; it is private, main HEAD 39066fc). Confirm the About section shows the MIT license and that `.kiro/` is visible.
+2. Confirm the `LICENSE` line "Copyright (c) 2025 GhostRoute contributors" (the first commit is dated 2026).
+3. Record and upload the demo video (under 3 minutes) to YouTube as Public.
 4. Fill in the Devpost form from DEVPOST-SUBMISSION.md and KIRO-USAGE.md. Select category Frankenstein.
-5. Submit on Devpost before **December 4, 2026, 2:00 pm Pacific Time**.
-6. Keep the app and Worker online and free to use until January 29, 2027.
+5. Submit on Devpost with the Frankenstein category before **December 4, 2026, 2:00 pm Pacific Time (11:00 pm WAT)**.
+6. Keep the app and Worker free and online through the judging period (until January 29, 2027).
+7. Optional: set a provider-side OpenAI spend limit on the key.
 
 Done: web deployed on Vercel (https://ghostroute-kiro.vercel.app).
 
 ## Remaining engineering
 
-- Verify and merge branch `wip/review-fixes` (fixes for the `route-guardian` and `map-ux-inspector` findings; unverified, not on main, not deployed).
-- Refresh screenshots (`home-*` are stale: old "It has no GPS" copy).
-- Run the `offline-sentinel` and `release-guardian` agents (configured, not run).
+- None blocking. Final Playwright run: 33 passed, 1 screenshot-only skip, 0 failed (includes tests/e2e/geo-gaps.spec.ts).
+- offline-sentinel is configured but is not exposed as an invokable agent in this Kiro session, so it was not run.

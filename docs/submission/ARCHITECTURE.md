@@ -25,7 +25,7 @@ flowchart TB
     UI <--> IDB
     UI --- SW
   end
-  VERCEL["Vercel: static build of apps/web<br/>(deployment pending)"] -- serves --> Browser
+  VERCEL["Vercel: static build of apps/web<br/>(live, auto-deployed from main)"] -- serves --> Browser
   Browser -- "fetch, capability token in header" --> WRK
   subgraph CF["Cloudflare"]
     WRK["Worker (Hono)<br/>CORS, security headers, rate limits, body cap"]

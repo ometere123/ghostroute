@@ -185,7 +185,7 @@ for (const width of [320, 390, 1440]) {
     await p2.getByRole('button', { name: 'Start' }).click();
     await expect(p2.getByTestId('checkpoint-card')).toBeVisible();
     await p2.getByTestId('gps-toggle').check();
-    await expect(p2.getByTestId('gps-state')).toContainText(/Location access is off|not available|problem/, { timeout: 15_000 });
+    await expect(p2.getByTestId('gps-state')).toHaveText('Location access is off. You can still follow the landmarks.', { timeout: 15_000 });
     await chk2.at('gps-assist-denied', { file: 'gps-assist-denied', of: p2.getByTestId('gps-panel') });
     // Empty state: nothing saved yet on another device.
     const ctx3 = await browser.newContext({ viewport: { width, height: 900 } });
