@@ -19,12 +19,18 @@
     "typescript": "^5.6.3"
   },
   "scripts": {
-    "dev": "echo \"dev: placeholder (task 48)\"",
-    "build": "echo \"build: placeholder (task 48)\"",
     "test": "npm run test --workspace @ghostroute/core && npm run test --workspace @ghostroute/api && npm run test --workspace @ghostroute/worker && npm run test --workspace @ghostroute/web && npm run test:integration",
     "test:integration": "vitest --run --config tests/integration/vitest.config.ts",
     "test:e2e": "playwright test",
-    "migrate": "echo \"migrate: placeholder (task 48)\"",
-    "start": "echo \"start: placeholder (task 48)\""
+    "check:secrets": "node scripts/check-bundle-secrets.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:worker": "npm run dev -w @ghostroute/worker",
+    "build": "npm run build -w @ghostroute/web && npm run build -w @ghostroute/api && npm run build -w @ghostroute/worker",
+    "start": "node scripts/start.mjs",
+    "typecheck": "npm run typecheck -w @ghostroute/core && npm run typecheck -w @ghostroute/api && npm run typecheck -w @ghostroute/worker && npm run typecheck -w @ghostroute/web && tsc --noEmit -p tests/e2e",
+    "migrate": "npm run migrate -w @ghostroute/api",
+    "migrate:d1": "npm run migrate:d1 -w @ghostroute/worker",
+    "migrate:d1:remote": "npm run migrate:d1:remote -w @ghostroute/worker",
+    "deploy:worker": "npm run deploy -w @ghostroute/worker"
   }
 }

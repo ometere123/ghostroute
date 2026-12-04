@@ -1,7 +1,7 @@
 // **Validates: Requirements 21.1, 21.2, 21.3, 21.4, 21.5** (optional checkpoint anchors)
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { RouteDraft } from '@ghostroute/core';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { installFakeGeolocation, removeGeolocation } from '../../geo/testGeolocation';
 import {

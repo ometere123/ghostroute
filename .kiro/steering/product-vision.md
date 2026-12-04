@@ -15,7 +15,7 @@ GhostRoute turns informal, landmark-based human directions ("turn left at the bl
 
 ## What GhostRoute is not
 
-- Not a generic map app. It has no tile maps, geocoding, GPS routing or turn-by-turn from map data.
+- Not a generic map app. It has no geocoding, GPS routing or turn-by-turn from map data. Optional GPS hints and an optional MapLibre map exist (Requirements 21 to 23) but are supporting only; see boundaries 7 to 9.
 - Not a chatbot. There is no free-form conversational assistant that answers navigation questions.
 - Not a source of geography. The `RouteMap` component is a schematic of checkpoint order and status, not a geographic drawing.
 
@@ -27,6 +27,9 @@ GhostRoute turns informal, landmark-based human directions ("turn left at the bl
 4. **Uncertainty is shown, not hidden.** When a traveler cannot find a landmark, show only the author's recovery instructions. If none exist, show the fixed fallback message: "The author has not provided recovery instructions for this step. Consider contacting the person who shared this route." Never suggest a direction.
 5. **The traveler confirms, the system does not infer.** Progress advances only on an explicit "I'm here" confirmation. Only the current checkpoint is shown, and future checkpoints are never previewed to travelers.
 6. **Published versions are immutable.** Corrections create a new version. Old versions are marked superseded and kept.
+7. **GPS and maps only assist (Requirements 21 to 23).** A Proximity_Verdict never advances a journey; only "I'm here" does. Every distance is labelled "straight-line, not walking distance". Traveler coordinates are never sent in a request body, URL or report. The compiler never sets a Geographic_Anchor. Map tiles are never prefetched or cached by the service worker, and the schematic Adventure_Map works offline from saved data.
+8. **AI only drafts, on the server, before publishing (Requirements 24 to 26).** An AI-proposed item survives only with a verbatim source span from the author's text. AI output goes through the same Publish Gate as the deterministic compiler. AI is never called during navigation. The key (`OPENAI_API_KEY`) never reaches the client bundle, logs, responses or repo, and spend is capped by the Usage_Ledger.
+9. **Deployment shape (Requirement 20).** Web on Vercel, API on Cloudflare Workers with D1, local dev and tests on Express and SQLite. Both API runtimes call the same handlers.
 
 ## Principles
 
@@ -36,4 +39,4 @@ GhostRoute turns informal, landmark-based human directions ("turn left at the bl
 
 ## Source of truth
 
-Requirements and design live in `.kiro/specs/ghostroute/requirements.md` and `design.md`. If a change conflicts with them or with this document, ask the user before proceeding.
+Requirements (29) and design (41 correctness properties) live in `.kiro/specs/ghostroute/requirements.md` and `design.md`. The task plan has 62 tasks in 9 workstreams in `tasks.md`. If a change conflicts with them or with this document, ask the user before proceeding.

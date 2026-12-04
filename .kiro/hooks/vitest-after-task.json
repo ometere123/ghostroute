@@ -2,14 +2,14 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "Vitest after task execution",
+      "name": "Core property suite after task",
       "trigger": "PostTaskExec",
-      "description": "Runs vitest --run after each spec task completes",
+      "description": "After a spec task completes, run only the packages/core property-based tests (files matching 'property'). Not the full monorepo suite.",
       "action": {
         "type": "command",
-        "command": "npx vitest --run",
-        "timeout": 300
-      }
+        "command": "npm run test -w @ghostroute/core -- property"
+      },
+      "timeout": 300
     }
   ]
 }

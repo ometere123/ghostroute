@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { RECOVERY_FALLBACK_MESSAGE, type RouteDraft } from '@ghostroute/core';
 import { DraftProvider, initialDraftState, type DraftState } from '../../store/draftStore';
 import { getAuthorCredential } from '../../store/authorCredentials';

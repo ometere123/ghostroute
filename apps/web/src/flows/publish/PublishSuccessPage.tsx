@@ -6,7 +6,7 @@
 // message instead of the token. Tokens are never re-fetched (the API cannot show them twice) and never
 // logged.
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { CompassRoseShape } from '../../components/illustrated/CompassRose';
 import { Button, Card } from '../../components/ui';
 import { isPublishedState, type PublishedState } from './publishRoute';

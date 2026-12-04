@@ -41,6 +41,8 @@ export async function fillDirections(page: Page, text = SYNTHETIC_DIRECTIONS): P
 
 /** Resolves every open clarification question the way an author would: by picking the first suggestion or typing. */
 export async function answerAllQuestions(page: Page): Promise<void> {
+  // react-router 7 commits the new screen in a transition, so the URL can change a frame before the review renders.
+  await expect(page.getByRole('heading', { level: 1, name: 'Review your draft' })).toBeVisible();
   for (let guard = 0; guard < 20; guard += 1) {
     const open = page.locator('[data-testid="clarification-card"][data-status="UNRESOLVED"]');
     if ((await open.count()) === 0) return;

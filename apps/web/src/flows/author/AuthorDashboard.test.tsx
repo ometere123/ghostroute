@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import type { Report, RouteSnapshot } from '@ghostroute/core';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, NetworkError } from '../../api/client';
 import {

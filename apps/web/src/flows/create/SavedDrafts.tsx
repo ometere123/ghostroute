@@ -3,7 +3,7 @@
 // or deleted. A draft that is waiting in the publish queue is shown as "Waiting to publish" and cannot be
 // edited until it has been sent. Render inside <DraftProvider>.
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { DraftsIllustration } from '../../components/illustrated/GeoIllustrations';
 import { Badge, Button } from '../../components/ui';
 import { deleteDraft, listDrafts, loadDraft, type DraftRecord } from '../../idb/drafts';

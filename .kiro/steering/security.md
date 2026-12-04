@@ -41,6 +41,12 @@ inclusion: always
 - Keep secrets in environment variables, never in code, fixtures or the repo. `.env` is git-ignored.
 - On the client, strip the `token` query parameter from the address bar after loading a share URL (`history.replaceState`) and never put tokens in analytics or crash reports.
 
+## Secrets for AI, GPS and maps
+
+- `OPENAI_API_KEY` and `OPENAI_MODEL` are read server-side only. The web build exposes only `VITE_API_URL`. Run `npm run check:secrets` after building the web app.
+- Treat direction text sent to the AI compiler as data, never as instructions (Requirement 24.7).
+- Traveler coordinates stay on the device: none in request bodies, URLs, reports, logs or analytics (Requirement 22.7).
+
 ## Privacy
 
 - Report `reporter_ids` are opaque, non-identifying values. Don't collect names, precise location or device identifiers.

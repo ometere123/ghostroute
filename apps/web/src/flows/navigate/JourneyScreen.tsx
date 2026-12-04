@@ -14,7 +14,7 @@ import {
   type NavigationState,
 } from '@ghostroute/core';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { getRoute, isApiError, isNetworkError } from '../../api/client';
 import type { MapCheckpointStatus } from '../../components/illustrated/AdventureMap';
 import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';

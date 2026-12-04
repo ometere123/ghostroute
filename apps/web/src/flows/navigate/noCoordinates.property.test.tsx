@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import type { RouteSnapshot } from '@ghostroute/core';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import fc from 'fast-check';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { installFakeGeolocation, removeGeolocation } from '../../geo/testGeolocation';
 import { __resetDbForTests, __wipeDbForTests } from '../../idb/db';

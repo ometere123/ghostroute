@@ -64,6 +64,8 @@ test('author publishes, traveler follows offline and reports, author corrects, t
     await author.getByRole('button', { name: 'Continue to checkpoints' }).click();
     await author.waitForURL('**/create/edit');
     const instructionFields = author.getByLabel('What should the traveler do here?');
+    // react-router 7 commits the new screen in a transition, so the URL can change a frame before the editor renders.
+    await expect(instructionFields.first()).toBeVisible();
     const checkpointCount = await instructionFields.count();
     expect(checkpointCount).toBeGreaterThanOrEqual(2);
     // The compiler never invents a landmark. Where it found none, the author writes one.

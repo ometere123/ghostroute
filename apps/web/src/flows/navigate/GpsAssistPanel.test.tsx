@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 // **Validates: Requirements 22.1, 22.2, 22.3, 22.4, 22.5, 22.6** (GPS assist is a hint and never confirms)
 import { createInitialState, type GeographicAnchor, type RouteSnapshot } from '@ghostroute/core';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { installFakeGeolocation, removeGeolocation, type FakeGeo } from '../../geo/testGeolocation';
 import { __resetDbForTests, __wipeDbForTests } from '../../idb/db';

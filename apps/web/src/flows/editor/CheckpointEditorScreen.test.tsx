@@ -1,7 +1,7 @@
 // **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4** (checkpoint editor constraints)
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { RouteDraft } from '@ghostroute/core';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DraftProvider, initialDraftState, type DraftState } from '../../store/draftStore';
 import { CheckpointEditorScreen, PUBLISH_BLOCKED_PREFIX } from './CheckpointEditorScreen';

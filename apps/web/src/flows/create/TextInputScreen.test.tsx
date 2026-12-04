@@ -1,7 +1,7 @@
 // **Validates: Requirements 1.1, 1.2, 1.3** (compile gating, server compile, local fallback)
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { compile } from '@ghostroute/core';
 import { DraftProvider } from '../../store/draftStore';
 import { AmbiguityReviewScreen } from './AmbiguityReviewScreen';

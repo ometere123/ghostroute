@@ -2,9 +2,9 @@
 
 ## Overview
 
-GhostRoute is implemented as a TypeScript monorepo with eight workstreams: Foundation → Core Package → API → Frontend → Offline Infrastructure → Integration → Testing → Deployment. Each workstream builds on the previous, with checkpoints between major milestones to validate correctness before proceeding.
+GhostRoute is implemented as a TypeScript monorepo with nine workstreams: Foundation → Core Package → API → Frontend → Offline Infrastructure → Integration → Testing → Deployment and Documentation → Approved additions (GPS, maps, AI, Cloudflare Worker + D1; tasks 51–62, added after tasks 1–46 and ordered before 47–50 by the dependency graph). Each workstream builds on the previous, with checkpoints between major milestones to validate correctness before proceeding.
 
-The property-based tests (fast-check, 31 properties) are sub-tasks placed alongside the implementation they verify. All TypeScript types are derived from Zod schemas in `packages/core`.
+The property-based tests (fast-check, 41 properties; the 29 requirements and 41 properties are in `requirements.md` and `design.md`) are sub-tasks placed alongside the implementation they verify. All TypeScript types are derived from Zod schemas in `packages/core`.
 
 ---
 
@@ -492,11 +492,11 @@ The property-based tests (fast-check, 31 properties) are sub-tasks placed alongs
   - Docker is optional and for local use only; no Dockerfile is required
   - _Requirements: 20.3, 20.4, 20.5, 20.6, 20.7_
 
-- [ ] 48. Add root npm scripts
+- [x] 48. Add root npm scripts
   - Add to root `package.json`: `dev` (Express API + web), `dev:worker` (`wrangler dev`), `build` (all apps), `test` (vitest --run across all packages), `test:e2e` (playwright test), `migrate` (SQLite), `migrate:d1` (wrangler D1 migrations), `start` (node apps/api/dist/server.js)
   - _Requirements: 19.1, 20.7_
 
-- [ ] 49. Write submission documentation
+- [-] 49. Write submission documentation
   - Create `docs/submission/README.md`: overview, quick start, feature highlights including optional GPS, maps and AI
   - Create `docs/submission/DEVPOST-SUBMISSION.md`: competition submission draft
   - Create `docs/submission/KIRO-USAGE.md`: authentic Kiro evidence (spec files, hooks, steering docs)
@@ -672,7 +672,7 @@ Numbered after Workstream 8 but executed before tasks 47–50 (see the dependenc
     - GPS granted, denied, unavailable and inaccurate using geolocation and permissions; map switch keeps progress; map load failure fallback; offline Adventure_Map; offline draft creation and queued publication; 320 px viewport
     - _Requirements: 23.3, 23.7, 27.2, 27.3, 29.1, 29.6_
 
-  - [ ] 61.2 Add the client bundle secret check
+  - [x] 61.2 Add the client bundle secret check
     - Build `apps/web` and grep `dist` to confirm the `OPENAI_API_KEY` value and name are absent
     - _Requirements: 24.8, 29.4_
 

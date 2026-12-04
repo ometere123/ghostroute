@@ -1,7 +1,7 @@
 // Journey complete (Requirement 10.3). JourneyScreen renders this only when the state machine is COMPLETE,
 // which is reachable only by confirming the final checkpoint. Confetti and the ghost's bob are drawn only
 // when the user has not asked for reduced motion.
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { GhostShape } from '../../components/illustrated/GhostCheckpoint';
 import { usePrefersReducedMotion } from '../../components/illustrated/usePrefersReducedMotion';
 import { Button } from '../../components/ui';

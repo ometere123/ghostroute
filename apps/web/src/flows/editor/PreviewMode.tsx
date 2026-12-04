@@ -17,7 +17,7 @@ import {
   type CreateRouteRequest,
 } from '@ghostroute/core';
 import { useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { AdventureMap } from '../../components/illustrated/AdventureMap';
 import { Button, Card, Input } from '../../components/ui';
 import { describeAnchor } from './AnchorEditor';
@@ -36,13 +36,16 @@ export function PreviewMode() {
   const { state, checkpoints, gate, setRouteName, reset } = useDraft();
   const navigate = useNavigate();
   const publisher = useRef(createPublisher());
+  // react-router 7 applies navigations in a transition, so after reset() clears the draft this component can
+  // re-render once before the new location commits. Don't bounce to /create in that window.
+  const leaving = useRef(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [failure, setFailure] = useState<Exclude<PublishOutcome, { kind: 'success' }> | null>(null);
   const [queueError, setQueueError] = useState<string | null>(null);
   const online = useOnlineStatus();
 
-  if (!state.draft || !gate) return <Navigate to="/create" replace />;
+  if (!state.draft || !gate) return leaving.current ? null : <Navigate to="/create" replace />;
 
   // Checkpoint and CheckpointCandidate share one shape. A candidate that is still blank keeps the gate shut.
   const steps = buildPreviewSteps(checkpoints as Checkpoint[]);
@@ -73,6 +76,7 @@ export function PreviewMode() {
     const published: PublishedState = { routeId, version, routeName, authorToken: token, shareUrl, createdAt, savedOnDevice };
     const draftId = getCurrentDraftId();
     if (draftId) void setDraftStatus(draftId, 'published').catch(() => undefined);
+    leaving.current = true;
     navigate('/create/published', { state: published, replace: true });
     reset();
   };
@@ -89,6 +93,7 @@ export function PreviewMode() {
       await enqueuePublication(draftId, req);
       await refreshSyncCounts();
       releaseDraftId();
+      leaving.current = true;
       reset();
       navigate('/create', { replace: true });
       // If the connection is actually fine (a one-off failure), this publishes right away.

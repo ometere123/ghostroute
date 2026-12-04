@@ -3,7 +3,7 @@
 // synthetic example, and compiles. When a draft exists the screen goes to /create/review.
 import { MAX_DIRECTION_TEXT_LENGTH } from '@ghostroute/core';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { CompileResult } from '../../api/compileStrategy';
 import { SparkleIllustration } from '../../components/illustrated/GeoIllustrations';
 import { Textarea } from '../../components/ui';

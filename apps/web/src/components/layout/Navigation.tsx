@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 import { NAV_ITEMS } from './navItems';
 
 /** Desktop navigation. Hidden below the md breakpoint, where MobileNav is used. */

@@ -11,7 +11,7 @@
 // Test data is synthetic. Tokens are never printed.
 import { RECOVERY_FALLBACK_MESSAGE, type Checkpoint } from '@ghostroute/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiError, newIdempotencyKey, type ApiClient } from '../../apps/web/src/api/client';
 import { AuthorRouteManager, type CredentialStore } from '../../apps/web/src/flows/author/AuthorRouteManager';

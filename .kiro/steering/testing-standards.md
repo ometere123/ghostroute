@@ -15,7 +15,7 @@ inclusion: always
 
 ## Property-based tests
 
-- The 31 correctness properties in `.kiro/specs/ghostroute/design.md` are the PBT contract. Implement only the named properties. Propose new ones to the user before adding them.
+- The 41 correctness properties (Properties 1 to 41) in `.kiro/specs/ghostroute/design.md` are the PBT contract. Implement only the named properties. Propose new ones to the user before adding them.
 - Run at least **100 runs** per property: `fc.assert(prop, { numRuns: 100 })` or more. Never lower it to make a test pass.
 - Tag each test with its property and requirements, for example `// Property 12: Capability token uniqueness and format` and `**Validates: Requirements 6.1, 6.2**`.
 - Write generators that stay inside the valid input space (valid UUIDs, non-empty strings, N >= 2 checkpoints) instead of filtering heavily.

@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 import { NAV_ITEMS } from './navItems';
 
 /** Bottom bar for small screens. Targets are at least 44 px; the active link has aria-current. */

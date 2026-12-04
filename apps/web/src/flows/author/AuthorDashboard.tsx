@@ -5,7 +5,7 @@
 // below comes from those saved credentials, so it works offline; the route details and reports need the
 // server and are never shown from a cache.
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { AdventureCard } from '../../components/illustrated/AdventureCard';
 import { CompassRose } from '../../components/illustrated/CompassRose';
 import { Skeleton } from '../../components/ui';

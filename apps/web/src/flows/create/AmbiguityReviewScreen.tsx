@@ -4,7 +4,7 @@
 // publishing, not editing, so "Continue to checkpoints" is always available.
 import type { PublishGateIssue } from '@ghostroute/core';
 import { useMemo } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { ClarificationQuestionCard } from '../../components/ClarificationQuestionCard';
 import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
 import { Button } from '../../components/ui';

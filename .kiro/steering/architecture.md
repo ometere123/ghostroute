@@ -6,7 +6,7 @@ inclusion: always
 
 ## Monorepo
 
-npm workspaces with exactly three top-level packages (Requirement 19.1):
+npm workspaces with three top-level packages (Requirement 19.1), plus `apps/worker` (Cloudflare Worker + D1, added by Requirement 20.1). `apps/worker` is a thin adapter over the same `apps/api/src/handlers/*` that Express uses; D1 migrations mirror the SQLite ones. Local dev and tests stay on Express and SQLite (Requirement 20.7).
 
 | Package | Stack | Owns |
 |---|---|---|

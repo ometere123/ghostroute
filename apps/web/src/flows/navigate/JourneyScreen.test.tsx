@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { RECOVERY_FALLBACK_MESSAGE, type RouteSnapshot } from '@ghostroute/core';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { __resetDbForTests, __wipeDbForTests } from '../../idb/db';
 import { getJourney } from '../../idb/journeys';

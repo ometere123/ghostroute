@@ -2,7 +2,7 @@
 // actions: "Create a route" (/create) and "Open a shared link" (paste a share URL, go to /route/:id).
 // No network calls. The demo route is made up and describes no real place.
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { AdventureMap, type MapCheckpoint, type MapCheckpointStatus } from '../../components/illustrated/AdventureMap';
 import { AdventureCard } from '../../components/illustrated/AdventureCard';
 import { CompassRose } from '../../components/illustrated/CompassRose';

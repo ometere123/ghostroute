@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { NO_SECRET_MESSAGE, PublishSuccessPage } from './PublishSuccessPage';
 import type { PublishedState } from './publishRoute';
 

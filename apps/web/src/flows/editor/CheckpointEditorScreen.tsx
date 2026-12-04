@@ -4,7 +4,7 @@
 // core `evaluatePublishGate` (plus one editor-only rule: a landmark cue may not be blank).
 import { MAX_CHECKPOINTS, MAX_NAME_LENGTH, type PublishGateIssue } from '@ghostroute/core';
 import { useMemo, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { AdventureMap, type MapCheckpointStatus } from '../../components/illustrated/AdventureMap';
 import { Button, Card, Dialog, Input } from '../../components/ui';
 import { useDraft } from '../../store/draftStore';

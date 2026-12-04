@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Typecheck saved package",
+      "trigger": "PostFileSave",
+      "description": "When a source file under packages/core/src or apps/{api,web,worker}/src is saved, run tsc --noEmit for that package only. Dependency-free (uses the repo's own TypeScript). Appends a line to .kiro/hooks/hook-runs.log per run.",
+      "matcher": "(packages[\\\\/]core|apps[\\\\/](api|web|worker))[\\\\/]src[\\\\/].*\\.tsx?$",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/typecheck-changed.mjs"
+      },
+      "timeout": 180
+    }
+  ]
+}

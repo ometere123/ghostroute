@@ -8,7 +8,7 @@
 // Navigation target for Open, Resume and Restart is /route/:routeId, where the journey screen resumes from
 // IndexedDB. Restart and Delete ask for confirmation first.
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { getRoute as apiGetRoute, isApiError, isNetworkError } from '../../api/client';
 import { Button, Dialog } from '../../components/ui';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Outlet, Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router';
 import { AppShell } from './components/layout/AppShell';
 import { RouteFocus } from './components/layout/RouteFocus';
 import { OfflineIndicator } from './components/OfflineIndicator';

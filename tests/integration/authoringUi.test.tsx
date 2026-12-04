@@ -1,7 +1,7 @@
 // Task 38: the authoring screens, rendered, talking to the REAL API over HTTP.
 // TextInputScreen -> AmbiguityReviewScreen -> CheckpointEditorScreen -> PreviewMode -> PublishSuccessPage.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Outlet, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Outlet, MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { AmbiguityReviewScreen } from '../../apps/web/src/flows/create/AmbiguityReviewScreen';
 import { TextInputScreen } from '../../apps/web/src/flows/create/TextInputScreen';

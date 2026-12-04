@@ -10,7 +10,7 @@
 //   rejected    another 4xx. Same handling, not retried.
 // Text is Ink charcoal on Warm cream with an icon and a label (never colour alone). Targets are 44 px.
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { GhostCheckpoint } from '../../components/illustrated/GhostCheckpoint';
 import { Badge, Button } from '../../components/ui';
 import { useSyncStatus } from '../../hooks/useSyncManager';

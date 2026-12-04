@@ -1,7 +1,7 @@
 // **Validates: Requirements 3.4, 5.1, 5.2, 5.3** (panel lists every blocking category)
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { evaluatePublishGate, type PublishGateIssue } from '@ghostroute/core';
 import { DraftProvider } from '../../store/draftStore';
 import { AmbiguityReviewScreen } from './AmbiguityReviewScreen';

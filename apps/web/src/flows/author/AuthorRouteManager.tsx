@@ -12,7 +12,7 @@
 //   revoke         route is closed for everyone
 import type { Checkpoint, Report, RouteSnapshot } from '@ghostroute/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import {
   ApiError,
   createApiClient,
