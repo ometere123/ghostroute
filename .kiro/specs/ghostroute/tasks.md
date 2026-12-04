@@ -496,7 +496,7 @@ The property-based tests (fast-check, 41 properties; the 29 requirements and 41 
   - Add to root `package.json`: `dev` (Express API + web), `dev:worker` (`wrangler dev`), `build` (all apps), `test` (vitest --run across all packages), `test:e2e` (playwright test), `migrate` (SQLite), `migrate:d1` (wrangler D1 migrations), `start` (node apps/api/dist/server.js)
   - _Requirements: 19.1, 20.7_
 
-- [-] 49. Write submission documentation
+- [ ] 49. Write submission documentation
   - Create `docs/submission/README.md`: overview, quick start, feature highlights including optional GPS, maps and AI
   - Create `docs/submission/DEVPOST-SUBMISSION.md`: competition submission draft
   - Create `docs/submission/KIRO-USAGE.md`: authentic Kiro evidence (spec files, hooks, steering docs)
@@ -509,7 +509,7 @@ The property-based tests (fast-check, 41 properties; the 29 requirements and 41 
   - Document usage controls (rate limit, daily cap, total budget covers only this app's calls) and limitations (GPS optional, straight-line distance only, no road routing, AI optional)
   - _Requirements: 19.1, 20.6, 26.8_
 
-- [ ] 50. Final checkpoint — ready to submit
+- [-] 50. Final checkpoint — ready to submit
   - Ensure `wrangler dev` starts and the Worker health endpoint responds
   - Ensure the production build of `apps/web` and `apps/worker` passes and `npx tsc --noEmit` is clean in all packages
   - Deploy to Vercel and Cloudflare if authorized; otherwise confirm `DEPLOYMENT.md` lists the exact commands
